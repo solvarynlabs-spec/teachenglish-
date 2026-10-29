@@ -40,8 +40,8 @@ def test_migrations_adopt_a_legacy_database_without_losing_messages():
     conn.close()
 
     assert "user_id" in columns
-    assert {"users", "sessions", "profiles", "diagnostic_results"} <= tables
-    assert version == "0002"
+    assert {"users", "sessions", "profiles", "diagnostic_results", "diagnostic_attempts"} <= tables
+    assert version == "0003"
     assert [m["content"] for m in get_messages("old-conv")] == ["Bonjour", "Hello"]
 
 

@@ -20,6 +20,7 @@ class Settings:
     database_url: str
     ollama_host: str | None
     static_dir: Path
+    frontend_dist: Path
     session_days: int
     cookie_secure: bool
 
@@ -38,12 +39,13 @@ def get_settings() -> Settings:
     db_path = _resolve_path(os.getenv("TIE_DB_PATH", "teachinenglish.db"))
     return Settings(
         app_name="TeachInEnglish",
-        app_version="0.5.0",
+        app_version="0.6.0",
         default_model=os.getenv("TIE_DEFAULT_MODEL", "qwen2.5:7b"),
         db_path=db_path,
         database_url=os.getenv("TIE_DATABASE_URL") or f"sqlite:///{db_path.as_posix()}",
         ollama_host=os.getenv("TIE_OLLAMA_HOST") or None,
         static_dir=BASE_DIR / "static",
+        frontend_dist=_resolve_path(os.getenv("TIE_FRONTEND_DIST", "frontend/dist")),
         session_days=int(os.getenv("TIE_SESSION_DAYS", "30")),
         cookie_secure=_flag(os.getenv("TIE_COOKIE_SECURE")),
     )

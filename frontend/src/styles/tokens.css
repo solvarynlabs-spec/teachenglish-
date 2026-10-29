@@ -1,0 +1,95 @@
+/* ==========================================================================
+   TeachInEnglish — design tokens
+   Un seul thème sombre « amphi de nuit » : surfaces vitrées, accents indigo → violet.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Couleurs de base */
+  --bg-0: #050816;
+  --bg-1: #0a1024;
+  --bg-2: #101833;
+  --surface: rgba(16, 22, 48, 0.62);
+  --surface-strong: rgba(20, 28, 60, 0.86);
+  --surface-raised: rgba(255, 255, 255, 0.05);
+  --surface-hover: rgba(255, 255, 255, 0.08);
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.18);
+
+  --text: #f4f7ff;
+  --text-soft: #dbe3ff;
+  --muted: #9aa6c3;
+  --faint: #6b7796;
+
+  /* Accents */
+  --accent: #7c5cff;
+  --accent-2: #4f7cff;
+  --accent-3: #a855f7;
+  --accent-soft: rgba(124, 92, 255, 0.16);
+  --accent-ring: rgba(165, 180, 252, 0.9);
+  --gradient-brand: linear-gradient(135deg, #4f7cff 0%, #7c5cff 50%, #a855f7 100%);
+
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.14);
+  --warning: #fbbf24;
+  --danger: #fb7185;
+  --danger-soft: rgba(251, 113, 133, 0.14);
+
+  /* Couleurs par compétence */
+  --skill-amphi: #60a5fa;
+  --skill-vocab: #a78bfa;
+  --skill-interaction: #34d399;
+  --skill-recherche: #fbbf24;
+
+  /* Typographie */
+  --font: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.75rem;
+  --fs-3xl: clamp(2.2rem, 4.6vw, 3.6rem);
+
+  /* Espacements (échelle de 4 px) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* Rayons, ombres, flous */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+  --shadow-1: 0 10px 30px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 24px 60px rgba(0, 0, 0, 0.42);
+  --shadow-glow: 0 12px 32px rgba(79, 124, 255, 0.35);
+  --blur: blur(18px);
+
+  /* Mouvement */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-1: 120ms;
+  --dur-2: 220ms;
+  --dur-3: 420ms;
+
+  /* Mise en page */
+  --content-max: 1120px;
+  --nav-h: 64px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-3: 0ms;
+  }
+}

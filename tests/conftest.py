@@ -41,6 +41,7 @@ class FakeLLM:
 @pytest.fixture(autouse=True)
 def isolated_db(tmp_path, monkeypatch):
     monkeypatch.setenv("TIE_DB_PATH", str(tmp_path / "test.db"))
+    monkeypatch.setenv("TIE_FRONTEND_DIST", str(tmp_path / "no-build"))  # tests never depend on a local build
     get_settings.cache_clear()
     login_limiter._failures.clear()
     yield

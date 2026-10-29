@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { renderMarkdown, stripMarkdown } from "../lib/markdown";
+import { parseNdjson } from "../lib/ndjson";
+import { initials, normalizeDiagnostic, resumeRoute, toServerFields } from "../lib/profile";
+
+function streamOf(chunks: string[]) {
+  const encoder = new TextEncoder();
+  return new ReadableStream<Uint8Array>({
+    start(controller) {
+      chunks.forEach((c) => controller.enqueue(encoder.encode(c)));
+      controller.close();
+    },
+  });
+}
+
+describe("renderMarkdown", () => {
+  it("escapes HTML before formatting", () => {
+    const html = renderMarkdown('<img src=x onerror="alert(1)"> **bold**');
+    expect(html).not.toContain("<img");
+    expect(html).toContain("&lt;img");
+    expect(html).toContain("<strong>bold</strong>");
+  });
+
+  it("renders lists, headings and code", () => {
+    const html = renderMarkdown("# Titre\n- un\n- deux\n\n```\nx < y\n```");
+    expect(html).toContain("<h3>Titre</h3>");
+    expect(html).toContain("<ul><li>un</li><li>deux</li></ul>");
+    expect(html).toContain("<pre><code>x &lt; y</code></pre>");
+  });
+
+  it("strips markdown for speech", () => {
+    expect(stripMarkdown("**Hello** *there* `code`").trim()).toBe("Hello there code");
+  });
+});
+
+describe("parseNdjson", () => {
+  it("handles lines split across chunks", async () => {
+    const events = [];
+    for await (const e of parseNdjson<{ n: number }>(streamOf(['{"n":1}\n{"n"', ':2}\n', '{"n":3}']))) events.push(e.n);
+    expect(events).toEqual([1, 2, 3]);
+  });
+});
+
+describe("profile helpers", () => {
+  it("normalizes the legacy diagnostic shape", () => {
+    const diag = normalizeDiagnostic({ score: 50, cefr: "B1", skillScores: { amphi: 50 }, strengths: [], weaknesses: [], roadmap: [] });
+    expect(diag?.skill_scores).toEqual({ amphi: 50 });
+    expect(diag).not.toHaveProperty("skillScores");
+  });
+
+  it("maps only the provided fields to the server", () => {
+    expect(toServerFields({ domain: "physique" })).toEqual({ domain: "physique" });
+    expect(toServerFields({ name: "Dr. A", preferredAgent: null })).toEqual({ display_name: "Dr. A", preferred_agent: null });
+  });
+
+  it("resumes the journey at the right step", () => {
+    expect(resumeRoute(null)).toBe("/");
+    expect(resumeRoute({ audience: "chercheur", domain: "nlp" })).toBe("/diagnostic");
+    expect(resumeRoute({ journeyStep: "train" })).toBe("/formation");
+  });
+
+  it("computes initials without titles", () => {
+    expect(initials("Dr. Amina Benali")).toBe("AB");
+    expect(initials("")).toBe("TI");
+  });
+});
+
+describe("renderMarkdown lists", () => {
+  it("keeps a numbered list together across blank lines", () => {
+    const html = renderMarkdown("1. un\n\n2. deux\n\nFin.");
+    expect(html).toBe("<ol><li>un</li><li>deux</li></ol><p>Fin.</p>");
+  });
+});
