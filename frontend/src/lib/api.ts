@@ -75,6 +75,8 @@ export const api = {
     return request<{ domain: string; domain_label: string; count: number; terms: Term[] }>(`/api/terms?${params}`);
   },
 
+  termsAll: (q = "") =>
+    request<{ count: number; terms: Term[] }>(`/api/terms/all?${new URLSearchParams(q.trim() ? { q: q.trim() } : {})}`),
   me: () => request<User>("/api/auth/me"),
   register: (email: string, password: string, display_name: string) =>
     request<User>("/api/auth/register", { method: "POST", body: { email, password, display_name } }),
@@ -101,6 +103,8 @@ export const api = {
   progress: () => request<Progress>("/api/me/progress"),
 
   usage: () => request<Usage>("/api/me/usage"),
+  contact: (form: Record<string, string>) =>
+    request<{ detail: string }>("/api/contact", { method: "POST", body: form }),
   deleteAccount: (password: string) => request<null>("/api/me", { method: "DELETE", body: { password } }),
 
   verifyEmail: (token: string) => request<User>("/api/auth/verify-email", { method: "POST", body: { token } }),

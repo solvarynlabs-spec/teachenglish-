@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 from app.core.config import get_settings
 from app.main import create_app
 from app.services.auth import email_limiter, login_limiter
+from app.api.routers.contact import contact_limiter
 from app.services.email import OUTBOX
 from app.services.plans import guest_counter
 from app.services.llm import get_llm_client
@@ -48,6 +49,7 @@ def isolated_db(tmp_path, monkeypatch):
     monkeypatch.setenv("TIE_PURGE_INTERVAL_HOURS", "0")  # tests call the purge explicitly
     guest_counter.reset()
     email_limiter._failures.clear()
+    contact_limiter._failures.clear()
     OUTBOX.clear()
     get_settings.cache_clear()
     login_limiter._failures.clear()

@@ -422,17 +422,17 @@ export function OrganizationPage() {
     }
   }
 
-  if (!ready) return <PanelPage>Chargement…</PanelPage>;
+  if (!ready) return <PanelPage shell>Chargement…</PanelPage>;
   if (!user)
     return (
-      <PanelPage>
+      <PanelPage shell>
         <SignInRequired title="Espace établissement" text="Connectez-vous pour créer ou gérer l’espace de votre établissement." />
       </PanelPage>
     );
-  if (org === undefined) return <PanelPage>Chargement…</PanelPage>;
+  if (org === undefined) return <PanelPage shell>Chargement…</PanelPage>;
   if (org === null)
     return (
-      <PanelPage>
+      <PanelPage shell>
         <CreateOrg onCreated={setOrg} />
       </PanelPage>
     );
@@ -449,7 +449,7 @@ export function OrganizationPage() {
   const current = tabs.some(([id]) => id === tab) ? tab : tabs[0][0];
 
   return (
-    <PanelPage wide>
+    <PanelPage wide shell>
       <div className="org-head">
         <div>
           <p className="eyebrow">Établissement</p>

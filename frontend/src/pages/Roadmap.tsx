@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Icon } from "../components/Icon";
-import { SiteNav } from "../components/SiteNav";
+import { AppShell } from "../components/AppShell";
 import { useApp } from "../state/AppContext";
 
 export const SKILL_LABELS: Record<string, string> = {
@@ -29,9 +29,8 @@ export function RoadmapPage() {
 
   if (!diag) {
     return (
-      <div className="page">
-        <SiteNav />
-        <main id="main" className="panel-page">
+      <AppShell>
+        <div className="panel-page">
           <section className="panel glass rise">
             <h1>Pas encore de feuille de route</h1>
             <p className="muted">Passez le test de positionnement pour obtenir votre niveau et votre plan.</p>
@@ -41,17 +40,16 @@ export function RoadmapPage() {
               </Link>
             </div>
           </section>
-        </main>
-      </div>
+        </div>
+      </AppShell>
     );
   }
 
   const skills = Object.keys(SKILL_LABELS);
 
   return (
-    <div className="page">
-      <SiteNav />
-      <main id="main" className="roadmap">
+    <AppShell>
+      <div className="roadmap">
         <section className="roadmap-hero glass rise" aria-labelledby="roadmap-title">
           <div>
             <p className="eyebrow">Étape 3 sur 4 · Feuille de route</p>
@@ -185,7 +183,7 @@ export function RoadmapPage() {
             Refaire le test
           </Link>
         </div>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

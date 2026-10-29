@@ -8,6 +8,10 @@ import "./styles/base.css";
 import "./styles/layout.css";
 import "./styles/training.css";
 import "./styles/saas.css";
+import "./styles/shell.css";
+import "./styles/dashboard.css";
+import "./styles/marketing.css";
+import "./styles/pages.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

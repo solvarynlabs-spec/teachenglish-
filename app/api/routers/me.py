@@ -25,13 +25,13 @@ class DeleteAccountRequest(BaseModel):
 
 
 @router.get("/usage")
-def usage(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def usage(user: User = Depends(get_current_user), db: Session = Depends(get_db, scope="function")):
     """Effective plan and today's message quota."""
     return user_usage(db, user).as_dict()
 
 
 @router.get("/export")
-def export(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def export(user: User = Depends(get_current_user), db: Session = Depends(get_db, scope="function")):
     """Right of access / portability: every piece of personal data, as a JSON download."""
     filename = f"teachinenglish-mes-donnees-{datetime.now(timezone.utc):%Y-%m-%d}.json"
     return JSONResponse(
@@ -45,7 +45,7 @@ def delete_me(
     payload: DeleteAccountRequest,
     response: Response,
     user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ):
     """Right to erasure: deletes the account and all associated data. Requires the password."""
     if not verify_password(payload.password, user.password_hash):
@@ -96,7 +96,7 @@ def get_profile(user: User = Depends(get_current_user)):
 
 
 @router.put("/profile", response_model=ProfileOut)
-def update_profile(payload: ProfileIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def update_profile(payload: ProfileIn, user: User = Depends(get_current_user), db: Session = Depends(get_db, scope="function")):
     """Partial update: only the fields present in the request body are changed."""
     changes = payload.model_dump(exclude_unset=True)
     _check(changes.get("audience"), AUDIENCES, "Profil")
@@ -117,7 +117,7 @@ def update_profile(payload: ProfileIn, user: User = Depends(get_current_user), d
 
 
 @router.post("/diagnostics", response_model=DiagnosticOut, status_code=201)
-def add_diagnostic(payload: DiagnosticIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def add_diagnostic(payload: DiagnosticIn, user: User = Depends(get_current_user), db: Session = Depends(get_db, scope="function")):
     result = DiagnosticResult(user_id=user.id, **payload.model_dump())
     db.add(result)
     db.flush()
@@ -125,7 +125,7 @@ def add_diagnostic(payload: DiagnosticIn, user: User = Depends(get_current_user)
 
 
 @router.get("/diagnostics", response_model=list[DiagnosticOut])
-def list_diagnostics(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def list_diagnostics(user: User = Depends(get_current_user), db: Session = Depends(get_db, scope="function")):
     results = db.scalars(
         select(DiagnosticResult)
         .where(DiagnosticResult.user_id == user.id)
@@ -136,7 +136,7 @@ def list_diagnostics(user: User = Depends(get_current_user), db: Session = Depen
 
 
 @router.get("/progress", response_model=ProgressOut)
-def progress(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def progress(user: User = Depends(get_current_user), db: Session = Depends(get_db, scope="function")):
     user_messages = select(Message).where(Message.user_id == user.id, Message.role == "user").subquery()
 
     total, conversations, active_days, last_activity = db.execute(

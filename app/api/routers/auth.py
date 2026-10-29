@@ -69,7 +69,7 @@ def _queue_verification(db: Session, user: User, background: BackgroundTasks) ->
 
 @router.post("/register", response_model=UserOut, status_code=201)
 def register(
-    payload: RegisterRequest, response: Response, background: BackgroundTasks, db: Session = Depends(get_db)
+    payload: RegisterRequest, response: Response, background: BackgroundTasks, db: Session = Depends(get_db, scope="function")
 ):
     try:
         user = create_user(db, payload.email, payload.password, payload.display_name)
@@ -81,7 +81,7 @@ def register(
 
 
 @router.post("/login", response_model=UserOut)
-def login(payload: LoginRequest, response: Response, db: Session = Depends(get_db)):
+def login(payload: LoginRequest, response: Response, db: Session = Depends(get_db, scope="function")):
     if login_limiter.blocked(payload.email):
         raise HTTPException(status_code=429, detail="Trop de tentatives. Réessayez dans quelques minutes.")
     user = authenticate(db, payload.email, payload.password)
@@ -96,7 +96,7 @@ def login(payload: LoginRequest, response: Response, db: Session = Depends(get_d
 @router.post("/logout", status_code=204)
 def logout(
     response: Response,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     token: str | None = Cookie(default=None, alias=SESSION_COOKIE),
 ):
     delete_session(db, token)
@@ -111,7 +111,7 @@ def me(user: User = Depends(get_current_user)):
 # ---------- Vérification de l'adresse e-mail ----------
 
 @router.post("/verify-email", response_model=UserOut)
-def verify_email(payload: TokenRequest, db: Session = Depends(get_db)):
+def verify_email(payload: TokenRequest, db: Session = Depends(get_db, scope="function")):
     user = consume_email_token(db, payload.token, "verify")
     if user is None:
         raise HTTPException(status_code=400, detail="Lien de vérification invalide ou expiré.")
@@ -122,7 +122,7 @@ def verify_email(payload: TokenRequest, db: Session = Depends(get_db)):
 
 @router.post("/verify-email/resend", status_code=202)
 def resend_verification(
-    background: BackgroundTasks, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+    background: BackgroundTasks, user: User = Depends(get_current_user), db: Session = Depends(get_db, scope="function")
 ):
     if user.email_verified_at is not None:
         return {"status": "already_verified"}
@@ -136,7 +136,7 @@ def resend_verification(
 # ---------- Mot de passe ----------
 
 @router.post("/password/forgot", status_code=202)
-def forgot_password(payload: EmailRequest, background: BackgroundTasks, db: Session = Depends(get_db)):
+def forgot_password(payload: EmailRequest, background: BackgroundTasks, db: Session = Depends(get_db, scope="function")):
     """Always the same answer, whether or not the address has an account."""
     key = f"reset:{payload.email}"
     user = db.scalar(select(User).where(User.email == payload.email))
@@ -149,7 +149,7 @@ def forgot_password(payload: EmailRequest, background: BackgroundTasks, db: Sess
 
 
 @router.post("/password/reset", status_code=204)
-def reset_password(payload: ResetPasswordRequest, db: Session = Depends(get_db)):
+def reset_password(payload: ResetPasswordRequest, db: Session = Depends(get_db, scope="function")):
     user = consume_email_token(db, payload.token, "reset")
     if user is None:
         raise HTTPException(status_code=400, detail="Lien de réinitialisation invalide ou expiré.")
@@ -165,7 +165,7 @@ def change_password(
     payload: ChangePasswordRequest,
     response: Response,
     user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ):
     if not verify_password(payload.current_password, user.password_hash):
         raise HTTPException(status_code=400, detail="Mot de passe actuel incorrect.")

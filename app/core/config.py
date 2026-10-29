@@ -36,6 +36,8 @@ class Settings:
     smtp_from: str
     smtp_starttls: bool
     smtp_ssl: bool
+    # Recipient of the public contact / quote form (defaults to the sender address)
+    contact_email: str | None
     # Daily message quota for visitors without an account (per IP)
     guest_daily_messages: int
     # Retention (days) and automatic purge period (hours, 0 = never in-process)
@@ -80,6 +82,7 @@ def get_settings() -> Settings:
         smtp_from=os.getenv("TIE_SMTP_FROM", "TeachInEnglish <no-reply@teachinenglish.local>"),
         smtp_starttls=_flag(os.getenv("TIE_SMTP_STARTTLS", "true")),
         smtp_ssl=_flag(os.getenv("TIE_SMTP_SSL")),
+        contact_email=os.getenv("TIE_CONTACT_EMAIL") or None,
         guest_daily_messages=int(os.getenv("TIE_GUEST_DAILY_MESSAGES", "10")),
         guest_retention_days=int(os.getenv("TIE_GUEST_RETENTION_DAYS", "30")),
         attempt_retention_days=int(os.getenv("TIE_ATTEMPT_RETENTION_DAYS", "30")),

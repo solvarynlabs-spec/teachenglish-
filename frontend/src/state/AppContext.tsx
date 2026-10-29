@@ -21,6 +21,9 @@ type AppState = {
   forgetLocalSession: () => void;
   accountOpen: boolean;
   setAccountOpen: (open: boolean) => void;
+  /** Onglet affiché à l'ouverture de la fenêtre de compte (invité). */
+  accountTab: "login" | "register";
+  openAccount: (tab?: "login" | "register") => void;
   domainLabel: (id?: string) => string;
   audienceLabel: (id?: string) => string;
 };
@@ -55,6 +58,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<LocalProfile | null>(() => readProfile());
   const [accountOpen, setAccountOpen] = useState(false);
+  const [accountTab, setAccountTab] = useState<"login" | "register">("login");
+  const openAccount = useCallback((tab: "login" | "register" = "login") => {
+    setAccountTab(tab);
+    setAccountOpen(true);
+  }, []);
 
   const storeProfile = useCallback((next: LocalProfile | null) => {
     writeProfile(next);
@@ -165,10 +173,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       forgetLocalSession,
       accountOpen,
       setAccountOpen,
+      accountTab,
+      openAccount,
       domainLabel: label(catalog.domains),
       audienceLabel: label(catalog.audiences),
     };
-  }, [ready, catalog, catalogError, user, profile, updateProfile, recordDiagnostic, signIn, signUp, signOut, refreshUser, forgetLocalSession, accountOpen]);
+  }, [ready, catalog, catalogError, user, profile, updateProfile, recordDiagnostic, signIn, signUp, signOut, refreshUser, forgetLocalSession, accountOpen, accountTab, openAccount]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

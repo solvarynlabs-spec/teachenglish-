@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Icon } from "../components/Icon";
-import { SiteNav } from "../components/SiteNav";
+import { AppShell } from "../components/AppShell";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 import type { AttemptState } from "../types";
@@ -67,9 +67,8 @@ export function DiagnosticPage() {
   const question = attempt?.question;
 
   return (
-    <div className="page">
-      <SiteNav />
-      <main id="main" className="panel-page">
+    <AppShell>
+      <div className="panel-page">
         {!question ? (
           <section className="panel glass rise" aria-labelledby="diag-title">
             <Link to="/profil" className="btn btn-text back-link">
@@ -149,7 +148,7 @@ export function DiagnosticPage() {
             </p>
           </section>
         )}
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

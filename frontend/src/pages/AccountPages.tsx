@@ -1,17 +1,26 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Icon } from "../components/Icon";
+import { AppShell } from "../components/AppShell";
 import { SiteNav } from "../components/SiteNav";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 import type { InvitationPreview } from "../types";
 
-export function PanelPage({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
+export function PanelPage({ children, wide = false, shell = false }: { children: ReactNode; wide?: boolean; shell?: boolean }) {
+  const panel = <section className={`panel glass rise${wide ? " panel-wide" : ""}`}>{children}</section>;
+  if (shell) {
+    return (
+      <AppShell>
+        <div className="panel-page in-shell">{panel}</div>
+      </AppShell>
+    );
+  }
   return (
     <div className="page">
       <SiteNav />
       <main id="main" className="panel-page">
-        <section className={`panel glass rise${wide ? " panel-wide" : ""}`}>{children}</section>
+        {panel}
       </main>
     </div>
   );
@@ -168,7 +177,7 @@ export function JoinPage() {
     setError("");
     try {
       await api.acceptInvitation(token);
-      navigate("/etablissement");
+      navigate("/mon-universite");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Impossible de rejoindre l’établissement.");
     } finally {
@@ -191,7 +200,7 @@ export function JoinPage() {
           <h1>Vous êtes déjà membre</h1>
           <p className="muted">Vous faites déjà partie de « {preview.organization} ».</p>
           <div className="cta-row">
-            <Link to="/etablissement" className="btn btn-primary">
+            <Link to="/mon-universite" className="btn btn-primary">
               Voir l’établissement
             </Link>
           </div>

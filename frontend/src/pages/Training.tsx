@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Icon } from "../components/Icon";
-import { AccountButton, Brand } from "../components/SiteNav";
+import { AppShell } from "../components/AppShell";
 import { AGENT_ICONS, COACH_SHORTCUTS, SUGGESTIONS, promptForTerm } from "../data/agents";
 import { ApiError, api, streamChat } from "../lib/api";
 import { initAvatar } from "../lib/avatar";
@@ -109,7 +109,8 @@ export function TrainingPage() {
     else setUsage(null);
   }, [user]);
 
-  const [agentId, setAgentId] = useState<string>(profile?.preferredAgent || "speaking");
+  const [params] = useSearchParams();
+  const [agentId, setAgentId] = useState<string>(params.get("agent") || profile?.preferredAgent || "speaking");
   const [domain, setDomain] = useState(profile?.domain || "pedagogie");
   const [audience, setAudience] = useState(profile?.audience || "professeur");
   const [models, setModels] = useState<Option[]>([]);
@@ -122,7 +123,7 @@ export function TrainingPage() {
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(() => params.get("prompt") ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [soundOn, setSoundOn] = useState(true);
@@ -150,8 +151,8 @@ export function TrainingPage() {
   useEffect(() => {
     if (profile?.domain) setDomain(profile.domain);
     if (profile?.audience) setAudience(profile.audience);
-    if (profile?.preferredAgent) setAgentId(profile.preferredAgent);
-  }, [profile?.domain, profile?.audience, profile?.preferredAgent]);
+    if (profile?.preferredAgent && !params.get("agent")) setAgentId(profile.preferredAgent);
+  }, [profile?.domain, profile?.audience, profile?.preferredAgent, params]);
 
   useEffect(() => {
     if (profile && profile.journeyStep !== "train") updateProfile({ journeyStep: "train" });
@@ -280,58 +281,27 @@ export function TrainingPage() {
   const micLang = isSpeaking ? "EN" : "FR";
 
   return (
+    <AppShell wide>
     <div className="training">
-      <aside className="sidebar glass" aria-label="Modules">
-        <Brand subtitle="Formation académique" />
-        <p className="side-label">Modules</p>
-        <nav className="agent-list">
+      <div className="workspace">
+        <div className="agent-strip" role="tablist" aria-label="Agents IA">
           {agents.map((a) => (
             <button
               key={a.id}
               type="button"
-              className="agent-button"
-              aria-current={a.id === agent?.id ? "page" : undefined}
+              role="tab"
+              className="agent-chip"
+              aria-selected={a.id === agent?.id}
+              title={a.description}
               onClick={() => selectAgent(a.id)}
             >
               <span className="agent-icon" aria-hidden="true">
                 {AGENT_ICONS[a.id] ?? "✦"}
               </span>
-              <span className="agent-name">
-                {a.name}
-                <small>{a.description}</small>
-              </span>
+              {a.name}
             </button>
           ))}
-        </nav>
-        <div className="ai-status">
-          <div className="ai-status-head">
-            <span className={`status-dot${status.ok ? " ok" : ""}`} aria-hidden="true" />
-            <div>
-              <strong>{status.title}</strong>
-              <small>{status.detail}</small>
-            </div>
-          </div>
-          <label className="ai-model">
-            <span className="sr-only">Modèle d’IA</span>
-            <select
-              className="select select-sm"
-              value={model}
-              onChange={(e) => {
-                setModel(e.target.value);
-                setConversationId(null);
-              }}
-            >
-              {models.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-          </label>
         </div>
-      </aside>
-
-      <main id="main" className="workspace">
         <header className="topbar glass">
           <div className="top-filters">
             <label>
@@ -356,13 +326,33 @@ export function TrainingPage() {
             </label>
           </div>
           <div className="top-actions">
-            <Link to="/feuille-de-route" className="btn btn-text btn-sm">
+            <span className="ai-status-inline" title={status.detail}>
+              <span className={`status-dot${status.ok ? " ok" : ""}`} aria-hidden="true" />
+              {status.title}
+            </span>
+            <label>
+              <span className="sr-only">Modèle d’IA</span>
+              <select
+                className="select select-sm"
+                value={model}
+                onChange={(e) => {
+                  setModel(e.target.value);
+                  setConversationId(null);
+                }}
+              >
+                {models.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Link to="/test-de-niveau" className="btn btn-text btn-sm">
               Feuille de route
             </Link>
             <button type="button" className="icon-btn" onClick={resetConversation} title="Nouvelle conversation">
               <Icon name="plus" label="Nouvelle conversation" />
             </button>
-            <AccountButton compact />
           </div>
         </header>
 
@@ -511,9 +501,10 @@ export function TrainingPage() {
             {error || dictation.error}
           </p>
         </section>
-      </main>
+      </div>
 
       <TermsRail domain={domain} onUse={(term) => agent && fillInput(promptForTerm(agent.id, term))} />
     </div>
+    </AppShell>
   );
 }

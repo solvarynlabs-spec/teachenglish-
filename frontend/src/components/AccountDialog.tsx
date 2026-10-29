@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
-import { resumeRoute } from "../lib/profile";
 import { useApp } from "../state/AppContext";
 import type { Progress, Usage } from "../types";
 import { Icon } from "./Icon";
@@ -85,7 +84,7 @@ function ProgressPanel() {
   );
 }
 
-function VerifyBanner() {
+export function VerifyBanner() {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [message, setMessage] = useState("");
   async function resend() {
@@ -115,8 +114,8 @@ function VerifyBanner() {
   );
 }
 
-function ChangePassword() {
-  const [open, setOpen] = useState(false);
+export function ChangePassword({ defaultOpen = false }: { defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -248,7 +247,7 @@ function MemberPanel() {
       {usage && <UsageMeter usage={usage} />}
 
       <div className="account-links">
-        <Link to="/etablissement" className="btn btn-ghost btn-sm" onClick={() => setAccountOpen(false)}>
+        <Link to="/mon-universite" className="btn btn-ghost btn-sm" onClick={() => setAccountOpen(false)}>
           {orgName ? `Établissement : ${orgName}` : "Créer ou rejoindre un établissement"}
         </Link>
         {user.is_admin && (
@@ -277,13 +276,13 @@ function MemberPanel() {
   );
 }
 
-const STAY_ON = ["/rejoindre/", "/etablissement", "/admin", "/formation"];
+const STAY_ON = ["/rejoindre/", "/admin", "/formation", "/tableau-de-bord", "/mon-universite", "/parametres", "/outils-ia", "/bibliotheque", "/test-de-niveau"];
 
 function GuestPanel({ onError }: { onError: (message: string) => void }) {
-  const { signIn, signUp, setAccountOpen } = useApp();
+  const { signIn, signUp, setAccountOpen, accountTab } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
-  const [tab, setTab] = useState<Tab>("login");
+  const [tab, setTab] = useState<Tab>(accountTab);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
 
@@ -307,12 +306,12 @@ function GuestPanel({ onError }: { onError: (message: string) => void }) {
         setNotice(res.detail);
         return;
       }
-      const profile =
-        tab === "login" ? await signIn(email, password) : await signUp(email, password, String(data.get("display_name") || ""));
+      if (tab === "login") await signIn(email, password);
+      else await signUp(email, password, String(data.get("display_name") || ""));
       form.reset();
       setAccountOpen(false);
-      // Sur une page qui demandait d'être connecté (invitation, établissement, admin), on y reste.
-      if (!STAY_ON.some((prefix) => location.pathname.startsWith(prefix))) navigate(resumeRoute(profile));
+      // Sur une page de l'application (invitation, université, admin…), on y reste ; sinon, tableau de bord.
+      if (!STAY_ON.some((prefix) => location.pathname.startsWith(prefix))) navigate("/tableau-de-bord");
     } catch (e) {
       onError(e instanceof Error ? e.message : "Erreur inattendue.");
     } finally {

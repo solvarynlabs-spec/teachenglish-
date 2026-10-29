@@ -48,16 +48,16 @@ export function AdminPage() {
     }
   }
 
-  if (!ready) return <PanelPage>Chargement…</PanelPage>;
+  if (!ready) return <PanelPage shell>Chargement…</PanelPage>;
   if (!user)
     return (
-      <PanelPage>
+      <PanelPage shell>
         <SignInRequired title="Administration" text="Connectez-vous avec un compte administrateur." />
       </PanelPage>
     );
   if (!user.is_admin)
     return (
-      <PanelPage>
+      <PanelPage shell>
         <h1>Accès réservé</h1>
         <p className="muted">Cette page est réservée aux administrateurs de la plateforme.</p>
       </PanelPage>
@@ -70,7 +70,7 @@ export function AdminPage() {
   ));
 
   return (
-    <PanelPage wide>
+    <PanelPage wide shell>
       <p className="eyebrow">Plateforme</p>
       <h1>Administration</h1>
       {stats && (

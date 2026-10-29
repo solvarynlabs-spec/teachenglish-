@@ -16,7 +16,7 @@ def list_terms(
     domain: str = "pedagogie",
     q: str | None = None,
     user: User | None = Depends(get_optional_user),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ):
     """Built-in glossary of a discipline, plus the institution's own terms for members."""
     domain_key = resolve_domain(domain.strip().lower())
@@ -37,6 +37,6 @@ def list_terms(
 
 
 @router.get("/terms/all")
-def list_all_terms(q: str | None = None, user: User | None = Depends(get_optional_user), db: Session = Depends(get_db)):
+def list_all_terms(q: str | None = None, user: User | None = Depends(get_optional_user), db: Session = Depends(get_db, scope="function")):
     items = search_terms(q or "", extra=terms_for_user(db, user))
     return {"count": len(items), "terms": items}
