@@ -1,0 +1,48 @@
+# Serveur GPU : Ollama, protégé par Caddy (HTTPS + jeton). À lancer sur la machine GPU.
+#
+#   export OLLAMA_DOMAIN=gpu.mon-domaine.dz OLLAMA_API_KEY=$(openssl rand -hex 32)
+#   docker compose up -d
+#   docker compose exec ollama ollama pull qwen2.5:7b
+#
+# Côté application : TIE_OLLAMA_HOST=https://gpu.mon-domaine.dz et TIE_OLLAMA_API_KEY=<même jeton>.
+# Prérequis : pilote NVIDIA + NVIDIA Container Toolkit sur la machine.
+
+name: teachinenglish-gpu
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+    environment:
+      OLLAMA_KEEP_ALIVE: 24h
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    # Jamais exposé directement : le port 11434 n'est joignable que par Caddy.
+    expose:
+      - "11434"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      OLLAMA_DOMAIN: ${OLLAMA_DOMAIN:?Définissez OLLAMA_DOMAIN}
+      OLLAMA_API_KEY: ${OLLAMA_API_KEY:?Définissez OLLAMA_API_KEY}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - ollama
+
+volumes:
+  ollama:
+  caddy_data:

@@ -38,6 +38,13 @@ class Settings:
     smtp_ssl: bool
     # Daily message quota for visitors without an account (per IP)
     guest_daily_messages: int
+    # Retention (days) and automatic purge period (hours, 0 = never in-process)
+    guest_retention_days: int
+    attempt_retention_days: int
+    purge_interval_hours: float
+    # Logging: "text" or "json"
+    log_format: str
+    log_level: str
 
 
 def _resolve_path(value: str) -> Path:
@@ -54,7 +61,7 @@ def get_settings() -> Settings:
     db_path = _resolve_path(os.getenv("TIE_DB_PATH", "teachinenglish.db"))
     return Settings(
         app_name="TeachInEnglish",
-        app_version="0.7.0",
+        app_version="1.0.0",
         default_model=os.getenv("TIE_DEFAULT_MODEL", "qwen2.5:7b"),
         db_path=db_path,
         database_url=os.getenv("TIE_DATABASE_URL") or f"sqlite:///{db_path.as_posix()}",
@@ -74,4 +81,9 @@ def get_settings() -> Settings:
         smtp_starttls=_flag(os.getenv("TIE_SMTP_STARTTLS", "true")),
         smtp_ssl=_flag(os.getenv("TIE_SMTP_SSL")),
         guest_daily_messages=int(os.getenv("TIE_GUEST_DAILY_MESSAGES", "10")),
+        guest_retention_days=int(os.getenv("TIE_GUEST_RETENTION_DAYS", "30")),
+        attempt_retention_days=int(os.getenv("TIE_ATTEMPT_RETENTION_DAYS", "30")),
+        purge_interval_hours=float(os.getenv("TIE_PURGE_INTERVAL_HOURS", "24")),
+        log_format=os.getenv("TIE_LOG_FORMAT", "text").lower(),
+        log_level=os.getenv("TIE_LOG_LEVEL", "INFO").upper(),
     )

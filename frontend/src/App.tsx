@@ -5,6 +5,7 @@ import { JoinPage, ResetPasswordPage, VerifyEmailPage } from "./pages/AccountPag
 import { AdminPage } from "./pages/Admin";
 import { DiagnosticPage } from "./pages/Diagnostic";
 import { OrganizationPage } from "./pages/Organization";
+import { PrivacyPage } from "./pages/Privacy";
 import { LandingPage } from "./pages/Landing";
 import { OnboardingPage } from "./pages/Onboarding";
 import { RoadmapPage } from "./pages/Roadmap";
@@ -19,6 +20,7 @@ const TITLES: Record<string, string> = {
   "/formation": "Espace de formation",
   "/etablissement": "Établissement",
   "/admin": "Administration",
+  "/confidentialite": "Politique de confidentialité",
   "/verifier-email": "Confirmation de l’adresse e-mail",
   "/reinitialiser-mot-de-passe": "Nouveau mot de passe",
 };
@@ -50,6 +52,7 @@ export function App() {
         <Route path="/formation" element={<TrainingPage />} />
         <Route path="/etablissement" element={<OrganizationPage />} />
         <Route path="/admin" element={<AdminPage />} />
+        <Route path="/confidentialite" element={<PrivacyPage />} />
         <Route path="/verifier-email" element={<VerifyEmailPage />} />
         <Route path="/reinitialiser-mot-de-passe" element={<ResetPasswordPage />} />
         <Route path="/rejoindre/:token" element={<JoinPage />} />

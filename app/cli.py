@@ -4,6 +4,7 @@
     python -m app.cli revoke-admin prof@univ.dz
     python -m app.cli set-plan prof@univ.dz pro         # plan d'un utilisateur
     python -m app.cli list-admins
+    python -m app.cli purge                             # politique de conservation (aussi lancée chaque jour par l'app)
 """
 import argparse
 import sys
@@ -13,6 +14,7 @@ from sqlalchemy import select
 from app.db import run_migrations, session_scope
 from app.models import User
 from app.services.plans import PLANS
+from app.services.privacy import purge_expired
 
 
 def _user(session, email: str) -> User:
@@ -31,6 +33,7 @@ def main(argv: list[str] | None = None) -> None:
     set_plan.add_argument("email")
     set_plan.add_argument("plan", choices=list(PLANS))
     sub.add_parser("list-admins", help="lister les administrateurs")
+    sub.add_parser("purge", help="appliquer la politique de conservation (données expirées)")
     args = parser.parse_args(argv)
 
     run_migrations()
@@ -47,6 +50,9 @@ def main(argv: list[str] | None = None) -> None:
         elif args.command == "list-admins":
             for user in session.scalars(select(User).where(User.is_admin.is_(True))):
                 print(user.email)
+        elif args.command == "purge":
+            for key, count in purge_expired(session).items():
+                print(f"{key}: {count} supprimé(s)")
 
 
 if __name__ == "__main__":

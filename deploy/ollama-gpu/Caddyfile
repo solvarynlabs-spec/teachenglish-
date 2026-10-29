@@ -1,0 +1,14 @@
+# HTTPS devant Ollama : seules les requêtes portant le bon jeton passent.
+{$OLLAMA_DOMAIN} {
+	@authorized header Authorization "Bearer {$OLLAMA_API_KEY}"
+
+	handle @authorized {
+		reverse_proxy ollama:11434 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		respond "Unauthorized" 401
+	}
+}

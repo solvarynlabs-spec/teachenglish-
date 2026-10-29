@@ -1,0 +1,63 @@
+# Production sur un VPS : Caddy (HTTPS automatique) → application → PostgreSQL.
+# Ollama tourne sur un serveur GPU séparé (voir deploy/ollama-gpu/), joint via TIE_OLLAMA_HOST.
+#
+#   cp .env.production.example .env.production   # puis remplir DOMAIN, POSTGRES_PASSWORD, SMTP…
+#   docker compose --env-file .env.production up -d --build
+#   docker compose --env-file .env.production exec app python -m app.cli make-admin vous@universite.dz
+
+name: teachinenglish
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: teachinenglish
+      POSTGRES_USER: teachinenglish
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définissez POSTGRES_PASSWORD dans .env.production}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U teachinenglish -d teachinenglish"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    image: teachinenglish:latest
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      TIE_DATABASE_URL: postgresql+psycopg://teachinenglish:${POSTGRES_PASSWORD}@db:5432/teachinenglish
+      TIE_PUBLIC_URL: https://${DOMAIN:?Définissez DOMAIN dans .env.production}
+      TIE_COOKIE_SECURE: "true"
+      TIE_LOG_FORMAT: json
+    depends_on:
+      db:
+        condition: service_healthy
+    # Pas de port publié : seul Caddy joint l'application, sur le réseau interne.
+    expose:
+      - "8000"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

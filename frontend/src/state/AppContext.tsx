@@ -17,6 +17,8 @@ type AppState = {
   signUp: (email: string, password: string, displayName: string) => Promise<LocalProfile | null>;
   signOut: () => Promise<void>;
   refreshUser: () => Promise<void>;
+  /** Oublie l'utilisateur et le profil local (après suppression du compte). */
+  forgetLocalSession: () => void;
   accountOpen: boolean;
   setAccountOpen: (open: boolean) => void;
   domainLabel: (id?: string) => string;
@@ -132,6 +134,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [storeProfile]);
 
+  const forgetLocalSession = useCallback(() => {
+    setUser(null);
+    storeProfile(null);
+  }, [storeProfile]);
+
   /** Recharge l'utilisateur (après vérification d'e-mail, changement de plan…). */
   const refreshUser = useCallback(async () => {
     try {
@@ -155,12 +162,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       signUp,
       signOut,
       refreshUser,
+      forgetLocalSession,
       accountOpen,
       setAccountOpen,
       domainLabel: label(catalog.domains),
       audienceLabel: label(catalog.audiences),
     };
-  }, [ready, catalog, catalogError, user, profile, updateProfile, recordDiagnostic, signIn, signUp, signOut, refreshUser, accountOpen]);
+  }, [ready, catalog, catalogError, user, profile, updateProfile, recordDiagnostic, signIn, signUp, signOut, refreshUser, forgetLocalSession, accountOpen]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

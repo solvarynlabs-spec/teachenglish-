@@ -1,0 +1,23 @@
+# Reverse proxy HTTPS (certificat Let's Encrypt automatique) devant l'application.
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	# Les réponses du chat arrivent en flux (NDJSON) : pas de mise en tampon.
+	reverse_proxy app:8000 {
+		flush_interval -1
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

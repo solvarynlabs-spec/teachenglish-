@@ -75,16 +75,62 @@ python -m app.cli set-plan collegue@universite.dz pro
 python -m app.cli list-admins
 ```
 
-## Mise en production (Ollama sur serveur GPU)
+## Mise en production
 
-- **Ollama** tourne sur un serveur GPU, derrière un reverse proxy HTTPS (Nginx, Caddy…) qui exige un jeton :
-  `TIE_OLLAMA_HOST=https://gpu.mon-domaine.dz` et `TIE_OLLAMA_API_KEY=…` (envoyé en `Authorization: Bearer …`).
-  Ne jamais exposer le port 11434 d’Ollama directement sur Internet.
-- **Application** derrière HTTPS : `TIE_COOKIE_SECURE=true`, `TIE_PUBLIC_URL=https://app.mon-domaine.dz`, et uvicorn
-  lancé avec `--proxy-headers --forwarded-allow-ips=<IP du proxy>` (sinon le quota invité voit l’IP du proxy).
-- **E-mails** : renseigner `TIE_SMTP_*` (Brevo, Mailgun, Gmail…). Sans `TIE_SMTP_HOST`, ils sont écrits dans le journal.
-- **Base** : PostgreSQL via `TIE_DATABASE_URL` (installer un pilote, ex. `pip install psycopg[binary]`).
-- Les limites en mémoire (tentatives de connexion, quota invité) supposent **un seul processus** uvicorn.
+Architecture : un **VPS** (Docker Compose : Caddy HTTPS → application → PostgreSQL) et un **serveur GPU** séparé
+pour Ollama, protégé par un jeton.
+
+### 1. Serveur GPU (Ollama)
+
+Prérequis : pilote NVIDIA et NVIDIA Container Toolkit, un nom de domaine pointant vers la machine.
+
+```bash
+cd deploy/ollama-gpu
+export OLLAMA_DOMAIN=gpu.mon-domaine.dz OLLAMA_API_KEY=$(openssl rand -hex 32)
+docker compose up -d
+docker compose exec ollama ollama pull qwen2.5:7b
+```
+
+Caddy n’accepte que les requêtes portant `Authorization: Bearer <OLLAMA_API_KEY>` ; le port 11434 n’est jamais exposé.
+
+### 2. VPS (application)
+
+```bash
+cp .env.production.example .env.production   # DOMAIN, POSTGRES_PASSWORD, TIE_OLLAMA_*, TIE_SMTP_*…
+docker compose --env-file .env.production up -d --build
+docker compose --env-file .env.production exec app python -m app.cli make-admin vous@universite.dz
+```
+
+- Caddy obtient le certificat HTTPS automatiquement (ports 80 et 443 ouverts, DNS du domaine vers le VPS).
+- L’image (`Dockerfile`) construit le frontend, applique les migrations au démarrage, tourne sans privilèges et en
+  **un seul processus** (les limites en mémoire — tentatives de connexion, quota invité — le supposent).
+- Sauvegarde de la base : `docker compose exec db pg_dump -U teachinenglish teachinenglish > sauvegarde.sql`
+  (à planifier, par exemple chaque nuit, et à copier hors du VPS).
+- Mise à jour : `git pull && docker compose --env-file .env.production up -d --build`.
+
+### Supervision
+
+- `GET /healthz` (le processus répond) et `GET /readyz` (la base répond ; l’état d’Ollama est indiqué sans faire
+  échouer la sonde). Le Dockerfile utilise `/healthz` comme HEALTHCHECK.
+- Journaux **JSON** sur la sortie standard (`TIE_LOG_FORMAT=json`) : une ligne par requête d’API (méthode, chemin,
+  statut, durée, identifiant de requête), sans paramètres d’URL ni contenu de message. En-tête `X-Request-ID` renvoyé
+  à chaque réponse pour relier une erreur signalée à sa ligne de journal.
+- En-têtes de sécurité : Content-Security-Policy, X-Frame-Options, nosniff, Referrer-Policy, HSTS (Caddy).
+
+### Intégration continue
+
+`.github/workflows/ci.yml` (GitHub Actions) : tests backend, migrations aller-retour sur PostgreSQL, typage + tests +
+build du frontend, construction de l’image Docker et vérification qu’elle démarre.
+
+## Données personnelles (RGPD / loi n° 18-07)
+
+- Page **Politique de confidentialité** (`/confidentialite`) décrivant les traitements réels — les mentions entre
+  crochets (éditeur, hébergeur, contact, déclaration ANPDP) sont **à compléter et à faire valider juridiquement**.
+- Depuis « Mon compte » : **export** de toutes ses données (`GET /api/me/export`, JSON) et **suppression définitive**
+  du compte (`DELETE /api/me`, mot de passe requis).
+- **Conservation** appliquée automatiquement chaque jour (et via `python -m app.cli purge`) : conversations invitées
+  30 jours, tests de positionnement 30 jours, sessions et liens e-mail expirés.
+- Un seul cookie, strictement nécessaire (session) : pas de bandeau de consentement requis pour celui-ci.
 
 ## API principale
 
@@ -98,6 +144,7 @@ python -m app.cli list-admins
 - `GET|POST|PATCH /api/org` · `POST /api/org/leave` · `/api/org/members` · `/api/org/invitations` · `/api/org/terms` ·
   `GET /api/invitations/{token}` · `POST /api/invitations/{token}/accept`
 - `/api/admin/stats` · `/api/admin/plans` · `/api/admin/users` · `/api/admin/organizations`
+- `GET /api/me/export` · `DELETE /api/me` · `GET /healthz` · `GET /readyz`
 
 ## Prérequis
 
@@ -157,6 +204,7 @@ app/
 ├── main.py              # create_app() : montage statique + routeurs
 ├── core/config.py       # paramètres (.env / variables d'environnement)
 ├── core/security.py     # hachage des mots de passe, jetons de session
+├── core/observability.py # journaux, identifiant de requête, en-têtes de sécurité
 ├── models.py            # modèles SQLAlchemy (users, sessions, profiles, diagnostic_results, messages)
 ├── db.py                # moteur, sessions, migrations, stockage des conversations
 ├── api/deps.py          # utilisateur courant (cookie de session)
@@ -167,12 +215,15 @@ app/
 ├── services/auth.py     # comptes, sessions, jetons e-mail, limitation des tentatives
 ├── services/email.py    # envoi SMTP (ou journal en développement)
 ├── services/plans.py    # plans et quotas quotidiens
+├── services/privacy.py  # export, suppression de compte, conservation
 ├── services/organizations.py # établissements, invitations, glossaires
 ├── cli.py               # commandes d'administration
 ├── services/llm.py      # client Ollama (injecté comme dépendance)
 ├── data/diagnostic_bank.py # banque de questions du test
 └── data/terminology.py  # glossaires FR ↔ EN
 migrations/              # Alembic
+deploy/                  # Caddyfile, serveur GPU Ollama (Compose + Caddy)
+.github/workflows/       # intégration continue
 frontend/                # frontend React + TypeScript (Vite) → frontend/dist
 ├── src/pages/           # Landing, Onboarding, Diagnostic, Roadmap, Training, Organization, Admin, AccountPages
 ├── src/components/      # navigation, fenêtre de compte, icônes
