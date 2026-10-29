@@ -17,8 +17,11 @@ class Settings:
     app_version: str
     default_model: str
     db_path: Path
+    database_url: str
     ollama_host: str | None
     static_dir: Path
+    session_days: int
+    cookie_secure: bool
 
 
 def _resolve_path(value: str) -> Path:
@@ -26,13 +29,21 @@ def _resolve_path(value: str) -> Path:
     return path if path.is_absolute() else BASE_DIR / path
 
 
+def _flag(value: str | None) -> bool:
+    return (value or "").strip().lower() in {"1", "true", "yes", "on"}
+
+
 @lru_cache
 def get_settings() -> Settings:
+    db_path = _resolve_path(os.getenv("TIE_DB_PATH", "teachinenglish.db"))
     return Settings(
         app_name="TeachInEnglish",
-        app_version="0.4.0",
+        app_version="0.5.0",
         default_model=os.getenv("TIE_DEFAULT_MODEL", "qwen2.5:7b"),
-        db_path=_resolve_path(os.getenv("TIE_DB_PATH", "teachinenglish.db")),
+        db_path=db_path,
+        database_url=os.getenv("TIE_DATABASE_URL") or f"sqlite:///{db_path.as_posix()}",
         ollama_host=os.getenv("TIE_OLLAMA_HOST") or None,
         static_dir=BASE_DIR / "static",
+        session_days=int(os.getenv("TIE_SESSION_DAYS", "30")),
+        cookie_secure=_flag(os.getenv("TIE_COOKIE_SECURE")),
     )

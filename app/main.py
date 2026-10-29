@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api.routers import catalog, chat, health, terms
+from app.api.routers import auth, catalog, chat, health, me, terms
 from app.core.config import get_settings
 from app.db import init_db
 
@@ -30,7 +30,7 @@ def create_app() -> FastAPI:
     def home():
         return FileResponse(settings.static_dir / "index.html")
 
-    for module in (health, catalog, terms, chat):
+    for module in (health, catalog, terms, chat, auth, me):
         app.include_router(module.router)
 
     return app

@@ -1,6 +1,11 @@
 /** Parcours TeachInEnglish : landing → onboarding → diagnostic → feuille de route → formation */
 
+import { fetchDiagnostics, fetchServerProfile, getUser, loadCurrentUser, pushDiagnostic, pushProfile } from "./account.js";
+
 const STORAGE_KEY = "teachinenglish_profile";
+
+// Libellés des disciplines / profils (remplis depuis l’API au démarrage)
+const labels = { domain: {}, audience: {} };
 
 const DIAGNOSTIC_QUESTIONS = [
   {
@@ -110,13 +115,114 @@ export function getProfile() {
   }
 }
 
+/** Champs du profil local → champs de l’API /api/me/profile (seuls ceux présents dans `patch`). */
+function toServerProfile(patch) {
+  const mapping = {
+    name: "display_name",
+    audience: "audience",
+    domain: "domain",
+    journeyStep: "journey_step",
+    preferredAgent: "preferred_agent",
+  };
+  const fields = {};
+  Object.entries(mapping).forEach(([local, server]) => {
+    if (local in patch) fields[server] = patch[local] ?? null;
+  });
+  return fields;
+}
+
+function writeProfile(profile) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+}
+
 export function saveProfile(patch) {
   const next = { ...(getProfile() || {}), ...patch, updatedAt: new Date().toISOString() };
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  writeProfile(next);
+  const fields = toServerProfile(patch);
+  if (getUser() && Object.keys(fields).length) {
+    pushProfile(fields).catch((error) => console.warn("Synchronisation du profil impossible", error));
+  }
   return next;
 }
 
-function showView(id) {
+export function clearProfile() {
+  localStorage.removeItem(STORAGE_KEY);
+}
+
+function diagnosticFromServer(result) {
+  if (!result) return undefined;
+  const { id: _id, created_at: _createdAt, skill_scores: skillScores, ...rest } = result;
+  return { ...rest, skillScores };
+}
+
+function diagnosticToServer(diag) {
+  return {
+    score: diag.score,
+    cefr: diag.cefr,
+    skill_scores: diag.skillScores,
+    strengths: diag.strengths,
+    weaknesses: diag.weaknesses,
+    roadmap: diag.roadmap,
+  };
+}
+
+/**
+ * Après connexion : le serveur fait foi s’il a déjà un profil ou un diagnostic.
+ * Sinon, le profil invité de ce navigateur est importé dans le compte.
+ */
+export async function syncWithAccount() {
+  const user = getUser();
+  if (!user) return getProfile();
+  const [server, diagnostics] = await Promise.all([fetchServerProfile(), fetchDiagnostics()]);
+  const local = getProfile();
+  const serverHasData = Boolean(server.domain || server.audience || diagnostics.length);
+
+  if (serverHasData) {
+    const profile = {
+      name: server.display_name || user.email,
+      audience: server.audience || undefined,
+      domain: server.domain || undefined,
+      audienceLabel: labels.audience[server.audience],
+      domainLabel: labels.domain[server.domain],
+      journeyStep: server.journey_step || (diagnostics.length ? "roadmap" : "onboarding"),
+      preferredAgent: server.preferred_agent || null,
+      diagnostic: diagnosticFromServer(diagnostics[0]),
+      updatedAt: server.updated_at,
+    };
+    writeProfile(profile);
+    return profile;
+  }
+
+  if (local) {
+    const fields = toServerProfile(local);
+    if (!fields.display_name) delete fields.display_name;
+    await pushProfile(fields);
+    if (local.diagnostic) await pushDiagnostic(diagnosticToServer(local.diagnostic));
+    return local;
+  }
+  return null;
+}
+
+export function routeToProfileStep(profile = getProfile()) {
+  if (profile?.journeyStep === "train") {
+    showView("train");
+    window.dispatchEvent(new CustomEvent("tie:enter-train", { detail: profile }));
+  } else if (profile?.journeyStep === "roadmap" && profile.diagnostic) {
+    renderRoadmap(profile);
+    showView("roadmap");
+  } else if (profile?.journeyStep === "diagnostic") {
+    diagnosticIndex = 0;
+    diagnosticAnswers = {};
+    renderDiagnosticQuestion();
+    showView("diagnostic");
+  } else if (profile?.audience && profile?.domain && !profile?.diagnostic) {
+    showView("onboarding");
+  } else {
+    showView("landing");
+  }
+}
+
+export function showView(id) {
   document.querySelectorAll("[data-view]").forEach((el) => {
     el.classList.toggle("is-active", el.dataset.view === id);
   });
@@ -200,6 +306,11 @@ function finishDiagnostic() {
     diagnostic: result,
     journeyStep: "roadmap",
   });
+  if (getUser()) {
+    pushDiagnostic(diagnosticToServer(result)).catch((error) =>
+      console.warn("Enregistrement du diagnostic impossible", error)
+    );
+  }
   renderRoadmap(profile);
   showView("roadmap");
 }
@@ -310,47 +421,50 @@ function bindJourney() {
   });
 }
 
+/** Remplit le formulaire de profil (disciplines, profils, nom) à partir du profil courant. */
+export function fillOnboardingForm(profile = getProfile()) {
+  const domainSel = document.getElementById("ob-domain");
+  const audienceSel = document.getElementById("ob-audience");
+  const nameInput = document.getElementById("ob-name");
+  if (domainSel && profile?.domain) domainSel.value = profile.domain;
+  if (audienceSel && profile?.audience) audienceSel.value = profile.audience;
+  if (nameInput && profile?.name) nameInput.value = profile.name;
+}
+
 export async function bootJourney() {
   bindJourney();
-  const profile = getProfile();
 
   // Remplir les selects onboarding via API si dispo
   try {
     const [domRes, audRes] = await Promise.all([fetch("/api/domains"), fetch("/api/audiences")]);
     if (domRes.ok) {
       const domains = await domRes.json();
+      domains.forEach((d) => (labels.domain[d.id] = d.label));
       const sel = document.getElementById("ob-domain");
-      if (sel) {
-        sel.innerHTML = domains.map((d) => `<option value="${d.id}">${d.label}</option>`).join("");
-        if (profile?.domain) sel.value = profile.domain;
-      }
+      if (sel) sel.innerHTML = domains.map((d) => `<option value="${d.id}">${d.label}</option>`).join("");
     }
     if (audRes.ok) {
       const audiences = await audRes.json();
+      audiences.forEach((a) => (labels.audience[a.id] = a.label));
       const sel = document.getElementById("ob-audience");
-      if (sel) {
-        sel.innerHTML = audiences.map((a) => `<option value="${a.id}">${a.label}</option>`).join("");
-        if (profile?.audience) sel.value = profile.audience;
-      }
+      if (sel) sel.innerHTML = audiences.map((a) => `<option value="${a.id}">${a.label}</option>`).join("");
     }
   } catch {
     /* offline: selects HTML de secours */
   }
 
-  if (profile?.journeyStep === "train") {
-    showView("train");
-    window.dispatchEvent(new CustomEvent("tie:enter-train", { detail: profile }));
-  } else if (profile?.journeyStep === "roadmap" && profile.diagnostic) {
-    renderRoadmap(profile);
-    showView("roadmap");
-  } else if (profile?.journeyStep === "diagnostic") {
-    renderDiagnosticQuestion();
-    showView("diagnostic");
-  } else if (profile?.audience && profile?.domain && !profile?.diagnostic) {
-    showView("onboarding");
-  } else {
-    showView("landing");
+  // Compte connecté : le profil serveur remplace / complète le profil local.
+  let profile = getProfile();
+  if (await loadCurrentUser()) {
+    try {
+      profile = await syncWithAccount();
+    } catch (error) {
+      console.warn("Synchronisation du compte impossible", error);
+    }
   }
+
+  fillOnboardingForm(profile);
+  routeToProfileStep(profile);
 }
 
 bootJourney();

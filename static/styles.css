@@ -1482,3 +1482,170 @@ body {
   border-left: 3px solid rgba(124, 92, 255, 0.6);
   color: #dbe3ff;
 }
+
+/* ---------- Phase 3 : compte utilisateur ---------- */
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.btn-small {
+  padding: 8px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+button.profile-chip {
+  color: inherit;
+  font-family: var(--font);
+  cursor: pointer;
+}
+
+button.profile-chip:hover {
+  border-color: rgba(124, 92, 255, 0.5);
+}
+
+.account-dialog {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  overflow: visible;
+}
+
+.account-dialog::backdrop {
+  background: rgba(3, 6, 18, 0.7);
+  backdrop-filter: blur(4px);
+}
+
+.account-dialog-body {
+  position: relative;
+  padding: 26px;
+  border-radius: var(--radius);
+  background: var(--glass-strong);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+.account-dialog h2 {
+  margin: 0 0 6px;
+  font-size: 1.4rem;
+}
+
+.account-dialog h3 {
+  margin: 20px 0 10px;
+  font-size: 0.95rem;
+  color: #c7d2fe;
+}
+
+.account-dialog .muted {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.dialog-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.account-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 18px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.account-tab {
+  padding: 9px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+  font: 600 14px var(--font);
+  cursor: pointer;
+}
+
+.account-tab.is-active {
+  background: rgba(124, 92, 255, 0.25);
+  color: #fff;
+}
+
+.account-form {
+  margin-top: 16px;
+}
+
+.account-form small,
+.account-note {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.account-note {
+  margin: 0;
+}
+
+.progress-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.progress-stat {
+  display: grid;
+  gap: 4px;
+  padding: 12px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.progress-stat strong {
+  font-size: 15px;
+}
+
+.progress-stat span,
+.progress-agents > span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.progress-agents {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+
+.progress-agents ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+
+.progress-agents li {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+@media (max-width: 520px) {
+  .progress-grid { grid-template-columns: repeat(2, 1fr); }
+  .nav-actions #btn-skip-to-train { display: none; }
+}

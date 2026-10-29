@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 
 from app.core.config import get_settings
 from app.main import create_app
+from app.services.auth import login_limiter
 from app.services.llm import get_llm_client
 
 
@@ -41,6 +42,7 @@ class FakeLLM:
 def isolated_db(tmp_path, monkeypatch):
     monkeypatch.setenv("TIE_DB_PATH", str(tmp_path / "test.db"))
     get_settings.cache_clear()
+    login_limiter._failures.clear()
     yield
     get_settings.cache_clear()
 
@@ -51,8 +53,28 @@ def fake_llm():
 
 
 @pytest.fixture
-def client(fake_llm):
-    app = create_app()
-    app.dependency_overrides[get_llm_client] = lambda: fake_llm
+def app(fake_llm):
+    application = create_app()
+    application.dependency_overrides[get_llm_client] = lambda: fake_llm
+    return application
+
+
+@pytest.fixture
+def client(app):
     with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def other_client(app, client):
+    """A second browser (separate cookie jar) on the same app and database."""
+    with TestClient(app) as test_client:
+        yield test_client
+
+
+def register(test_client, email="prof@univ.dz", password="motdepasse123", display_name="Dr. Benali"):
+    response = test_client.post(
+        "/api/auth/register", json={"email": email, "password": password, "display_name": display_name}
+    )
+    assert response.status_code == 201, response.text
+    return response.json()
