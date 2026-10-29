@@ -5,9 +5,11 @@ from dataclasses import dataclass
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 
+from app.api.deps import get_optional_user
 from app.core.config import get_settings
 from app.data.terminology import resolve_domain
-from app.db import add_message, clear_conversation, get_messages
+from app.db import add_message, clear_conversation, conversation_owner, get_messages
+from app.models import User
 from app.schemas.chat import ChatRequest, ChatResponse
 from app.services.agents import AGENTS, AUDIENCES, DOMAINS, build_system_prompt
 from app.services.llm import LLMClient, get_llm_client
@@ -26,6 +28,7 @@ class ChatContext:
     message: str
     model: str
     messages: list[dict]
+    user_id: int | None = None
 
     def response(self, reply: str) -> ChatResponse:
         return ChatResponse(
@@ -39,8 +42,8 @@ class ChatContext:
         )
 
     def save(self, reply: str) -> None:
-        add_message(self.conversation_id, self.agent_id, "user", self.message)
-        add_message(self.conversation_id, self.agent_id, "assistant", reply)
+        add_message(self.conversation_id, self.agent_id, "user", self.message, self.user_id)
+        add_message(self.conversation_id, self.agent_id, "assistant", reply, self.user_id)
 
 
 def llm_error_detail(model: str, exc: Exception) -> str:
@@ -50,8 +53,9 @@ def llm_error_detail(model: str, exc: Exception) -> str:
     )
 
 
-def prepare_chat(request: ChatRequest, llm: LLMClient) -> ChatContext:
+def prepare_chat(request: ChatRequest, llm: LLMClient, user: User | None = None) -> ChatContext:
     """Validate the request and build the message list sent to the LLM."""
+    user_id = user.id if user else None
     agent_id = request.agent_id.strip().lower()
     if agent_id not in AGENTS:
         raise HTTPException(status_code=400, detail="agent_id inconnu. Utilisez GET /api/agents.")
@@ -69,9 +73,15 @@ def prepare_chat(request: ChatRequest, llm: LLMClient) -> ChatContext:
     if not message:
         raise HTTPException(status_code=422, detail="Le message ne peut pas être vide.")
 
+    # A conversation belongs to whoever started it (an account, or guests when None):
+    # anyone else gets a fresh conversation instead of reading or extending it.
+    exists, owner_id = conversation_owner(conversation_id)
+    if exists and owner_id != user_id:
+        conversation_id = str(uuid.uuid4())
+
     previous = get_messages(conversation_id, limit=HISTORY_LIMIT)
     if previous and any(item["agent_id"] != agent_id for item in previous):
-        clear_conversation(conversation_id)
+        clear_conversation(conversation_id, user_id)
         previous = []
 
     messages = [{"role": "system", "content": build_system_prompt(agent_id, domain, audience, message)}]
@@ -93,12 +103,16 @@ def prepare_chat(request: ChatRequest, llm: LLMClient) -> ChatContext:
             detail=f"Modèle inconnu '{model}'. Utilisez GET /api/models.",
         )
 
-    return ChatContext(agent_id, domain, audience, conversation_id, message, model, messages)
+    return ChatContext(agent_id, domain, audience, conversation_id, message, model, messages, user_id)
 
 
 @router.post("/chat", response_model=ChatResponse)
-def chat(request: ChatRequest, llm: LLMClient = Depends(get_llm_client)):
-    ctx = prepare_chat(request, llm)
+def chat(
+    request: ChatRequest,
+    llm: LLMClient = Depends(get_llm_client),
+    user: User | None = Depends(get_optional_user),
+):
+    ctx = prepare_chat(request, llm, user)
     try:
         reply = llm.chat(model=ctx.model, messages=ctx.messages)
     except Exception as exc:
@@ -109,9 +123,13 @@ def chat(request: ChatRequest, llm: LLMClient = Depends(get_llm_client)):
 
 
 @router.post("/chat/stream")
-def chat_stream(request: ChatRequest, llm: LLMClient = Depends(get_llm_client)):
+def chat_stream(
+    request: ChatRequest,
+    llm: LLMClient = Depends(get_llm_client),
+    user: User | None = Depends(get_optional_user),
+):
     """Same as /api/chat, streamed as NDJSON events: meta, delta*, then done or error."""
-    ctx = prepare_chat(request, llm)
+    ctx = prepare_chat(request, llm, user)
 
     def events():
         meta = ctx.response("").model_dump(exclude={"reply"})
@@ -132,6 +150,6 @@ def chat_stream(request: ChatRequest, llm: LLMClient = Depends(get_llm_client)):
 
 
 @router.delete("/conversations/{conversation_id}")
-def delete_conversation(conversation_id: str):
-    clear_conversation(conversation_id)
+def delete_conversation(conversation_id: str, user: User | None = Depends(get_optional_user)):
+    clear_conversation(conversation_id, user.id if user else None)
     return {"status": "deleted", "conversation_id": conversation_id}

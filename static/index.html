@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TeachInEnglish — Anglais pédagogique universitaire</title>
-  <link rel="stylesheet" href="/static/styles.css?v=4">
+  <link rel="stylesheet" href="/static/styles.css?v=5">
 </head>
 <body>
   <!-- 1. Accueil -->
@@ -17,7 +17,10 @@
           <small>Algérie · Enseignement supérieur</small>
         </div>
       </div>
-      <button type="button" class="text-link" id="btn-skip-to-train">Espace formation</button>
+      <div class="nav-actions">
+        <button type="button" class="text-link" id="btn-skip-to-train">Espace formation</button>
+        <button type="button" class="btn-ghost btn-small" data-account-open data-account-label>Se connecter</button>
+      </div>
     </div>
 
     <header class="landing-hero">
@@ -193,10 +196,10 @@
         <div class="top-actions">
           <button type="button" class="text-link" data-go-landing title="Revoir l’accueil">Parcours</button>
           <button id="new-chat" class="icon-btn" type="button" title="Nouvelle conversation">＋</button>
-          <div class="profile-chip">
-            <span class="avatar-initials">TI</span>
+          <button type="button" class="profile-chip" data-account-open title="Mon compte">
+            <span class="avatar-initials" id="account-initials">TI</span>
             <span id="train-profile-label">TeachInEnglish</span>
-          </div>
+          </button>
         </div>
       </header>
 
@@ -309,7 +312,65 @@
     </aside>
   </div>
 
+  <!-- Compte : connexion / inscription / progression -->
+  <dialog id="account-dialog" class="account-dialog" aria-labelledby="account-title">
+   <div class="account-dialog-body glass">
+    <button type="button" class="dialog-close" data-account-close aria-label="Fermer">×</button>
+
+    <div id="account-guest">
+      <h2 id="account-title">Votre compte</h2>
+      <p class="muted">Retrouvez votre profil, vos diagnostics et votre progression sur tous vos appareils.</p>
+      <div class="account-tabs" role="tablist">
+        <button type="button" role="tab" class="account-tab is-active" data-account-tab="login" aria-selected="true">Connexion</button>
+        <button type="button" role="tab" class="account-tab" data-account-tab="register" aria-selected="false">Créer un compte</button>
+      </div>
+
+      <form id="login-form" class="ob-form account-form" data-account-panel="login">
+        <label>
+          E-mail
+          <input name="email" type="email" required maxlength="254" autocomplete="email">
+        </label>
+        <label>
+          Mot de passe
+          <input name="password" type="password" required maxlength="128" autocomplete="current-password">
+        </label>
+        <button type="submit" class="btn-primary">Se connecter</button>
+      </form>
+
+      <form id="register-form" class="ob-form account-form" data-account-panel="register" hidden>
+        <label>
+          Nom d’usage
+          <input name="display_name" type="text" maxlength="80" placeholder="ex. Dr. Benali" autocomplete="nickname">
+        </label>
+        <label>
+          E-mail
+          <input name="email" type="email" required maxlength="254" autocomplete="email">
+        </label>
+        <label>
+          Mot de passe <small>(8 caractères minimum)</small>
+          <input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+        </label>
+        <button type="submit" class="btn-primary">Créer mon compte</button>
+        <p class="account-note">Votre profil invité actuel (discipline, diagnostic) sera rattaché au nouveau compte.</p>
+      </form>
+    </div>
+
+    <div id="account-member" hidden>
+      <h2>Mon compte</h2>
+      <p class="muted" id="account-email"></p>
+      <h3>Progression</h3>
+      <div id="account-progress" class="progress-grid" aria-live="polite"></div>
+      <div class="cta-row">
+        <button type="button" class="btn-ghost" id="btn-logout">Se déconnecter</button>
+      </div>
+    </div>
+
+    <p id="account-error" class="error-message" role="alert"></p>
+   </div>
+  </dialog>
+
   <script type="module" src="/static/journey.js"></script>
   <script type="module" src="/static/app.js"></script>
+  <script type="module" src="/static/account-ui.js"></script>
 </body>
 </html>
