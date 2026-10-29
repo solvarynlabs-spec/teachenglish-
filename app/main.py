@@ -1,4 +1,6 @@
-from contextlib import asynccontextmanager
+import asyncio
+import logging
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -6,16 +8,45 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.routers import admin, auth, catalog, chat, diagnostic, health, me, organizations, terms
 from app.core.config import get_settings
-from app.db import init_db
+from app.core.observability import RequestContextMiddleware, configure_logging
+from app.db import init_db, session_scope
+from app.services.privacy import purge_expired
 
 # Paths never handled by the single-page app fallback.
-RESERVED_PREFIXES = ("api/", "static/", "assets/", "docs", "redoc", "openapi.json", "legacy")
+RESERVED_PREFIXES = ("api/", "static/", "assets/", "docs", "redoc", "openapi.json", "legacy", "healthz", "readyz")
+
+logger = logging.getLogger("teachinenglish.app")
+
+
+def run_purge() -> None:
+    with session_scope() as session:
+        counts = purge_expired(session)
+    if any(counts.values()):
+        logger.info("Purge de conservation : %s", counts)
+
+
+async def purge_periodically(interval_hours: float) -> None:
+    """Retention policy, applied at start-up and then every `interval_hours`."""
+    while True:
+        try:
+            await asyncio.to_thread(run_purge)
+        except Exception:
+            logger.exception("Échec de la purge de conservation")
+        await asyncio.sleep(interval_hours * 3600)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    settings = get_settings()
+    configure_logging(settings)
     init_db()
+    task = asyncio.create_task(purge_periodically(settings.purge_interval_hours)) if settings.purge_interval_hours > 0 else None
+    logger.info("TeachInEnglish %s démarré", settings.app_version)
     yield
+    if task:
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
 
 
 def create_app() -> FastAPI:
@@ -27,8 +58,10 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    app.add_middleware(RequestContextMiddleware)
     app.mount("/static", StaticFiles(directory=settings.static_dir), name="static")
 
+    app.include_router(health.probes)
     for module in (health, catalog, terms, chat, auth, me, diagnostic, organizations, admin):
         app.include_router(module.router)
 

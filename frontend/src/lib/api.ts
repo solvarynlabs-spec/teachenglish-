@@ -101,6 +101,7 @@ export const api = {
   progress: () => request<Progress>("/api/me/progress"),
 
   usage: () => request<Usage>("/api/me/usage"),
+  deleteAccount: (password: string) => request<null>("/api/me", { method: "DELETE", body: { password } }),
 
   verifyEmail: (token: string) => request<User>("/api/auth/verify-email", { method: "POST", body: { token } }),
   resendVerification: () => request<{ status: string }>("/api/auth/verify-email/resend", { method: "POST" }),

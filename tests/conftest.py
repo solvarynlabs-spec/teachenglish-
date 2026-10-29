@@ -45,6 +45,7 @@ def isolated_db(tmp_path, monkeypatch):
     monkeypatch.setenv("TIE_DB_PATH", str(tmp_path / "test.db"))
     monkeypatch.setenv("TIE_FRONTEND_DIST", str(tmp_path / "no-build"))  # tests never depend on a local build
     monkeypatch.setenv("TIE_GUEST_DAILY_MESSAGES", "1000")  # quota tests lower it explicitly
+    monkeypatch.setenv("TIE_PURGE_INTERVAL_HOURS", "0")  # tests call the purge explicitly
     guest_counter.reset()
     email_limiter._failures.clear()
     OUTBOX.clear()

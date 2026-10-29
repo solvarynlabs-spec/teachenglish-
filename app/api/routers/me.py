@@ -1,21 +1,60 @@
-from fastapi import APIRouter, Depends, HTTPException
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
+from app.core.security import verify_password
 from app.db import get_db
 from app.models import DiagnosticResult, Message, Profile, User
 from app.schemas.me import DiagnosticIn, DiagnosticOut, ProfileIn, ProfileOut, ProgressOut
 from app.services.agents import AGENTS, AUDIENCES, DOMAINS
+from app.services.auth import SESSION_COOKIE
 from app.services.plans import user_usage
+from app.services.privacy import OrgError, delete_account, export_user_data
 
 router = APIRouter(prefix="/api/me")
+
+
+class DeleteAccountRequest(BaseModel):
+    password: str = Field(..., min_length=1, max_length=128)
 
 
 @router.get("/usage")
 def usage(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """Effective plan and today's message quota."""
     return user_usage(db, user).as_dict()
+
+
+@router.get("/export")
+def export(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Right of access / portability: every piece of personal data, as a JSON download."""
+    filename = f"teachinenglish-mes-donnees-{datetime.now(timezone.utc):%Y-%m-%d}.json"
+    return JSONResponse(
+        jsonable_encoder(export_user_data(db, user)),
+        headers={"Content-Disposition": f'attachment; filename="{filename}"', "Cache-Control": "no-store"},
+    )
+
+
+@router.delete("", status_code=204)
+def delete_me(
+    payload: DeleteAccountRequest,
+    response: Response,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Right to erasure: deletes the account and all associated data. Requires the password."""
+    if not verify_password(payload.password, user.password_hash):
+        raise HTTPException(status_code=400, detail="Mot de passe incorrect.")
+    try:
+        delete_account(db, user)
+    except OrgError as error:
+        raise HTTPException(status_code=error.status, detail=error.message) from error
+    response.delete_cookie(SESSION_COOKIE, path="/")
 
 JOURNEY_STEPS = {"landing", "onboarding", "diagnostic", "roadmap", "train"}
 DIAGNOSTIC_HISTORY_LIMIT = 50

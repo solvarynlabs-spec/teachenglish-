@@ -248,3 +248,47 @@
     flex-direction: column;
   }
 }
+
+/* ---------- Données personnelles ---------- */
+
+.notice-danger {
+  border-color: rgba(251, 113, 133, 0.4);
+  background: var(--danger-soft);
+}
+
+.btn-danger {
+  color: #fff;
+  background: #e11d48;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #be123c;
+}
+
+.danger-link {
+  color: var(--danger);
+  justify-self: start;
+}
+
+.legal {
+  display: grid;
+  gap: var(--sp-3);
+  line-height: 1.65;
+}
+
+.legal h2 {
+  margin-top: var(--sp-4);
+  font-size: var(--fs-lg);
+}
+
+.legal ul {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding-left: var(--sp-5);
+}
+
+.legal-note {
+  margin-top: var(--sp-4);
+  font-size: var(--fs-sm);
+}

@@ -160,8 +160,69 @@ function ChangePassword() {
   );
 }
 
+/** Droits d'accès, de portabilité et d'effacement (RGPD / loi n° 18-07). */
+export function MyData({ onDeleted }: { onDeleted: () => void }) {
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function remove(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await api.deleteAccount(String(new FormData(event.currentTarget).get("password")));
+      onDeleted();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Suppression impossible.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <details className="account-details">
+      <summary>Mes données personnelles</summary>
+      <div className="form">
+        <p className="muted">
+          Téléchargez une copie de tout ce que nous conservons sur vous, ou supprimez définitivement votre compte.{" "}
+          <Link to="/confidentialite">Politique de confidentialité</Link>
+        </p>
+        <a className="btn btn-ghost btn-sm" href="/api/me/export" download>
+          Télécharger mes données (JSON)
+        </a>
+        {!confirming ? (
+          <button type="button" className="btn btn-text btn-sm danger-link" onClick={() => setConfirming(true)}>
+            Supprimer mon compte…
+          </button>
+        ) : (
+          <form className="form notice notice-danger" onSubmit={remove}>
+            <p>
+              <strong>Suppression définitive.</strong> Profil, diagnostics, conversations et progression seront effacés.
+              Cette action est irréversible.
+            </p>
+            <label className="field">
+              Confirmez avec votre mot de passe
+              <input className="input" name="password" type="password" required autoComplete="current-password" />
+            </label>
+            <div className="cta-row">
+              <button type="submit" className="btn btn-danger btn-sm" disabled={busy}>
+                Supprimer définitivement
+              </button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirming(false)}>
+                Annuler
+              </button>
+            </div>
+            {error && <p className="form-error">{error}</p>}
+          </form>
+        )}
+      </div>
+    </details>
+  );
+}
+
 function MemberPanel() {
-  const { user, signOut, setAccountOpen } = useApp();
+  const { user, signOut, setAccountOpen, forgetLocalSession } = useApp();
   const navigate = useNavigate();
   const [usage, setUsage] = useState<Usage | null>(null);
   const [orgName, setOrgName] = useState<string | null | undefined>(undefined);
@@ -200,6 +261,13 @@ function MemberPanel() {
       <h3 className="account-section-title">Progression</h3>
       <ProgressPanel />
       <ChangePassword />
+      <MyData
+        onDeleted={() => {
+          forgetLocalSession();
+          setAccountOpen(false);
+          navigate("/");
+        }}
+      />
       <div className="account-actions">
         <button type="button" className="btn btn-ghost" onClick={handleLogout}>
           <Icon name="logout" /> Se déconnecter
