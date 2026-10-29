@@ -16,6 +16,7 @@ type AppState = {
   signIn: (email: string, password: string) => Promise<LocalProfile | null>;
   signUp: (email: string, password: string, displayName: string) => Promise<LocalProfile | null>;
   signOut: () => Promise<void>;
+  refreshUser: () => Promise<void>;
   accountOpen: boolean;
   setAccountOpen: (open: boolean) => void;
   domainLabel: (id?: string) => string;
@@ -131,6 +132,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [storeProfile]);
 
+  /** Recharge l'utilisateur (après vérification d'e-mail, changement de plan…). */
+  const refreshUser = useCallback(async () => {
+    try {
+      setUser(await api.me());
+    } catch {
+      setUser(null);
+    }
+  }, []);
+
   const value = useMemo<AppState>(() => {
     const label = (options: Option[]) => (id?: string) => options.find((o) => o.id === id)?.label ?? id ?? "";
     return {
@@ -144,12 +154,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       signIn,
       signUp,
       signOut,
+      refreshUser,
       accountOpen,
       setAccountOpen,
       domainLabel: label(catalog.domains),
       audienceLabel: label(catalog.audiences),
     };
-  }, [ready, catalog, catalogError, user, profile, updateProfile, recordDiagnostic, signIn, signUp, signOut, accountOpen]);
+  }, [ready, catalog, catalogError, user, profile, updateProfile, recordDiagnostic, signIn, signUp, signOut, refreshUser, accountOpen]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

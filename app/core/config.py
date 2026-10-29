@@ -23,6 +23,21 @@ class Settings:
     frontend_dist: Path
     session_days: int
     cookie_secure: bool
+    # Remote Ollama (GPU server behind a reverse proxy)
+    ollama_api_key: str | None
+    ollama_timeout: float
+    # Links in e-mails
+    public_url: str
+    # SMTP (no host = e-mails are written to the log instead of being sent)
+    smtp_host: str | None
+    smtp_port: int
+    smtp_user: str | None
+    smtp_password: str | None
+    smtp_from: str
+    smtp_starttls: bool
+    smtp_ssl: bool
+    # Daily message quota for visitors without an account (per IP)
+    guest_daily_messages: int
 
 
 def _resolve_path(value: str) -> Path:
@@ -39,7 +54,7 @@ def get_settings() -> Settings:
     db_path = _resolve_path(os.getenv("TIE_DB_PATH", "teachinenglish.db"))
     return Settings(
         app_name="TeachInEnglish",
-        app_version="0.6.0",
+        app_version="0.7.0",
         default_model=os.getenv("TIE_DEFAULT_MODEL", "qwen2.5:7b"),
         db_path=db_path,
         database_url=os.getenv("TIE_DATABASE_URL") or f"sqlite:///{db_path.as_posix()}",
@@ -48,4 +63,15 @@ def get_settings() -> Settings:
         frontend_dist=_resolve_path(os.getenv("TIE_FRONTEND_DIST", "frontend/dist")),
         session_days=int(os.getenv("TIE_SESSION_DAYS", "30")),
         cookie_secure=_flag(os.getenv("TIE_COOKIE_SECURE")),
+        ollama_api_key=os.getenv("TIE_OLLAMA_API_KEY") or None,
+        ollama_timeout=float(os.getenv("TIE_OLLAMA_TIMEOUT", "180")),
+        public_url=os.getenv("TIE_PUBLIC_URL", "http://127.0.0.1:8000").rstrip("/"),
+        smtp_host=os.getenv("TIE_SMTP_HOST") or None,
+        smtp_port=int(os.getenv("TIE_SMTP_PORT", "587")),
+        smtp_user=os.getenv("TIE_SMTP_USER") or None,
+        smtp_password=os.getenv("TIE_SMTP_PASSWORD") or None,
+        smtp_from=os.getenv("TIE_SMTP_FROM", "TeachInEnglish <no-reply@teachinenglish.local>"),
+        smtp_starttls=_flag(os.getenv("TIE_SMTP_STARTTLS", "true")),
+        smtp_ssl=_flag(os.getenv("TIE_SMTP_SSL")),
+        guest_daily_messages=int(os.getenv("TIE_GUEST_DAILY_MESSAGES", "10")),
     )

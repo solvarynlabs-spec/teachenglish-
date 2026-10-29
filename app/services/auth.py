@@ -8,9 +8,11 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.security import DUMMY_HASH, hash_password, hash_token, new_session_token, verify_password
-from app.models import User, UserSession
+from app.models import EmailToken, User, UserSession
 
 SESSION_COOKIE = "tie_session"
+
+EMAIL_TOKEN_TTL = {"verify": timedelta(hours=48), "reset": timedelta(hours=1)}
 
 
 class EmailAlreadyUsed(Exception):
@@ -72,8 +74,41 @@ def delete_session(db: Session, token: str | None) -> None:
         db.execute(delete(UserSession).where(UserSession.token_hash == hash_token(token)))
 
 
+def create_email_token(db: Session, user: User, purpose: str) -> str:
+    """New single-use token for `purpose`; older unused tokens of the same purpose are invalidated."""
+    now = datetime.now(timezone.utc)
+    db.execute(delete(EmailToken).where(EmailToken.user_id == user.id, EmailToken.purpose == purpose))
+    token = new_session_token()
+    db.add(
+        EmailToken(
+            token_hash=hash_token(token),
+            user_id=user.id,
+            purpose=purpose,
+            created_at=now,
+            expires_at=now + EMAIL_TOKEN_TTL[purpose],
+        )
+    )
+    db.flush()
+    return token
+
+
+def consume_email_token(db: Session, token: str, purpose: str) -> User | None:
+    record = db.get(EmailToken, hash_token(token))
+    now = datetime.now(timezone.utc)
+    if record is None or record.purpose != purpose or record.used_at is not None or as_aware(record.expires_at) < now:
+        return None
+    record.used_at = now
+    return db.get(User, record.user_id)
+
+
+def set_password(db: Session, user: User, password: str) -> None:
+    """Change the password and revoke every open session of the user."""
+    user.password_hash = hash_password(password)
+    db.execute(delete(UserSession).where(UserSession.user_id == user.id))
+
+
 class LoginRateLimiter:
-    """In-memory limit on failed logins per e-mail (single-process deployments)."""
+    """In-memory limit of events per key within a time window (single-process deployments)."""
 
     def __init__(self, max_failures: int = 10, window_seconds: float = 15 * 60):
         self.max_failures = max_failures
@@ -98,3 +133,5 @@ class LoginRateLimiter:
 
 
 login_limiter = LoginRateLimiter()
+# E-mails sent on request (password reset, new verification link), per address
+email_limiter = LoginRateLimiter(max_failures=3, window_seconds=60 * 60)

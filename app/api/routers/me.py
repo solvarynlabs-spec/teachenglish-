@@ -7,8 +7,15 @@ from app.db import get_db
 from app.models import DiagnosticResult, Message, Profile, User
 from app.schemas.me import DiagnosticIn, DiagnosticOut, ProfileIn, ProfileOut, ProgressOut
 from app.services.agents import AGENTS, AUDIENCES, DOMAINS
+from app.services.plans import user_usage
 
 router = APIRouter(prefix="/api/me")
+
+
+@router.get("/usage")
+def usage(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Effective plan and today's message quota."""
+    return user_usage(db, user).as_dict()
 
 JOURNEY_STEPS = {"landing", "onboarding", "diagnostic", "roadmap", "train"}
 DIAGNOSTIC_HISTORY_LIMIT = 50

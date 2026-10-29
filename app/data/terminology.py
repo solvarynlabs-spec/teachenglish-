@@ -148,8 +148,14 @@ def get_terms(domain: str) -> list[dict[str, str]]:
     return list(TERMINOLOGY[resolve_domain(domain)])
 
 
-def format_glossary_for_prompt(domain: str, limit: int = 12) -> str:
-    terms = get_terms(domain)[:limit]
+ORG_TERMS_IN_PROMPT = 20
+
+
+def format_glossary_for_prompt(domain: str, limit: int = 12, extra: list[dict] | None = None) -> str:
+    """Built-in glossary of `domain`, preceded by the institution's own terms for that domain."""
+    key = resolve_domain(domain)
+    own = [t for t in (extra or []) if t["domain"] == key][:ORG_TERMS_IN_PROMPT]
+    terms = own + get_terms(domain)[:limit]
     if not terms:
         return ""
     lines = ["Discipline glossary (reference FR↔EN equivalents for this platform):"]
@@ -173,30 +179,39 @@ def _variants(item: dict[str, str]) -> list[str]:
     return [_normalize(v) for v in variants if v.strip()]
 
 
-def find_terms_in_text(text: str, limit: int = 6) -> list[dict]:
+def _all_entries(extra: list[dict] | None):
+    """(domain, entry) pairs: the institution's terms first, so they win over built-in ones."""
+    for item in extra or []:
+        yield item["domain"], item
+    for dom, items in TERMINOLOGY.items():
+        for item in items:
+            yield dom, item
+
+
+def find_terms_in_text(text: str, limit: int = 6, extra: list[dict] | None = None) -> list[dict]:
     """Glossary entries (all domains) whose FR or EN form appears as whole words in `text`."""
     haystack = _normalize(text or "")
     if not haystack.strip():
         return []
     matches: list[tuple[int, dict]] = []
     seen: set[tuple[str, str]] = set()
-    for dom, items in TERMINOLOGY.items():
-        for item in items:
-            key = (item["fr"], item["en"])
-            if key in seen:
-                continue
-            for variant in _variants(item):
-                if re.search(rf"(?<!\w){re.escape(variant)}(?!\w)", haystack):
-                    seen.add(key)
-                    matches.append((len(variant), {"domain": dom, **item}))
-                    break
-    # Longest (most specific) matches first, e.g. "cahier des charges" before "unité".
+    for dom, item in _all_entries(extra):
+        key = _normalize(item["fr"])
+        if key in seen:
+            continue
+        for variant in _variants(item):
+            if re.search(rf"(?<!\w){re.escape(variant)}(?!\w)", haystack):
+                seen.add(key)
+                matches.append((len(variant), {**item, "domain": dom}))
+                break
+    # Longest (most specific) matches first, e.g. "cahier des charges" before "unité" (stable sort:
+    # at equal length the institution's term stays first).
     matches.sort(key=lambda pair: -pair[0])
     return [item for _, item in matches[:limit]]
 
 
-def format_matched_terms_for_prompt(text: str) -> str:
-    terms = find_terms_in_text(text)
+def format_matched_terms_for_prompt(text: str, extra: list[dict] | None = None) -> str:
+    terms = find_terms_in_text(text, extra=extra)
     if not terms:
         return ""
     lines = ["Glossary entries matching the learner's message (authoritative — use exactly these equivalents):"]
@@ -205,13 +220,17 @@ def format_matched_terms_for_prompt(text: str) -> str:
     return "\n".join(lines)
 
 
-def search_terms(query: str, domain: str | None = None) -> list[dict]:
+def search_terms(query: str, domain: str | None = None, extra: list[dict] | None = None) -> list[dict]:
     q = (query or "").strip().lower()
     if domain:
         domains = [resolve_domain(domain)]
     else:
         domains = list(TERMINOLOGY)
     results = []
+    for item in extra or []:
+        blob = f"{item['fr']} {item['en']} {item['definition_fr']}".lower()
+        if item["domain"] in domains and (not q or q in blob):
+            results.append(dict(item))
     for dom in domains:
         for item in TERMINOLOGY[dom]:
             blob = f"{item['fr']} {item['en']} {item['definition_fr']}".lower()

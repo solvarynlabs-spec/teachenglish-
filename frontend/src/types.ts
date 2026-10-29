@@ -8,6 +8,8 @@ export type Term = {
   en: string;
   definition_fr: string;
   example_en?: string;
+  /** "org" : terme ajouté par l'établissement */
+  source?: string;
 };
 
 export type User = {
@@ -15,7 +17,85 @@ export type User = {
   email: string;
   display_name: string;
   created_at: string;
+  email_verified: boolean;
+  is_admin: boolean;
+  plan: string;
 };
+
+export type Usage = {
+  plan: string;
+  plan_label: string;
+  limit: number;
+  used: number;
+  remaining: number;
+  resets_at: string;
+  source: "user" | "organization" | "guest";
+};
+
+export type Organization = {
+  id: number;
+  name: string;
+  plan: string;
+  plan_label: string;
+  seats: number;
+  members: number;
+  role: "admin" | "member";
+  created_at: string;
+};
+
+export type OrgMember = {
+  user_id: number;
+  email: string;
+  display_name: string;
+  role: "admin" | "member";
+  joined_at: string;
+  messages: number;
+  last_activity: string | null;
+  cefr: string | null;
+  score: number | null;
+};
+
+export type OrgInvitation = {
+  id: number;
+  role: "admin" | "member";
+  uses: number;
+  max_uses: number;
+  expires_at: string;
+  status: "valid" | "revoked" | "expired" | "used_up";
+  link?: string;
+};
+
+export type InvitationPreview = {
+  status: "valid" | "revoked" | "expired" | "used_up" | "invalid";
+  organization?: string;
+  role?: string;
+  already_member?: boolean;
+};
+
+export type OrgTerm = Term & { id: number; source: "org" };
+
+export type AdminUser = {
+  id: number;
+  email: string;
+  display_name: string;
+  plan: string;
+  is_admin: boolean;
+  email_verified: boolean;
+  organization: string | null;
+  created_at: string;
+};
+
+export type AdminOrganization = {
+  id: number;
+  name: string;
+  plan: string;
+  seats: number;
+  members: number;
+  admins: string[];
+  created_at: string;
+};
+
+export type Plan = { id: string; label: string; daily_messages: number; seats: number };
 
 export type SkillId = "amphi" | "vocab" | "interaction" | "recherche";
 

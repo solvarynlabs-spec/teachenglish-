@@ -4,7 +4,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api.routers import auth, catalog, chat, diagnostic, health, me, terms
+from app.api.routers import admin, auth, catalog, chat, diagnostic, health, me, organizations, terms
 from app.core.config import get_settings
 from app.db import init_db
 
@@ -29,7 +29,7 @@ def create_app() -> FastAPI:
 
     app.mount("/static", StaticFiles(directory=settings.static_dir), name="static")
 
-    for module in (health, catalog, terms, chat, auth, me, diagnostic):
+    for module in (health, catalog, terms, chat, auth, me, diagnostic, organizations, admin):
         app.include_router(module.router)
 
     legacy_index = settings.static_dir / "index.html"

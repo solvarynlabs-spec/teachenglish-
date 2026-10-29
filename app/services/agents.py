@@ -174,12 +174,14 @@ Never invent bibliographic references. Respond primarily in French unless the us
 }
 
 
-def build_system_prompt(agent_id: str, domain: str, audience: str, message: str | None = None) -> str:
+def build_system_prompt(
+    agent_id: str, domain: str, audience: str, message: str | None = None, extra_terms: list[dict] | None = None
+) -> str:
     agent = AGENTS[agent_id]
     domain_label = DOMAINS.get(domain, DOMAINS["pedagogie"])
     audience_label = AUDIENCES.get(audience, AUDIENCES["professeur"])
-    glossary = format_glossary_for_prompt(domain)
-    matched = format_matched_terms_for_prompt(message or "")
+    glossary = format_glossary_for_prompt(domain, extra=extra_terms)
+    matched = format_matched_terms_for_prompt(message or "", extra=extra_terms)
     prompt = (
         f"{MISSION}\n\n"
         f"{agent['system']}\n\n"

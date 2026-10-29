@@ -3,12 +3,12 @@ import { Link } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { AccountButton, Brand } from "../components/SiteNav";
 import { AGENT_ICONS, COACH_SHORTCUTS, SUGGESTIONS, promptForTerm } from "../data/agents";
-import { api, streamChat } from "../lib/api";
+import { ApiError, api, streamChat } from "../lib/api";
 import { initAvatar } from "../lib/avatar";
 import { renderMarkdown, stripMarkdown } from "../lib/markdown";
 import { useDictation, useSpeechSynthesis } from "../lib/speech";
 import { useApp } from "../state/AppContext";
-import type { Agent, Option, Term } from "../types";
+import type { Agent, Option, Term, Usage } from "../types";
 
 const DEFAULT_MODEL = "qwen2.5:7b";
 
@@ -86,6 +86,7 @@ function TermsRail({ domain, onUse }: { domain: string; onUse: (term: Term) => v
               {term.fr} <em>↔ {term.en}</em>
             </strong>
             <small>{term.definition_fr}</small>
+            {term.source === "org" && <span className="badge badge-accent term-badge">Établissement</span>}
           </button>
         ))}
       </div>
@@ -97,8 +98,16 @@ function TermsRail({ domain, onUse }: { domain: string; onUse: (term: Term) => v
 /* ---------- Page ---------- */
 
 export function TrainingPage() {
-  const { catalog, profile, updateProfile } = useApp();
+  const { catalog, profile, updateProfile, user, setAccountOpen } = useApp();
   const agents = catalog.agents;
+  const [usage, setUsage] = useState<Usage | null>(null);
+  const [quotaReached, setQuotaReached] = useState(false);
+
+  useEffect(() => {
+    setQuotaReached(false);
+    if (user) api.usage().then(setUsage, () => setUsage(null));
+    else setUsage(null);
+  }, [user]);
 
   const [agentId, setAgentId] = useState<string>(profile?.preferredAgent || "speaking");
   const [domain, setDomain] = useState(profile?.domain || "pedagogie");
@@ -234,10 +243,17 @@ export function TrainingPage() {
       setConversationId(done.conversation_id);
       update({ content: done.reply, pending: false });
       setBubble(preview(done.reply));
+      setUsage((u) => (u ? { ...u, used: u.used + 1, remaining: Math.max(0, u.remaining - 1) } : u));
       if (isSpeaking && soundOn) tts.speak(done.reply);
     } catch (e) {
       if (controller.signal.aborted) return;
-      update({ content: "Impossible de générer une réponse.", pending: false, failed: true });
+      const limited = e instanceof ApiError && e.status === 429;
+      setQuotaReached(limited);
+      update({
+        content: limited ? "Limite quotidienne atteinte." : "Impossible de générer une réponse.",
+        pending: false,
+        failed: true,
+      });
       setError(e instanceof Error ? e.message : "Erreur inattendue.");
     } finally {
       if (abortRef.current === controller) abortRef.current = null;
@@ -477,7 +493,20 @@ export function TrainingPage() {
               <span className="sr-only">Envoyer</span>
             </button>
           </form>
-          <p className="composer-hint muted">Entrée pour envoyer · Maj + Entrée pour aller à la ligne</p>
+          <p className="composer-hint muted">
+            Entrée pour envoyer · Maj + Entrée pour aller à la ligne
+            {usage && (
+              <span className={usage.remaining <= 3 ? "quota-low" : undefined}>
+                {" "}
+                · {usage.used} / {usage.limit} messages aujourd’hui ({usage.plan_label})
+              </span>
+            )}
+          </p>
+          {quotaReached && !user && (
+            <button type="button" className="btn btn-primary btn-sm quota-cta" onClick={() => setAccountOpen(true)}>
+              Créer un compte gratuit
+            </button>
+          )}
           <p className="form-error" role="alert">
             {error || dictation.error}
           </p>
