@@ -33,8 +33,30 @@ class LoginRequest(BaseModel):
     _email = field_validator("email")(_normalize_email)
 
 
+class EmailRequest(BaseModel):
+    email: str = Field(..., max_length=254)
+
+    _email = field_validator("email")(_normalize_email)
+
+
+class TokenRequest(BaseModel):
+    token: str = Field(..., min_length=10, max_length=200)
+
+
+class ResetPasswordRequest(TokenRequest):
+    password: str = Field(..., min_length=8, max_length=128)
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(..., min_length=1, max_length=128)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+
 class UserOut(BaseModel):
     id: int
     email: str
     display_name: str
     created_at: datetime
+    email_verified: bool
+    is_admin: bool
+    plan: str

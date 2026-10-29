@@ -37,6 +37,54 @@ retrouvés sur tout appareil. À la création du compte, le profil invité du na
 - Session par cookie `HttpOnly`, `SameSite=Lax` (et `Secure` si `TIE_COOKIE_SECURE=true`) ; seul le hachage du jeton est stocké.
 - 10 échecs de connexion par e-mail en 15 min → blocage temporaire (en mémoire, un seul processus).
 - Une conversation n’est lisible, prolongeable et supprimable que par son propriétaire (compte ou invité).
+- **Confirmation de l’adresse e-mail** à l’inscription (lien valable 48 h) et **mot de passe oublié** (lien valable 1 h,
+  à usage unique, ferme toutes les sessions). La réponse de « mot de passe oublié » ne révèle pas si un compte existe.
+- Changement de mot de passe depuis « Mon compte » (les autres appareils sont déconnectés).
+
+## Plans et quotas
+
+Pas de paiement en ligne : les plans sont attribués par un administrateur de la plateforme.
+
+| Plan | Messages / jour | Places par établissement |
+|---|---|---|
+| Invité (sans compte, par adresse IP) | 10 (`TIE_GUEST_DAILY_MESSAGES`) | — |
+| Gratuit | 30 | 5 |
+| Pro | 300 | 5 |
+| Établissement | 500 | 200 (modifiable) |
+
+Le plan effectif d’un utilisateur est le meilleur entre le sien et celui de son établissement. Le compteur repart à
+zéro à minuit UTC ; un message qui échoue côté IA n’est pas décompté. Les valeurs sont dans `app/services/plans.py`.
+
+## Établissements (multi-tenant)
+
+- Tout utilisateur connecté peut **créer l’espace de son établissement** (page « Établissement ») et en devient administrateur.
+- **Invitations par lien** (rôle, nombre d’utilisations, durée) ; le lien n’est affiché qu’à sa création et peut être révoqué.
+- **Tableau des membres** : rôle, messages envoyés, dernier niveau CECRL, dernière activité ; retrait d’un membre.
+  L’établissement garde toujours au moins un administrateur ; quand le dernier membre part, l’espace est supprimé.
+- **Glossaire de l’établissement** : termes FR ↔ EN propres à l’université, affichés en tête du glossaire des membres
+  et injectés dans le prompt de l’IA comme équivalents de référence.
+
+## Administration de la plateforme
+
+Page `/admin` (comptes avec `is_admin`) : statistiques, plan de chaque compte, plan et nombre de places de chaque
+établissement, droits d’administration. Le premier administrateur se nomme en ligne de commande :
+
+```powershell
+python -m app.cli make-admin vous@universite.dz    # le compte doit déjà exister
+python -m app.cli set-plan collegue@universite.dz pro
+python -m app.cli list-admins
+```
+
+## Mise en production (Ollama sur serveur GPU)
+
+- **Ollama** tourne sur un serveur GPU, derrière un reverse proxy HTTPS (Nginx, Caddy…) qui exige un jeton :
+  `TIE_OLLAMA_HOST=https://gpu.mon-domaine.dz` et `TIE_OLLAMA_API_KEY=…` (envoyé en `Authorization: Bearer …`).
+  Ne jamais exposer le port 11434 d’Ollama directement sur Internet.
+- **Application** derrière HTTPS : `TIE_COOKIE_SECURE=true`, `TIE_PUBLIC_URL=https://app.mon-domaine.dz`, et uvicorn
+  lancé avec `--proxy-headers --forwarded-allow-ips=<IP du proxy>` (sinon le quota invité voit l’IP du proxy).
+- **E-mails** : renseigner `TIE_SMTP_*` (Brevo, Mailgun, Gmail…). Sans `TIE_SMTP_HOST`, ils sont écrits dans le journal.
+- **Base** : PostgreSQL via `TIE_DATABASE_URL` (installer un pilote, ex. `pip install psycopg[binary]`).
+- Les limites en mémoire (tentatives de connexion, quota invité) supposent **un seul processus** uvicorn.
 
 ## API principale
 
@@ -45,6 +93,11 @@ retrouvés sur tout appareil. À la création du compte, le profil invité du na
 - `POST /api/auth/register` · `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/auth/me`
 - `GET|PUT /api/me/profile` · `GET|POST /api/me/diagnostics` · `GET /api/me/progress`
 - `POST /api/diagnostic/attempts` · `GET /api/diagnostic/attempts/{id}` · `POST /api/diagnostic/attempts/{id}/answer`
+- `POST /api/auth/verify-email` · `POST /api/auth/verify-email/resend` · `POST /api/auth/password/forgot` ·
+  `POST /api/auth/password/reset` · `PUT /api/auth/password` · `GET /api/me/usage`
+- `GET|POST|PATCH /api/org` · `POST /api/org/leave` · `/api/org/members` · `/api/org/invitations` · `/api/org/terms` ·
+  `GET /api/invitations/{token}` · `POST /api/invitations/{token}/accept`
+- `/api/admin/stats` · `/api/admin/plans` · `/api/admin/users` · `/api/admin/organizations`
 
 ## Prérequis
 
@@ -107,17 +160,21 @@ app/
 ├── models.py            # modèles SQLAlchemy (users, sessions, profiles, diagnostic_results, messages)
 ├── db.py                # moteur, sessions, migrations, stockage des conversations
 ├── api/deps.py          # utilisateur courant (cookie de session)
-├── api/routers/         # health, catalog, terms, chat, auth, me, diagnostic
+├── api/routers/         # health, catalog, terms, chat, auth, me, diagnostic, organizations, admin
 ├── schemas/             # modèles Pydantic requête / réponse
 ├── services/agents.py   # agents et construction du prompt système
 ├── services/diagnostic.py # moteur du test adaptatif
-├── services/auth.py     # comptes, sessions, limitation des tentatives
+├── services/auth.py     # comptes, sessions, jetons e-mail, limitation des tentatives
+├── services/email.py    # envoi SMTP (ou journal en développement)
+├── services/plans.py    # plans et quotas quotidiens
+├── services/organizations.py # établissements, invitations, glossaires
+├── cli.py               # commandes d'administration
 ├── services/llm.py      # client Ollama (injecté comme dépendance)
 ├── data/diagnostic_bank.py # banque de questions du test
 └── data/terminology.py  # glossaires FR ↔ EN
 migrations/              # Alembic
 frontend/                # frontend React + TypeScript (Vite) → frontend/dist
-├── src/pages/           # Landing, Onboarding, Diagnostic, Roadmap, Training
+├── src/pages/           # Landing, Onboarding, Diagnostic, Roadmap, Training, Organization, Admin, AccountPages
 ├── src/components/      # navigation, fenêtre de compte, icônes
 ├── src/state/           # contexte : catalogue, compte, profil (synchro serveur)
 ├── src/lib/             # API, streaming NDJSON, Markdown, avatar 3D, voix / dictée

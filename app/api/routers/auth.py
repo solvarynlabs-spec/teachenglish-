@@ -1,26 +1,51 @@
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Response
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, HTTPException, Response
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.core.config import get_settings
+from app.core.security import verify_password
 from app.db import get_db
 from app.models import User
-from app.schemas.auth import LoginRequest, RegisterRequest, UserOut
+from app.schemas.auth import (
+    ChangePasswordRequest,
+    EmailRequest,
+    LoginRequest,
+    RegisterRequest,
+    ResetPasswordRequest,
+    TokenRequest,
+    UserOut,
+)
 from app.services.auth import (
     SESSION_COOKIE,
     EmailAlreadyUsed,
     authenticate,
+    consume_email_token,
+    create_email_token,
     create_session,
     create_user,
     delete_session,
+    email_limiter,
     login_limiter,
+    set_password,
 )
+from app.services.email import reset_email, send_email, verification_email
 
 router = APIRouter(prefix="/api/auth")
 
 
 def user_out(user: User) -> UserOut:
-    return UserOut(id=user.id, email=user.email, display_name=user.display_name, created_at=user.created_at)
+    return UserOut(
+        id=user.id,
+        email=user.email,
+        display_name=user.display_name,
+        created_at=user.created_at,
+        email_verified=user.email_verified_at is not None,
+        is_admin=bool(user.is_admin),
+        plan=user.plan or "free",
+    )
 
 
 def _set_session_cookie(response: Response, token: str) -> None:
@@ -36,13 +61,22 @@ def _set_session_cookie(response: Response, token: str) -> None:
     )
 
 
+def _queue_verification(db: Session, user: User, background: BackgroundTasks) -> None:
+    token = create_email_token(db, user, "verify")
+    link = f"{get_settings().public_url}/verifier-email?token={token}"
+    background.add_task(send_email, user.email, *verification_email(user.display_name or user.email, link))
+
+
 @router.post("/register", response_model=UserOut, status_code=201)
-def register(payload: RegisterRequest, response: Response, db: Session = Depends(get_db)):
+def register(
+    payload: RegisterRequest, response: Response, background: BackgroundTasks, db: Session = Depends(get_db)
+):
     try:
         user = create_user(db, payload.email, payload.password, payload.display_name)
     except EmailAlreadyUsed:
         raise HTTPException(status_code=409, detail="Un compte existe déjà avec cette adresse e-mail.")
     _set_session_cookie(response, create_session(db, user))
+    _queue_verification(db, user, background)
     return user_out(user)
 
 
@@ -72,3 +106,69 @@ def logout(
 @router.get("/me", response_model=UserOut)
 def me(user: User = Depends(get_current_user)):
     return user_out(user)
+
+
+# ---------- Vérification de l'adresse e-mail ----------
+
+@router.post("/verify-email", response_model=UserOut)
+def verify_email(payload: TokenRequest, db: Session = Depends(get_db)):
+    user = consume_email_token(db, payload.token, "verify")
+    if user is None:
+        raise HTTPException(status_code=400, detail="Lien de vérification invalide ou expiré.")
+    if user.email_verified_at is None:
+        user.email_verified_at = datetime.now(timezone.utc)
+    return user_out(user)
+
+
+@router.post("/verify-email/resend", status_code=202)
+def resend_verification(
+    background: BackgroundTasks, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    if user.email_verified_at is not None:
+        return {"status": "already_verified"}
+    if email_limiter.blocked(f"verify:{user.email}"):
+        raise HTTPException(status_code=429, detail="Trop d'envois. Réessayez dans une heure.")
+    email_limiter.record_failure(f"verify:{user.email}")
+    _queue_verification(db, user, background)
+    return {"status": "sent"}
+
+
+# ---------- Mot de passe ----------
+
+@router.post("/password/forgot", status_code=202)
+def forgot_password(payload: EmailRequest, background: BackgroundTasks, db: Session = Depends(get_db)):
+    """Always the same answer, whether or not the address has an account."""
+    key = f"reset:{payload.email}"
+    user = db.scalar(select(User).where(User.email == payload.email))
+    if user is not None and not email_limiter.blocked(key):
+        email_limiter.record_failure(key)
+        token = create_email_token(db, user, "reset")
+        link = f"{get_settings().public_url}/reinitialiser-mot-de-passe?token={token}"
+        background.add_task(send_email, user.email, *reset_email(user.display_name or user.email, link))
+    return {"status": "sent", "detail": "Si un compte existe pour cette adresse, un e-mail vient d'être envoyé."}
+
+
+@router.post("/password/reset", status_code=204)
+def reset_password(payload: ResetPasswordRequest, db: Session = Depends(get_db)):
+    user = consume_email_token(db, payload.token, "reset")
+    if user is None:
+        raise HTTPException(status_code=400, detail="Lien de réinitialisation invalide ou expiré.")
+    set_password(db, user, payload.password)
+    # The link proved access to the mailbox: the address is verified too.
+    if user.email_verified_at is None:
+        user.email_verified_at = datetime.now(timezone.utc)
+    login_limiter.reset(user.email)
+
+
+@router.put("/password", status_code=204)
+def change_password(
+    payload: ChangePasswordRequest,
+    response: Response,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if not verify_password(payload.current_password, user.password_hash):
+        raise HTTPException(status_code=400, detail="Mot de passe actuel incorrect.")
+    set_password(db, user, payload.new_password)
+    # Every other session is revoked; keep this browser signed in with a fresh session.
+    _set_session_cookie(response, create_session(db, user))

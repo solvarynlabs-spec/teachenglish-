@@ -10,8 +10,10 @@ MODELS_CACHE_TTL = 30.0
 
 
 class LLMClient:
-    def __init__(self, host: str | None = None):
-        self._client = ollama.Client(host=host)
+    def __init__(self, host: str | None = None, api_key: str | None = None, timeout: float | None = None):
+        # A remote GPU server is usually behind a reverse proxy that checks a bearer token.
+        headers = {"Authorization": f"Bearer {api_key}"} if api_key else None
+        self._client = ollama.Client(host=host, headers=headers, timeout=timeout)
         self._models_cache: tuple[float, list[str]] | None = None
 
     def list_models(self) -> list[str]:
@@ -47,5 +49,6 @@ _client: LLMClient | None = None
 def get_llm_client() -> LLMClient:
     global _client
     if _client is None:
-        _client = LLMClient(host=get_settings().ollama_host)
+        settings = get_settings()
+        _client = LLMClient(settings.ollama_host, settings.ollama_api_key, settings.ollama_timeout)
     return _client

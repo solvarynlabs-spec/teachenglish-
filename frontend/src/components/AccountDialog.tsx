@@ -1,18 +1,38 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
 import { resumeRoute } from "../lib/profile";
 import { useApp } from "../state/AppContext";
-import type { Progress } from "../types";
+import type { Progress, Usage } from "../types";
 import { Icon } from "./Icon";
 
-type Tab = "login" | "register";
+type Tab = "login" | "register" | "forgot";
 
-function formatDate(value: string | null) {
+export function formatDate(value: string | null | undefined) {
   if (!value) return "—";
   // Les dates SQLite arrivent sans fuseau : elles sont en UTC.
   const iso = /[zZ]|[+-]\d\d:?\d\d$/.test(value) ? value : `${value}Z`;
   return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+}
+
+export function UsageMeter({ usage }: { usage: Usage }) {
+  const pct = Math.min(100, Math.round((usage.used / Math.max(1, usage.limit)) * 100));
+  return (
+    <div className="usage">
+      <div className="usage-row">
+        <span>
+          Plan <strong>{usage.plan_label}</strong>
+          {usage.source === "organization" && <span className="muted"> · via votre établissement</span>}
+        </span>
+        <span className="muted">
+          {usage.used} / {usage.limit} messages aujourd’hui
+        </span>
+      </div>
+      <div className={`meter${pct >= 90 ? " meter-warn" : ""}`} aria-hidden="true">
+        <span style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
 }
 
 function ProgressPanel() {
@@ -65,13 +85,248 @@ function ProgressPanel() {
   );
 }
 
-export function AccountDialog() {
-  const { accountOpen, setAccountOpen, user, signIn, signUp, signOut } = useApp();
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const navigate = useNavigate();
-  const [tab, setTab] = useState<Tab>("login");
-  const [error, setError] = useState("");
+function VerifyBanner() {
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [message, setMessage] = useState("");
+  async function resend() {
+    setState("sending");
+    try {
+      await api.resendVerification();
+      setState("sent");
+      setMessage("E-mail envoyé. Pensez à vérifier vos courriers indésirables.");
+    } catch (e) {
+      setState("error");
+      setMessage(e instanceof Error ? e.message : "Envoi impossible.");
+    }
+  }
+  return (
+    <div className="notice notice-warn">
+      <p>
+        <strong>Adresse e-mail non confirmée.</strong> Ouvrez le lien reçu par e-mail pour sécuriser votre compte (il
+        permet aussi de récupérer votre mot de passe).
+      </p>
+      {state !== "sent" && (
+        <button type="button" className="btn btn-ghost btn-sm" onClick={resend} disabled={state === "sending"}>
+          Renvoyer le lien
+        </button>
+      )}
+      {message && <p className={state === "error" ? "form-error" : "muted"}>{message}</p>}
+    </div>
+  );
+}
+
+function ChangePassword() {
+  const [open, setOpen] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setBusy(true);
+    setMessage(null);
+    try {
+      await api.changePassword(String(data.get("current")), String(data.get("next")));
+      form.reset();
+      setMessage({ ok: true, text: "Mot de passe modifié. Vos autres appareils ont été déconnectés." });
+    } catch (e) {
+      setMessage({ ok: false, text: e instanceof Error ? e.message : "Modification impossible." });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <details className="account-details" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
+      <summary>Changer de mot de passe</summary>
+      <form className="form" onSubmit={submit}>
+        <label className="field">
+          Mot de passe actuel
+          <input className="input" name="current" type="password" required autoComplete="current-password" />
+        </label>
+        <label className="field">
+          <span>
+            Nouveau mot de passe <small>(8 caractères minimum)</small>
+          </span>
+          <input className="input" name="next" type="password" required minLength={8} maxLength={128} autoComplete="new-password" />
+        </label>
+        <button type="submit" className="btn btn-ghost" disabled={busy}>
+          Enregistrer
+        </button>
+        {message && <p className={message.ok ? "muted" : "form-error"}>{message.text}</p>}
+      </form>
+    </details>
+  );
+}
+
+function MemberPanel() {
+  const { user, signOut, setAccountOpen } = useApp();
+  const navigate = useNavigate();
+  const [usage, setUsage] = useState<Usage | null>(null);
+  const [orgName, setOrgName] = useState<string | null | undefined>(undefined);
+
+  useEffect(() => {
+    api.usage().then(setUsage, () => setUsage(null));
+    api.org().then((org) => setOrgName(org?.name ?? null), () => setOrgName(null));
+  }, []);
+
+  if (!user) return null;
+
+  async function handleLogout() {
+    await signOut().catch(() => undefined);
+    setAccountOpen(false);
+    navigate("/");
+  }
+
+  return (
+    <div className="account-member">
+      <h2 id="account-title">Mon compte</h2>
+      <p className="muted">{user.display_name ? `${user.display_name} · ${user.email}` : user.email}</p>
+      {!user.email_verified && <VerifyBanner />}
+      {usage && <UsageMeter usage={usage} />}
+
+      <div className="account-links">
+        <Link to="/etablissement" className="btn btn-ghost btn-sm" onClick={() => setAccountOpen(false)}>
+          {orgName ? `Établissement : ${orgName}` : "Créer ou rejoindre un établissement"}
+        </Link>
+        {user.is_admin && (
+          <Link to="/admin" className="btn btn-ghost btn-sm" onClick={() => setAccountOpen(false)}>
+            Administration
+          </Link>
+        )}
+      </div>
+
+      <h3 className="account-section-title">Progression</h3>
+      <ProgressPanel />
+      <ChangePassword />
+      <div className="account-actions">
+        <button type="button" className="btn btn-ghost" onClick={handleLogout}>
+          <Icon name="logout" /> Se déconnecter
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const STAY_ON = ["/rejoindre/", "/etablissement", "/admin", "/formation"];
+
+function GuestPanel({ onError }: { onError: (message: string) => void }) {
+  const { signIn, signUp, setAccountOpen } = useApp();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [tab, setTab] = useState<Tab>("login");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+
+  function switchTab(next: Tab) {
+    setTab(next);
+    setNotice("");
+    onError("");
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const email = String(data.get("email") || "");
+    const password = String(data.get("password") || "");
+    setBusy(true);
+    onError("");
+    try {
+      if (tab === "forgot") {
+        const res = await api.forgotPassword(email);
+        setNotice(res.detail);
+        return;
+      }
+      const profile =
+        tab === "login" ? await signIn(email, password) : await signUp(email, password, String(data.get("display_name") || ""));
+      form.reset();
+      setAccountOpen(false);
+      // Sur une page qui demandait d'être connecté (invitation, établissement, admin), on y reste.
+      if (!STAY_ON.some((prefix) => location.pathname.startsWith(prefix))) navigate(resumeRoute(profile));
+    } catch (e) {
+      onError(e instanceof Error ? e.message : "Erreur inattendue.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="account-guest">
+      <h2 id="account-title">{tab === "forgot" ? "Mot de passe oublié" : "Votre compte"}</h2>
+      <p className="muted">
+        {tab === "forgot"
+          ? "Indiquez votre adresse : vous recevrez un lien pour choisir un nouveau mot de passe."
+          : "Retrouvez votre profil, vos diagnostics et votre progression sur tous vos appareils."}
+      </p>
+      {tab !== "forgot" && (
+        <div className="tabs account-tabs" role="tablist">
+          {(["login", "register"] as Tab[]).map((id) => (
+            <button key={id} type="button" role="tab" className="tab" aria-selected={tab === id} onClick={() => switchTab(id)}>
+              {id === "login" ? "Connexion" : "Créer un compte"}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <form className="form account-form" onSubmit={submit} key={tab}>
+        {tab === "register" && (
+          <label className="field">
+            Nom d’usage
+            <input className="input" name="display_name" maxLength={80} placeholder="ex. Dr. Benali" autoComplete="nickname" />
+          </label>
+        )}
+        <label className="field">
+          E-mail
+          <input className="input" name="email" type="email" required maxLength={254} autoComplete="email" />
+        </label>
+        {tab !== "forgot" && (
+          <label className="field">
+            <span>
+              Mot de passe {tab === "register" && <small>(8 caractères minimum)</small>}
+            </span>
+            <input
+              className="input"
+              name="password"
+              type="password"
+              required
+              minLength={tab === "register" ? 8 : undefined}
+              maxLength={128}
+              autoComplete={tab === "login" ? "current-password" : "new-password"}
+            />
+          </label>
+        )}
+        <button type="submit" className="btn btn-primary" disabled={busy}>
+          {busy && <span className="spinner" aria-hidden="true" />}
+          {tab === "login" ? "Se connecter" : tab === "register" ? "Créer mon compte" : "Envoyer le lien"}
+        </button>
+        {notice && <p className="notice notice-ok">{notice}</p>}
+        {tab === "login" && (
+          <button type="button" className="btn btn-text btn-sm forgot-link" onClick={() => switchTab("forgot")}>
+            Mot de passe oublié ?
+          </button>
+        )}
+        {tab === "forgot" && (
+          <button type="button" className="btn btn-text btn-sm forgot-link" onClick={() => switchTab("login")}>
+            <Icon name="arrowLeft" /> Retour à la connexion
+          </button>
+        )}
+        {tab === "register" && (
+          <p className="account-note">
+            Votre profil invité actuel (discipline, diagnostic) sera rattaché au nouveau compte. Un e-mail de confirmation
+            vous sera envoyé.
+          </p>
+        )}
+      </form>
+    </div>
+  );
+}
+
+export function AccountDialog() {
+  const { accountOpen, setAccountOpen, user } = useApp();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -83,33 +338,6 @@ export function AccountDialog() {
       dialog.close();
     }
   }, [accountOpen]);
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    const email = String(data.get("email") || "");
-    const password = String(data.get("password") || "");
-    setBusy(true);
-    setError("");
-    try {
-      const profile =
-        tab === "login" ? await signIn(email, password) : await signUp(email, password, String(data.get("display_name") || ""));
-      form.reset();
-      setAccountOpen(false);
-      navigate(resumeRoute(profile));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Erreur inattendue.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleLogout() {
-    await signOut().catch(() => undefined);
-    setAccountOpen(false);
-    navigate("/");
-  }
 
   return (
     <dialog
@@ -125,76 +353,7 @@ export function AccountDialog() {
         <button type="button" className="icon-btn dialog-close" onClick={() => setAccountOpen(false)} aria-label="Fermer">
           <Icon name="x" />
         </button>
-
-        {user ? (
-          <div className="account-member">
-            <h2 id="account-title">Mon compte</h2>
-            <p className="muted">{user.display_name ? `${user.display_name} · ${user.email}` : user.email}</p>
-            <h3 className="account-section-title">Progression</h3>
-            {accountOpen && <ProgressPanel />}
-            <div className="account-actions">
-              <button type="button" className="btn btn-ghost" onClick={handleLogout}>
-                <Icon name="logout" /> Se déconnecter
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="account-guest">
-            <h2 id="account-title">Votre compte</h2>
-            <p className="muted">Retrouvez votre profil, vos diagnostics et votre progression sur tous vos appareils.</p>
-            <div className="tabs account-tabs" role="tablist">
-              {(["login", "register"] as Tab[]).map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  className="tab"
-                  aria-selected={tab === id}
-                  onClick={() => {
-                    setTab(id);
-                    setError("");
-                  }}
-                >
-                  {id === "login" ? "Connexion" : "Créer un compte"}
-                </button>
-              ))}
-            </div>
-
-            <form className="form account-form" onSubmit={submit} key={tab}>
-              {tab === "register" && (
-                <label className="field">
-                  Nom d’usage
-                  <input className="input" name="display_name" maxLength={80} placeholder="ex. Dr. Benali" autoComplete="nickname" />
-                </label>
-              )}
-              <label className="field">
-                E-mail
-                <input className="input" name="email" type="email" required maxLength={254} autoComplete="email" />
-              </label>
-              <label className="field">
-                <span>
-                  Mot de passe {tab === "register" && <small>(8 caractères minimum)</small>}
-                </span>
-                <input
-                  className="input"
-                  name="password"
-                  type="password"
-                  required
-                  minLength={tab === "register" ? 8 : undefined}
-                  maxLength={128}
-                  autoComplete={tab === "login" ? "current-password" : "new-password"}
-                />
-              </label>
-              <button type="submit" className="btn btn-primary" disabled={busy}>
-                {busy && <span className="spinner" aria-hidden="true" />}
-                {tab === "login" ? "Se connecter" : "Créer mon compte"}
-              </button>
-              {tab === "register" && (
-                <p className="account-note">Votre profil invité actuel (discipline, diagnostic) sera rattaché au nouveau compte.</p>
-              )}
-            </form>
-          </div>
-        )}
+        {accountOpen && (user ? <MemberPanel /> : <GuestPanel onError={setError} />)}
         <p className="form-error" role="alert">
           {error}
         </p>

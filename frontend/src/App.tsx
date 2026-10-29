@@ -1,7 +1,10 @@
 import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AccountDialog } from "./components/AccountDialog";
+import { JoinPage, ResetPasswordPage, VerifyEmailPage } from "./pages/AccountPages";
+import { AdminPage } from "./pages/Admin";
 import { DiagnosticPage } from "./pages/Diagnostic";
+import { OrganizationPage } from "./pages/Organization";
 import { LandingPage } from "./pages/Landing";
 import { OnboardingPage } from "./pages/Onboarding";
 import { RoadmapPage } from "./pages/Roadmap";
@@ -14,6 +17,10 @@ const TITLES: Record<string, string> = {
   "/diagnostic": "Test de positionnement",
   "/feuille-de-route": "Feuille de route",
   "/formation": "Espace de formation",
+  "/etablissement": "Établissement",
+  "/admin": "Administration",
+  "/verifier-email": "Confirmation de l’adresse e-mail",
+  "/reinitialiser-mot-de-passe": "Nouveau mot de passe",
 };
 
 export function App() {
@@ -41,6 +48,11 @@ export function App() {
         <Route path="/diagnostic" element={<DiagnosticPage />} />
         <Route path="/feuille-de-route" element={<RoadmapPage />} />
         <Route path="/formation" element={<TrainingPage />} />
+        <Route path="/etablissement" element={<OrganizationPage />} />
+        <Route path="/admin" element={<AdminPage />} />
+        <Route path="/verifier-email" element={<VerifyEmailPage />} />
+        <Route path="/reinitialiser-mot-de-passe" element={<ResetPasswordPage />} />
+        <Route path="/rejoindre/:token" element={<JoinPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <AccountDialog />

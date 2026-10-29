@@ -1,0 +1,250 @@
+/* ==========================================================================
+   Comptes, quotas, établissement, administration
+   ========================================================================== */
+
+.notice {
+  display: grid;
+  gap: var(--sp-2);
+  justify-items: start;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  font-size: var(--fs-sm);
+}
+
+.notice-warn {
+  border-color: rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.notice-ok {
+  border-color: rgba(52, 211, 153, 0.35);
+  background: var(--success-soft);
+  color: #d1fae5;
+}
+
+.account-member > .notice,
+.account-member > .usage {
+  margin-top: var(--sp-4);
+}
+
+.usage {
+  display: grid;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+}
+
+.usage-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.meter-warn > span {
+  background: linear-gradient(90deg, #fbbf24, #fb7185);
+}
+
+.account-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+}
+
+.account-details {
+  margin-top: var(--sp-5);
+  border-top: 1px solid var(--line);
+  padding-top: var(--sp-4);
+}
+
+.account-details summary {
+  cursor: pointer;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: #c7d2fe;
+}
+
+.account-details .form {
+  margin-top: var(--sp-3);
+}
+
+.forgot-link {
+  justify-self: center;
+}
+
+/* ---------- Pages larges, tableaux ---------- */
+
+.panel-wide {
+  width: min(1040px, 100%);
+}
+
+.org-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--sp-4);
+}
+
+.org-head h1 {
+  margin: var(--sp-1) 0;
+}
+
+.org-tabs {
+  max-width: 560px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.table th {
+  padding: var(--sp-3);
+  text-align: left;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: rgba(0, 0, 0, 0.2);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: var(--sp-3);
+  border-top: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.table td strong,
+.table td small {
+  display: block;
+}
+
+.table td small {
+  font-size: var(--fs-xs);
+}
+
+.table .select-sm {
+  min-width: 150px;
+}
+
+.input-sm {
+  width: 84px;
+  min-height: 34px;
+  padding: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-sm);
+}
+
+.seats {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.inline-form {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+}
+
+.copy-row {
+  display: flex;
+  gap: var(--sp-2);
+  width: 100%;
+}
+
+.copy-row .input {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+.invite-link {
+  margin-top: var(--sp-2);
+}
+
+.invite-list,
+.org-terms {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.invite-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  font-size: var(--fs-sm);
+}
+
+.invite-list li .btn {
+  margin-left: auto;
+}
+
+.term-form {
+  padding: var(--sp-5);
+  border-radius: var(--radius-md);
+}
+
+.org-terms .term-card {
+  cursor: default;
+}
+
+.term-actions {
+  display: flex;
+  gap: var(--sp-1);
+  margin-left: calc(-1 * var(--sp-2));
+}
+
+.term-badge {
+  justify-self: start;
+  margin-top: var(--sp-1);
+}
+
+.admin-stats {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.admin-search {
+  max-width: 420px;
+}
+
+/* ---------- Quotas dans l'espace de formation ---------- */
+
+.quota-low {
+  color: var(--warning);
+}
+
+.quota-cta {
+  justify-self: start;
+  margin-top: var(--sp-2);
+}
+
+@media (max-width: 760px) {
+  .inline-form {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .org-head {
+    flex-direction: column;
+  }
+}

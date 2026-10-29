@@ -1,14 +1,23 @@
 import type {
+  AdminOrganization,
+  AdminUser,
   Agent,
   AttemptState,
   ChatEvent,
   ChatMeta,
   DiagnosticResult,
   Health,
+  InvitationPreview,
   Option,
+  OrgInvitation,
+  OrgMember,
+  OrgTerm,
+  Organization,
+  Plan,
   Progress,
   ServerProfile,
   Term,
+  Usage,
   User,
 } from "../types";
 import { parseNdjson } from "./ndjson";
@@ -90,6 +99,50 @@ export const api = {
       },
     }),
   progress: () => request<Progress>("/api/me/progress"),
+
+  usage: () => request<Usage>("/api/me/usage"),
+
+  verifyEmail: (token: string) => request<User>("/api/auth/verify-email", { method: "POST", body: { token } }),
+  resendVerification: () => request<{ status: string }>("/api/auth/verify-email/resend", { method: "POST" }),
+  forgotPassword: (email: string) =>
+    request<{ detail: string }>("/api/auth/password/forgot", { method: "POST", body: { email } }),
+  resetPassword: (token: string, password: string) =>
+    request<null>("/api/auth/password/reset", { method: "POST", body: { token, password } }),
+  changePassword: (current_password: string, new_password: string) =>
+    request<null>("/api/auth/password", { method: "PUT", body: { current_password, new_password } }),
+
+  org: () => request<Organization | null>("/api/org"),
+  createOrg: (name: string) => request<Organization>("/api/org", { method: "POST", body: { name } }),
+  renameOrg: (name: string) => request<Organization>("/api/org", { method: "PATCH", body: { name } }),
+  leaveOrg: () => request<null>("/api/org/leave", { method: "POST" }),
+  orgMembers: () => request<OrgMember[]>("/api/org/members"),
+  setMemberRole: (userId: number, role: "admin" | "member") =>
+    request<unknown>(`/api/org/members/${userId}`, { method: "PATCH", body: { role } }),
+  removeMember: (userId: number) => request<null>(`/api/org/members/${userId}`, { method: "DELETE" }),
+  orgInvitations: () => request<OrgInvitation[]>("/api/org/invitations"),
+  createInvitation: (role: "admin" | "member", max_uses: number, days: number) =>
+    request<OrgInvitation>("/api/org/invitations", { method: "POST", body: { role, max_uses, days } }),
+  revokeInvitation: (id: number) => request<null>(`/api/org/invitations/${id}`, { method: "DELETE" }),
+  invitation: (token: string) => request<InvitationPreview>(`/api/invitations/${encodeURIComponent(token)}`),
+  acceptInvitation: (token: string) =>
+    request<Organization>(`/api/invitations/${encodeURIComponent(token)}/accept`, { method: "POST" }),
+  orgTerms: () => request<OrgTerm[]>("/api/org/terms"),
+  addOrgTerm: (term: Omit<Term, "source">) => request<OrgTerm>("/api/org/terms", { method: "POST", body: term }),
+  updateOrgTerm: (id: number, term: Omit<Term, "source">) =>
+    request<OrgTerm>(`/api/org/terms/${id}`, { method: "PUT", body: term }),
+  deleteOrgTerm: (id: number) => request<null>(`/api/org/terms/${id}`, { method: "DELETE" }),
+
+  adminStats: () =>
+    request<{ users: number; verified_users: number; organizations: number; messages_today: number; messages_total: number }>(
+      "/api/admin/stats"
+    ),
+  adminPlans: () => request<Plan[]>("/api/admin/plans"),
+  adminUsers: (q = "") => request<AdminUser[]>(`/api/admin/users?${new URLSearchParams({ q })}`),
+  adminUpdateUser: (id: number, fields: { plan?: string; is_admin?: boolean }) =>
+    request<unknown>(`/api/admin/users/${id}`, { method: "PATCH", body: fields }),
+  adminOrganizations: () => request<AdminOrganization[]>("/api/admin/organizations"),
+  adminUpdateOrganization: (id: number, fields: { plan?: string; seats?: number }) =>
+    request<unknown>(`/api/admin/organizations/${id}`, { method: "PATCH", body: fields }),
 
   startDiagnostic: () => request<AttemptState>("/api/diagnostic/attempts", { method: "POST" }),
   answerDiagnostic: (attemptId: string, question_id: string, choice_id: string) =>
