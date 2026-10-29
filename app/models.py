@@ -64,6 +64,19 @@ class DiagnosticResult(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class DiagnosticAttempt(Base):
+    """An adaptive placement test in progress (guests included); answers are graded server-side."""
+
+    __tablename__ = "diagnostic_attempts"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    state: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    result_id: Mapped[int | None] = mapped_column(ForeignKey("diagnostic_results.id", ondelete="SET NULL"))
+
+
 class Message(Base):
     __tablename__ = "messages"
     __table_args__ = (Index("idx_messages_conversation", "conversation_id", "id"),)

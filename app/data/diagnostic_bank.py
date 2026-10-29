@@ -1,0 +1,186 @@
+"""Banque de questions du test de positionnement (anglais didactique et académique).
+
+4 compétences × 4 niveaux (A2 → C1) × 2 questions. La première option de chaque question
+est la bonne réponse : l'ordre est mélangé à l'affichage et la correction se fait côté serveur.
+"""
+
+from __future__ import annotations
+
+LEVELS = ["A2", "B1", "B2", "C1"]
+
+SKILLS = {
+    "amphi": "Cours magistral & signposting",
+    "vocab": "Vocabulaire scientifique",
+    "interaction": "Interaction étudiants",
+    "recherche": "Recherche & diffusion",
+}
+
+# Modules recommandés quand une compétence est à renforcer.
+MODULE_MAP = {
+    "amphi": {"agent": "enseignant", "title": "Séance amphi", "minutes": 12},
+    "vocab": {"agent": "expliquer", "title": "Vocabulaire de discipline", "minutes": 10},
+    "interaction": {"agent": "speaking", "title": "Q&A orale 3D", "minutes": 15},
+    "recherche": {"agent": "recherche", "title": "Thèse & conférence", "minutes": 12},
+}
+
+
+def _q(qid, skill, level, prompt, correct, wrong, explanation):
+    return {
+        "id": qid,
+        "skill": skill,
+        "level": level,
+        "prompt": prompt,
+        "choices": [{"id": "a", "text": correct}] + [
+            {"id": chr(ord("b") + i), "text": text} for i, text in enumerate(wrong)
+        ],
+        "answer": "a",
+        "explanation": explanation,
+    }
+
+
+QUESTIONS: list[dict] = [
+    # ---------- Cours magistral & signposting ----------
+    _q("amphi-a2-1", "amphi", "A2", "Pour ouvrir un cours magistral, quelle phrase convient ?",
+       "Good morning, everyone. Today we will look at…",
+       ["Hello guys, what's up? So…", "Good night, students. Today we look…"],
+       "« Good morning, everyone » est l'ouverture neutre et professionnelle attendue en amphi."),
+    _q("amphi-a2-2", "amphi", "A2", "Pour demander aux étudiants de regarder le tableau :",
+       "Please look at the board.",
+       ["Please look the board.", "Please see at the board."],
+       "On dit « look at » + objet ; « see at » n'existe pas."),
+    _q("amphi-b1-1", "amphi", "B1", "Pour passer à la partie suivante du cours :",
+       "Let's move on to the second part.",
+       ["Let's move in the second part.", "Let's go out to the second part."],
+       "« Move on to » est la formule standard pour enchaîner sur un nouveau point."),
+    _q("amphi-b1-2", "amphi", "B1", "Pour faire la synthèse en fin de séance :",
+       "To sum up, we have seen three methods.",
+       ["For resume, we have seen three methods.", "In sum up, we saw three methods."],
+       "« To sum up » ; attention au faux ami : « resume » signifie « reprendre », pas « résumer »."),
+    _q("amphi-b2-1", "amphi", "B2", "Quelle transition relie le mieux un résultat établi à la suite du cours ?",
+       "Having established this result, we can now turn to its applications.",
+       ["This result being establish, we can now turning to its applications.",
+        "After to establish this result, we can now turn to its applications."],
+       "Participe parfait (« Having established… ») + « turn to » : transition typique d'un cours structuré."),
+    _q("amphi-b2-2", "amphi", "B2", "Pour signaler un point important pour l'examen :",
+       "It is worth stressing that this point will be assessed.",
+       ["It worths to stress that this point will be assessed.",
+        "It is worthy stressing this point will assess."],
+       "« It is worth + -ing » ; « worth » n'est pas un verbe."),
+    _q("amphi-c1-1", "amphi", "C1", "Pour nuancer une généralisation devant les étudiants :",
+       "This holds in most cases, although there are notable exceptions.",
+       ["This holds in most cases, despite there are notable exceptions.",
+        "This is always true, there are no exceptions at all."],
+       "« Although » introduit une proposition ; « despite » est suivi d'un nom ou d'un -ing."),
+    _q("amphi-c1-2", "amphi", "C1", "Quelle formulation anticipe une objection des étudiants ?",
+       "You might object that this model is oversimplified; let me address that.",
+       ["You might objecting that this model is oversimplified; let me address that.",
+        "You may say this model is too simple, but that is not my problem."],
+       "Anticiper l'objection (« You might object that… ») puis la traiter est une stratégie d'amphi efficace."),
+
+    # ---------- Vocabulaire scientifique ----------
+    _q("vocab-a2-1", "vocab", "A2", "« Une expérience » (au laboratoire) se dit :",
+       "an experiment",
+       ["an experience", "an expertise"],
+       "« Experiment » = expérience scientifique ; « experience » = vécu, expérience professionnelle."),
+    _q("vocab-a2-2", "vocab", "A2", "« Les données » d'une étude se disent :",
+       "the data",
+       ["the givens", "the dates"],
+       "« Data » (pluriel de « datum » en registre soutenu : « the data are… » est fréquent en sciences)."),
+    _q("vocab-b1-1", "vocab", "B1", "« Un échantillon » se dit :",
+       "a sample",
+       ["an example", "a sampler"],
+       "« Sample » ; « sample size » = taille de l'échantillon."),
+    _q("vocab-b1-2", "vocab", "B1", "En physique, « dériver une équation » se dit :",
+       "to derive an equation",
+       ["to drift an equation", "to deviate an equation"],
+       "« To derive » = obtenir par raisonnement ; « derivative » = dérivée."),
+    _q("vocab-b2-1", "vocab", "B2", "Le faux ami : « actuellement » se traduit par :",
+       "currently",
+       ["actually", "eventually"],
+       "« Actually » = en fait ; « eventually » = finalement. « Actuellement » = currently / at present."),
+    _q("vocab-b2-2", "vocab", "B2", "« Une thèse de doctorat » se dit :",
+       "a doctoral thesis (or dissertation)",
+       ["a doctorate memory", "a doctoral theses"],
+       "« Thesis » (pluriel « theses ») ; « dissertation » est courant aux États-Unis. « Mémoire » ≠ « memory »."),
+    _q("vocab-c1-1", "vocab", "C1", "Complétez : « The new measurements ___ our initial hypothesis. »",
+       "corroborate",
+       ["collaborate", "corrode"],
+       "« To corroborate » = confirmer, étayer ; « collaborate » = travailler ensemble."),
+    _q("vocab-c1-2", "vocab", "C1", "Une variable qui fausse une relation de cause à effet est :",
+       "a confounding variable",
+       ["a confusing variable", "a confounded variable"],
+       "« Confounding variable » (facteur de confusion) est le terme consacré en méthodologie."),
+
+    # ---------- Interaction étudiants ----------
+    _q("interaction-a2-1", "interaction", "A2", "Un étudiant n'a pas compris. Vous dites :",
+       "Let me explain it again.",
+       ["Let me to explain it again.", "You must understand it."],
+       "« Let me + verbe » sans « to »."),
+    _q("interaction-a2-2", "interaction", "A2", "Pour inviter les questions :",
+       "Do you have any questions?",
+       ["Have you questions any?", "Are you questions?"],
+       "Question standard : « Do you have any questions? »."),
+    _q("interaction-b1-1", "interaction", "B1", "Un étudiant pose une question hors sujet. Réponse la plus pédagogique :",
+       "Good question — let's discuss it after class.",
+       ["That's a stupid question.", "Don't ask that now."],
+       "Valoriser la question tout en préservant le déroulé de la séance."),
+    _q("interaction-b1-2", "interaction", "B1", "Pour demander à un étudiant de répéter :",
+       "Could you repeat that, please?",
+       ["Can you say again me?", "Repeat, please, again you."],
+       "« Could you repeat that, please? » est poli et naturel."),
+    _q("interaction-b2-1", "interaction", "B2", "Vous ne connaissez pas la réponse à une question :",
+       "I'm not sure off the top of my head — I'll check and get back to you.",
+       ["Nobody knows that.", "I'm not sure, I will come back to you on it never."],
+       "« Off the top of my head » + « get back to you » : honnête et professionnel."),
+    _q("interaction-b2-2", "interaction", "B2", "Pour relancer le débat en TD :",
+       "Would anyone like to challenge this view?",
+       ["Who wants to fight about this?", "Anybody against? No? Fine."],
+       "« Challenge this view » invite à la contradiction argumentée."),
+    _q("interaction-c1-1", "interaction", "C1", "Pour reformuler la question d'un étudiant avant d'y répondre :",
+       "If I understand you correctly, you're asking whether…",
+       ["If I understood you correct, you ask if…", "So your question is wrong because…"],
+       "Reformuler vérifie la compréhension et laisse le temps de structurer la réponse."),
+    _q("interaction-c1-2", "interaction", "C1", "Pour recadrer poliment un échange qui dérive :",
+       "That's an interesting tangent, but let's bring the discussion back to the main point.",
+       ["That's interesting tangent, but let's bring back discussion to main point.",
+        "Stop talking, this is off-topic."],
+       "« Tangent » + « bring the discussion back » : recadrage courtois et idiomatique."),
+
+    # ---------- Recherche & diffusion ----------
+    _q("recherche-a2-1", "recherche", "A2", "« Un article scientifique » se dit :",
+       "a research paper",
+       ["a scientific newspaper", "a science item"],
+       "« Research paper » ou « journal article »."),
+    _q("recherche-a2-2", "recherche", "A2", "Le résumé placé en tête d'un article s'appelle :",
+       "the abstract",
+       ["the resume", "the summary page"],
+       "« Abstract » ; « résumé » (CV) est un autre sens."),
+    _q("recherche-b1-1", "recherche", "B1", "Pour présenter l'objectif d'une étude :",
+       "This study aims to investigate…",
+       ["This study aims investigating…", "This study has for objective to investigate…"],
+       "« Aim to + verbe » ; « has for objective » est un calque du français."),
+    _q("recherche-b1-2", "recherche", "B1", "En conférence, pour annoncer votre plan :",
+       "My talk is divided into three parts.",
+       ["My talk is cut in three parts.", "My talk makes three parts."],
+       "« Divided into » est la formule attendue."),
+    _q("recherche-b2-1", "recherche", "B2", "Quelle phrase a le registre adapté à un abstract ?",
+       "We propose a novel method that reduces computation time by 30%.",
+       ["We made a super cool new method that is way faster.",
+        "In this paper, I will try to maybe show that it works."],
+       "Registre formel, précis et assertif, avec un résultat chiffré."),
+    _q("recherche-b2-2", "recherche", "B2", "Pour répondre à un relecteur (reviewer) :",
+       "We thank the reviewer for this insightful comment and have revised Section 3 accordingly.",
+       ["Thanks for your comment, we have revised the section 3 in consequence.",
+        "The reviewer is wrong; we did not change anything."],
+       "« Accordingly » (et non « in consequence ») ; « Section 3 » sans article."),
+    _q("recherche-c1-1", "recherche", "C1", "Formulation prudente (hedging) d'un résultat :",
+       "These findings suggest that…",
+       ["These findings prove definitively that…", "These findings are suggesting that…"],
+       "« Suggest » au présent simple : prudence scientifique attendue dans la discussion."),
+    _q("recherche-c1-2", "recherche", "C1", "Pour situer votre apport par rapport à la littérature :",
+       "Unlike previous studies, our approach accounts for…",
+       ["Contrary to previous studies who…", "Different from previous studies, our approach takes in account…"],
+       "« Unlike » compare deux éléments ; « take into account » (et non « in account »)."),
+]
+
+QUESTIONS_BY_ID = {q["id"]: q for q in QUESTIONS}
