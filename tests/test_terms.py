@@ -31,3 +31,12 @@ def test_every_domain_has_a_glossary():
     for domain in DOMAINS:
         assert resolve_domain(domain) == domain
         assert TERMINOLOGY[domain]
+
+
+def test_find_terms_in_text_is_accent_insensitive_and_whole_word():
+    from app.data.terminology import find_terms_in_text
+
+    assert [t["en"] for t in find_terms_in_text("Explique le terme equation")] == ["equation"]
+    assert find_terms_in_text("le champion du monde") == []
+    found = find_terms_in_text("cahier des charges et unité")
+    assert found[0]["fr"] == "cahier des charges"

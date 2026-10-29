@@ -107,39 +107,32 @@ function initSketchfabViewer() {
   const iframe = getIframe();
   if (!iframe) return Promise.resolve(null);
 
-  // Affiche tout de suite l’avatar (évite écran vide)
-  iframe.src = EMBED_URL;
-
+  // Un seul chargement : l’API Sketchfab pilote directement l’iframe existante.
+  // L’embed simple (EMBED_URL) n’est utilisé qu’en secours, si l’API échoue.
   initPromise = loadSketchfabScript()
     .then(
       () =>
         new Promise((resolve) => {
-          // Recréer un iframe propre pour l’API
-          const parent = iframe.parentElement;
-          const fresh = document.createElement("iframe");
-          fresh.id = "avatar-sketchfab";
-          fresh.title = iframe.title;
-          fresh.allow = "autoplay; fullscreen; xr-spatial-tracking";
-          fresh.setAttribute("allowfullscreen", "");
-          fresh.src = "";
-          parent.replaceChild(fresh, iframe);
-
-          const client = new window.Sketchfab(fresh);
+          const client = new window.Sketchfab(iframe);
           let settled = false;
+          let handshake = false;
           const finish = (api) => {
             if (settled) return;
             settled = true;
             resolve(api);
           };
+          const fallback = () => {
+            if (settled) return;
+            sketchfabApi = null;
+            usingApi = false;
+            iframe.src = EMBED_URL;
+            finish(null);
+          };
 
-          // Si l’API traîne, revenir à l’embed
+          // Si l’API ne répond pas du tout, passer à l’embed simple
           window.setTimeout(() => {
-            if (!settled) {
-              fresh.src = EMBED_URL;
-              usingApi = false;
-              finish(null);
-            }
-          }, 6000);
+            if (!handshake) fallback();
+          }, 10000);
 
           client.init(MODEL_UID, {
             autostart: 1,
@@ -159,6 +152,8 @@ function initSketchfabViewer() {
             preload: 1,
             camera: 0,
             success: (api) => {
+              if (settled) return;
+              handshake = true;
               sketchfabApi = api;
               usingApi = true;
               api.start();
@@ -173,19 +168,13 @@ function initSketchfabViewer() {
                 });
               });
             },
-            error: () => {
-              usingApi = false;
-              fresh.src = EMBED_URL;
-              finish(null);
-            },
+            error: fallback,
           });
         })
     )
     .catch(() => {
       usingApi = false;
       showEmbedFallback();
-      const el = getIframe();
-      if (el) el.src = EMBED_URL;
       return null;
     });
 
@@ -259,8 +248,6 @@ export function showAvatarStage(stageEl) {
   if (!stageEl) return;
   stageEl.hidden = false;
   document.body.classList.add("speaking-mode");
-  const iframe = getIframe();
-  if (iframe && !iframe.src) iframe.src = EMBED_URL;
   initSketchfabViewer();
 }
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TeachInEnglish — Anglais pédagogique universitaire</title>
-  <link rel="stylesheet" href="/static/styles.css?v=3">
+  <link rel="stylesheet" href="/static/styles.css?v=4">
 </head>
 <body>
   <!-- 1. Accueil -->
@@ -59,8 +59,8 @@
       <ol class="flow-steps">
         <li><strong>Accueil</strong> — découverte du programme</li>
         <li><strong>Profilage</strong> — professeur, chercheur ou doctorant + discipline</li>
-        <li><strong>Diagnostic</strong> — ~10–15 min d’anglais didactique</li>
-        <li><strong>Feuille de route</strong> — CECRL + plan par étapes</li>
+        <li><strong>Diagnostic</strong> — 8 questions (~5 min) d’anglais didactique</li>
+        <li><strong>Feuille de route</strong> — niveau CECRL indicatif + plan par étapes</li>
         <li><strong>Formation</strong> — modules courts, oral 3D, fiches</li>
       </ol>
     </section>
@@ -121,7 +121,7 @@
       <h1>Diagnostic &amp; feuille de route</h1>
       <div class="roadmap-scoreboard">
         <div>
-          <span>Niveau estimé (CECRL)</span>
+          <span>Niveau indicatif (CECRL)</span>
           <strong id="roadmap-cefr">B2</strong>
         </div>
         <div>
@@ -219,10 +219,10 @@
           </div>
 
           <div class="avatar-viewport">
+            <!-- src posé par avatar3d.js (API Sketchfab, ou embed simple en secours) -->
             <iframe
               id="avatar-sketchfab"
               title="Animated Face | Avatar SDK — itSeez3D"
-              src="https://sketchfab.com/models/a57405b64c154f88a7e644abca8cf19b/embed?autostart=1&ui_theme=dark&transparent=1&ui_infos=0&ui_controls=0&ui_watermark=0&dnt=1"
               allow="autoplay; fullscreen; xr-spatial-tracking"
               allowfullscreen
             ></iframe>
@@ -232,10 +232,13 @@
             <h1 id="page-title"><span>Speaking</span> <em>3D</em></h1>
             <p id="agent-description">entraînez l’anglais d’amphi, de TD et de conférence<br>avec un coach oral 3D.</p>
             <div class="feature-row">
-              <button type="button" class="feature-chip"><i class="fi fi-listen"></i>Écoute</button>
-              <button type="button" class="feature-chip"><i class="fi fi-analyse"></i>Analyse</button>
-              <button type="button" class="feature-chip"><i class="fi fi-fix"></i>Correction</button>
-              <button type="button" class="feature-chip"><i class="fi fi-tip"></i>Conseils</button>
+              <button type="button" class="feature-chip" data-action="listen" title="Dicter votre message au micro"><i class="fi fi-listen"></i>Écoute</button>
+              <button type="button" class="feature-chip" data-action="prompt" title="Préparer une demande d’analyse"
+                data-prompt="Please analyse my last answer: clarity, structure and academic register."><i class="fi fi-analyse"></i>Analyse</button>
+              <button type="button" class="feature-chip" data-action="prompt" title="Préparer une demande de correction"
+                data-prompt="Please correct my last answer and suggest a more academic phrasing."><i class="fi fi-fix"></i>Correction</button>
+              <button type="button" class="feature-chip" data-action="prompt" title="Préparer une demande de conseil"
+                data-prompt="Give me one practical tip to sound clearer in front of my students."><i class="fi fi-tip"></i>Conseils</button>
             </div>
           </div>
 
@@ -252,13 +255,13 @@
             </div>
             <div class="coach-bar-center">
               <span class="eq" aria-hidden="true"></span>
-              <button id="mute-speech" class="mic-btn" type="button" title="Micro / Son">
+              <button id="mute-speech" class="mic-btn" type="button" title="Dicter votre message" aria-label="Dictée vocale" aria-pressed="false">
                 <span class="mic-icon" aria-hidden="true"></span>
               </button>
               <span class="eq" aria-hidden="true"></span>
-              <span class="listen-label" id="mic-label">Écoute en cours…</span>
+              <span class="listen-label" id="mic-label">Cliquer pour dicter</span>
             </div>
-            <button id="sound-toggle" class="sound-pill" type="button">Son : ON</button>
+            <button id="sound-toggle" class="sound-pill" type="button" title="Voix du coach (Speaking 3D)" aria-pressed="true">Son : ON</button>
           </div>
         </div>
       </section>

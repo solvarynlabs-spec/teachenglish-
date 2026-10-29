@@ -73,3 +73,50 @@ def test_delete_conversation(client):
     response = client.delete(f"/api/conversations/{conv}")
     assert response.json() == {"status": "deleted", "conversation_id": conv}
     assert get_messages(conv) == []
+
+
+def test_system_prompt_includes_glossary_terms_from_message(client, fake_llm):
+    send(client, agent_id="traduire", message="Quel équivalent EN pour « cahier des charges » ?")
+    system = fake_llm.calls[0]["messages"][0]["content"]
+    assert "matching the learner's message" in system
+    assert "cahier des charges ↔ specifications / requirements document" in system
+
+
+def test_system_prompt_without_matching_terms(client, fake_llm):
+    send(client, message="Bonjour")
+    assert "matching the learner's message" not in fake_llm.calls[0]["messages"][0]["content"]
+
+
+def read_events(response):
+    import json
+
+    return [json.loads(line) for line in response.text.splitlines() if line.strip()]
+
+
+def test_chat_stream_emits_meta_deltas_done_and_persists(client, fake_llm):
+    fake_llm.reply = "Hello there, colleague."
+    response = client.post("/api/chat/stream", json={"agent_id": "speaking", "message": "Hi"})
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("application/x-ndjson")
+    events = read_events(response)
+    assert events[0]["type"] == "meta" and events[0]["agent_name"] == "Speaking 3D"
+    deltas = [e["content"] for e in events if e["type"] == "delta"]
+    assert "".join(deltas) == "Hello there, colleague."
+    assert events[-1]["type"] == "done" and events[-1]["reply"] == "Hello there, colleague."
+    stored = get_messages(events[0]["conversation_id"])
+    assert [m["content"] for m in stored] == ["Hi", "Hello there, colleague."]
+
+
+def test_chat_stream_validation_happens_before_streaming(client):
+    response = client.post("/api/chat/stream", json={"agent_id": "nope", "message": "Hi"})
+    assert response.status_code == 400
+
+
+def test_chat_stream_llm_failure_emits_error_without_saving(client, fake_llm):
+    fake_llm.fail_chat = True
+    response = client.post(
+        "/api/chat/stream", json={"agent_id": "quiz", "message": "Hi", "conversation_id": "conv-2"}
+    )
+    events = read_events(response)
+    assert events[-1]["type"] == "error"
+    assert get_messages("conv-2") == []

@@ -1,6 +1,6 @@
 """Agent definitions for TeachInEnglish — academic pedagogical English."""
 
-from app.data.terminology import format_glossary_for_prompt
+from app.data.terminology import format_glossary_for_prompt, format_matched_terms_for_prompt
 
 DOMAINS = {
     "pedagogie": "Anglais pédagogique / amphi",
@@ -174,12 +174,13 @@ Never invent bibliographic references. Respond primarily in French unless the us
 }
 
 
-def build_system_prompt(agent_id: str, domain: str, audience: str) -> str:
+def build_system_prompt(agent_id: str, domain: str, audience: str, message: str | None = None) -> str:
     agent = AGENTS[agent_id]
     domain_label = DOMAINS.get(domain, DOMAINS["pedagogie"])
     audience_label = AUDIENCES.get(audience, AUDIENCES["professeur"])
     glossary = format_glossary_for_prompt(domain)
-    return (
+    matched = format_matched_terms_for_prompt(message or "")
+    prompt = (
         f"{MISSION}\n\n"
         f"{agent['system']}\n\n"
         f"Current discipline / focus: {domain_label} (id={domain}).\n"
@@ -188,3 +189,6 @@ def build_system_prompt(agent_id: str, domain: str, audience: str) -> str:
         "Teach academic English clearly: definition, equivalent, nuance, classroom example.\n\n"
         f"{glossary}"
     )
+    if matched:
+        prompt += f"\n\n{matched}"
+    return prompt

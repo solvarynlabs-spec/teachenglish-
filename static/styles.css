@@ -453,7 +453,7 @@ body {
   backdrop-filter: blur(12px);
   color: #fff;
   font: 700 12px var(--font);
-  cursor: default;
+  cursor: pointer;
 }
 
 .fi {
@@ -1381,4 +1381,104 @@ body {
   .faculty-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---------- Phase 2 : dictée, raccourcis, réponses Markdown ---------- */
+
+.feature-chip:hover {
+  border-color: rgba(124, 92, 255, 0.6);
+  background: rgba(124, 92, 255, 0.22);
+}
+
+.feature-chip:focus-visible,
+.mic-btn:focus-visible,
+.sound-pill:focus-visible {
+  outline: 2px solid #a5b4fc;
+  outline-offset: 3px;
+}
+
+.mic-btn:disabled {
+  cursor: not-allowed;
+}
+
+.mic-btn.is-listening {
+  background: linear-gradient(145deg, #fb7185, #e11d48);
+  animation: mic-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes mic-pulse {
+  0%, 100% { box-shadow: 0 0 0 5px rgba(251, 113, 133, 0.25), 0 10px 24px rgba(225, 29, 72, 0.4); }
+  50% { box-shadow: 0 0 0 11px rgba(251, 113, 133, 0.12), 0 10px 24px rgba(225, 29, 72, 0.4); }
+}
+
+.sound-pill {
+  cursor: pointer;
+}
+
+.message.assistant .message-body {
+  white-space: normal;
+}
+
+.message.is-pending .message-body {
+  opacity: 0.65;
+  font-style: italic;
+}
+
+.message-body > :first-child { margin-top: 0; }
+.message-body > :last-child { margin-bottom: 0; }
+
+.message-body p,
+.message-body ul,
+.message-body ol,
+.message-body blockquote,
+.message-body pre {
+  margin: 0 0 8px;
+}
+
+.message-body ul,
+.message-body ol {
+  padding-left: 20px;
+}
+
+.message-body li + li {
+  margin-top: 2px;
+}
+
+.message-body h3,
+.message-body h4,
+.message-body h5,
+.message-body h6 {
+  margin: 10px 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #c7d2fe;
+}
+
+.message-body strong {
+  color: #fff;
+}
+
+.message-body code {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  font: 12px ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+.message-body pre {
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  overflow-x: auto;
+}
+
+.message-body pre code {
+  padding: 0;
+  background: none;
+}
+
+.message-body blockquote {
+  padding-left: 10px;
+  border-left: 3px solid rgba(124, 92, 255, 0.6);
+  color: #dbe3ff;
 }
