@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TeachInEnglish — Anglais pédagogique universitaire</title>
+  <link rel="stylesheet" href="/static/styles.css?v=3">
+</head>
+<body>
+  <!-- 1. Accueil -->
+  <section class="journey-view" data-view="landing" id="view-landing">
+    <div class="journey-nav glass">
+      <div class="brand brand-inline">
+        <div class="brand-mark" aria-hidden="true">TI</div>
+        <div class="brand-copy">
+          <strong>TeachInEnglish</strong>
+          <small>Algérie · Enseignement supérieur</small>
+        </div>
+      </div>
+      <button type="button" class="text-link" id="btn-skip-to-train">Espace formation</button>
+    </div>
+
+    <header class="landing-hero">
+      <p class="eyebrow">Anglais pédagogique &amp; universitaire — pas l’anglais généraliste</p>
+      <h1>Enseignez et publiez<br><em>en anglais</em>, avec précision.</h1>
+      <p class="lead">
+        Pour les enseignants-chercheurs, professeurs d’université et doctorants algériens
+        qui passent du français ou de l’arabe vers l’anglais : amphi, TD/TP, soutenance et articles peer-reviewed.
+      </p>
+      <div class="cta-row">
+        <button type="button" class="btn-primary" id="btn-start-journey">Commencer le parcours</button>
+        <a class="btn-ghost" href="#faculties">Voir les disciplines</a>
+      </div>
+      <ul class="landing-pillars">
+        <li><strong>Amphi</strong><span>Signposting, diapos, tableau</span></li>
+        <li><strong>Vocabulaire</strong><span>Exactitude par discipline</span></li>
+        <li><strong>Interaction</strong><span>Questions &amp; débats</span></li>
+        <li><strong>Recherche</strong><span>Thèse, conférence, article</span></li>
+      </ul>
+    </header>
+
+    <section class="landing-block" id="faculties">
+      <h2>Disciplines partenaires</h2>
+      <p class="muted">Exemples personnalisés selon votre spécialité.</p>
+      <div class="faculty-grid">
+        <article>Physique</article>
+        <article>Médecine</article>
+        <article>Génie / technologie</article>
+        <article>Économie</article>
+        <article>Biologie</article>
+        <article>Informatique</article>
+        <article>NLP</article>
+        <article>Pédagogie / amphi</article>
+      </div>
+    </section>
+
+    <section class="landing-block">
+      <h2>Parcours en 5 étapes</h2>
+      <ol class="flow-steps">
+        <li><strong>Accueil</strong> — découverte du programme</li>
+        <li><strong>Profilage</strong> — professeur, chercheur ou doctorant + discipline</li>
+        <li><strong>Diagnostic</strong> — ~10–15 min d’anglais didactique</li>
+        <li><strong>Feuille de route</strong> — CECRL + plan par étapes</li>
+        <li><strong>Formation</strong> — modules courts, oral 3D, fiches</li>
+      </ol>
+    </section>
+  </section>
+
+  <!-- 2. Onboarding -->
+  <section class="journey-view" data-view="onboarding" id="view-onboarding">
+    <div class="journey-panel glass">
+      <button type="button" class="text-link" id="btn-back-landing">← Accueil</button>
+      <h1>Votre profil académique</h1>
+      <p class="muted">Personnalise les exemples de cours, TD et publication.</p>
+      <form id="onboarding-form" class="ob-form">
+        <label>
+          Prénom ou nom d’usage
+          <input id="ob-name" type="text" maxlength="80" placeholder="ex. Dr. Benali" autocomplete="nickname">
+        </label>
+        <label>
+          Profil
+          <select id="ob-audience" required>
+            <option value="professeur">Professeur·e d’université</option>
+            <option value="chercheur">Enseignant·e-chercheur·e</option>
+            <option value="doctorant">Doctorant·e</option>
+          </select>
+        </label>
+        <label>
+          Discipline
+          <select id="ob-domain" required>
+            <option value="pedagogie">Anglais pédagogique / amphi</option>
+            <option value="physique">Physique</option>
+            <option value="medecine">Médecine / santé</option>
+            <option value="genie">Génie civil / technologie</option>
+            <option value="economie">Économie</option>
+            <option value="biologie">Biologie</option>
+            <option value="informatique">Informatique</option>
+            <option value="nlp">NLP / traitement du langage</option>
+          </select>
+        </label>
+        <button type="submit" class="btn-primary">Lancer le test de positionnement</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 3. Diagnostic -->
+  <section class="journey-view" data-view="diagnostic" id="view-diagnostic">
+    <div class="journey-panel glass diag-panel">
+      <p class="eyebrow">Test de positionnement · anglais didactique</p>
+      <div class="diag-bar"><span id="diag-progress"></span></div>
+      <p class="diag-meta" id="diag-meta">Question 1 / 8</p>
+      <h2 id="diag-prompt">…</h2>
+      <div id="diag-choices" class="diag-choices"></div>
+    </div>
+  </section>
+
+  <!-- 4. Feuille de route -->
+  <section class="journey-view" data-view="roadmap" id="view-roadmap">
+    <div class="journey-panel glass roadmap-panel">
+      <p class="eyebrow" id="roadmap-who">Profil</p>
+      <h1>Diagnostic &amp; feuille de route</h1>
+      <div class="roadmap-scoreboard">
+        <div>
+          <span>Niveau estimé (CECRL)</span>
+          <strong id="roadmap-cefr">B2</strong>
+        </div>
+        <div>
+          <span>Score diagnostic</span>
+          <strong id="roadmap-score">0 %</strong>
+        </div>
+      </div>
+      <div class="roadmap-cols">
+        <div>
+          <h3>Forces</h3>
+          <ul id="roadmap-strengths"></ul>
+        </div>
+        <div>
+          <h3>À renforcer</h3>
+          <ul id="roadmap-gaps"></ul>
+        </div>
+      </div>
+      <h3>Plan recommandé</h3>
+      <div id="roadmap-modules" class="module-grid"></div>
+      <div class="cta-row">
+        <button type="button" class="btn-primary" id="btn-enter-train">Entrer dans l’espace de formation</button>
+        <button type="button" class="btn-ghost" id="btn-retake-diag">Refaire le diagnostic</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Espace de formation (existant enrichi) -->
+  <div class="journey-view app-shell" data-view="train" id="view-train">
+    <aside class="sidebar glass">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">TI</div>
+        <div class="brand-copy">
+          <strong>TeachInEnglish</strong>
+          <small>Formation académique</small>
+        </div>
+      </div>
+
+      <p class="side-label">Modules / agents</p>
+      <nav id="agent-list" class="agent-list" aria-label="Agents"></nav>
+
+      <div class="promo-card">
+        <div class="promo-icon" aria-hidden="true">↑</div>
+        <strong>Amphi aujourd’hui,<br>conférence demain</strong>
+        <p>Anglais pédagogique de haut niveau.</p>
+      </div>
+
+      <div class="sidebar-bottom">
+        <span class="status-dot" aria-hidden="true"></span>
+        <div>
+          <strong id="status-title">Vérification Ollama…</strong>
+          <small id="status-subtitle">IA locale</small>
+        </div>
+      </div>
+    </aside>
+
+    <div class="center-column">
+      <header class="topbar glass">
+        <div class="top-filters">
+          <label class="top-select">
+            <select id="domain-select" aria-label="Discipline"></select>
+          </label>
+          <label class="top-select">
+            <select id="audience-select" aria-label="Profil"></select>
+          </label>
+          <label class="top-select">
+            <select id="model-select" aria-label="Modèle LLM"></select>
+          </label>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="text-link" data-go-landing title="Revoir l’accueil">Parcours</button>
+          <button id="new-chat" class="icon-btn" type="button" title="Nouvelle conversation">＋</button>
+          <div class="profile-chip">
+            <span class="avatar-initials">TI</span>
+            <span id="train-profile-label">TeachInEnglish</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="stage-wrap">
+        <div id="avatar-stage" class="avatar-stage">
+          <div class="avatar-backdrop" aria-hidden="true">
+            <img class="room-photo" src="/static/img/room-stage.jpg" alt="" decoding="async">
+            <span class="room-shade"></span>
+            <img class="wall-flag wall-flag-uk" src="/static/img/flag-uk.png" alt="Royaume-Uni" aria-hidden="true">
+            <img class="wall-flag wall-flag-dz" src="/static/img/flag-dz.png" alt="Algérie" aria-hidden="true">
+          </div>
+
+          <div class="coach-badge">
+            <span class="coach-badge-icon" aria-hidden="true"></span>
+            Coach 3D
+          </div>
+
+          <div class="speech-bubble glass" id="speech-bubble">
+            Welcome. Let’s practise academic English for your lectures.
+          </div>
+
+          <div class="avatar-viewport">
+            <iframe
+              id="avatar-sketchfab"
+              title="Animated Face | Avatar SDK — itSeez3D"
+              src="https://sketchfab.com/models/a57405b64c154f88a7e644abca8cf19b/embed?autostart=1&ui_theme=dark&transparent=1&ui_infos=0&ui_controls=0&ui_watermark=0&dnt=1"
+              allow="autoplay; fullscreen; xr-spatial-tracking"
+              allowfullscreen
+            ></iframe>
+          </div>
+
+          <div class="stage-hero">
+            <h1 id="page-title"><span>Speaking</span> <em>3D</em></h1>
+            <p id="agent-description">entraînez l’anglais d’amphi, de TD et de conférence<br>avec un coach oral 3D.</p>
+            <div class="feature-row">
+              <button type="button" class="feature-chip"><i class="fi fi-listen"></i>Écoute</button>
+              <button type="button" class="feature-chip"><i class="fi fi-analyse"></i>Analyse</button>
+              <button type="button" class="feature-chip"><i class="fi fi-fix"></i>Correction</button>
+              <button type="button" class="feature-chip"><i class="fi fi-tip"></i>Conseils</button>
+            </div>
+          </div>
+
+          <div class="coach-bar">
+            <div class="coach-bar-left">
+              <span class="flag-stack">
+                <img src="/static/img/flag-uk.png" alt="">
+                <img src="/static/img/flag-dz.png" alt="">
+              </span>
+              <div>
+                <strong id="avatar-status">Coach prêt · Academic English</strong>
+                <small>DZ → EN · enseignement &amp; recherche</small>
+              </div>
+            </div>
+            <div class="coach-bar-center">
+              <span class="eq" aria-hidden="true"></span>
+              <button id="mute-speech" class="mic-btn" type="button" title="Micro / Son">
+                <span class="mic-icon" aria-hidden="true"></span>
+              </button>
+              <span class="eq" aria-hidden="true"></span>
+              <span class="listen-label" id="mic-label">Écoute en cours…</span>
+            </div>
+            <button id="sound-toggle" class="sound-pill" type="button">Son : ON</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="chat-panel glass">
+        <div id="chat-window" class="chat-window" aria-live="polite">
+          <div class="empty-state" id="empty-state">
+            <h3>Module prêt</h3>
+            <p>Suggestion ou message en anglais académique.</p>
+            <div class="suggestions" id="suggestions"></div>
+          </div>
+        </div>
+
+        <form id="chat-form" class="composer">
+          <textarea id="message-input" rows="1" placeholder="Écrivez en anglais académique…" maxlength="8000" required></textarea>
+          <button id="send-button" type="submit"><span>Envoyer</span></button>
+        </form>
+        <div id="error-message" class="error-message" role="alert"></div>
+      </section>
+    </div>
+
+    <aside class="rail glass">
+      <div class="rail-block">
+        <h3>Terminologie</h3>
+        <p class="rail-hint" id="terms-domain-label">Discipline sélectionnée</p>
+        <input id="term-search" class="term-search" type="search" placeholder="Rechercher un terme…" autocomplete="off">
+        <div id="terms-list" class="terms-list" aria-label="Liste de termes du domaine"></div>
+      </div>
+
+      <div class="goal-card">
+        <span>Objectif</span>
+        <strong id="terms-goal">Maîtriser l’anglais de votre discipline pour le cours</strong>
+      </div>
+
+      <div class="rail-block">
+        <h3>Session</h3>
+        <p class="rail-hint" id="agent-heading">Speaking 3D</p>
+        <ul class="check-list">
+          <li class="on">Anglais pédagogique</li>
+          <li class="on">Vocabulaire disciplinaire</li>
+          <li class="on">Q&amp;A / débat</li>
+          <li class="on">Recherche &amp; publication</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module" src="/static/journey.js"></script>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
