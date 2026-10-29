@@ -1,6 +1,9 @@
+import json
 import uuid
+from dataclasses import dataclass
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import StreamingResponse
 
 from app.core.config import get_settings
 from app.data.terminology import resolve_domain
@@ -14,8 +17,41 @@ router = APIRouter(prefix="/api")
 HISTORY_LIMIT = 12
 
 
-@router.post("/chat", response_model=ChatResponse)
-def chat(request: ChatRequest, llm: LLMClient = Depends(get_llm_client)):
+@dataclass
+class ChatContext:
+    agent_id: str
+    domain: str
+    audience: str
+    conversation_id: str
+    message: str
+    model: str
+    messages: list[dict]
+
+    def response(self, reply: str) -> ChatResponse:
+        return ChatResponse(
+            agent_id=self.agent_id,
+            agent_name=AGENTS[self.agent_id]["name"],
+            conversation_id=self.conversation_id,
+            domain=self.domain,
+            audience=self.audience,
+            model=self.model,
+            reply=reply,
+        )
+
+    def save(self, reply: str) -> None:
+        add_message(self.conversation_id, self.agent_id, "user", self.message)
+        add_message(self.conversation_id, self.agent_id, "assistant", reply)
+
+
+def llm_error_detail(model: str, exc: Exception) -> str:
+    return (
+        f"Impossible de joindre Ollama/modèle '{model}'. "
+        f"Vérifiez qu'Ollama tourne et que le modèle est installé. Détails : {exc}"
+    )
+
+
+def prepare_chat(request: ChatRequest, llm: LLMClient) -> ChatContext:
+    """Validate the request and build the message list sent to the LLM."""
     agent_id = request.agent_id.strip().lower()
     if agent_id not in AGENTS:
         raise HTTPException(status_code=400, detail="agent_id inconnu. Utilisez GET /api/agents.")
@@ -38,7 +74,7 @@ def chat(request: ChatRequest, llm: LLMClient = Depends(get_llm_client)):
         clear_conversation(conversation_id)
         previous = []
 
-    messages = [{"role": "system", "content": build_system_prompt(agent_id, domain, audience)}]
+    messages = [{"role": "system", "content": build_system_prompt(agent_id, domain, audience, message)}]
     messages.extend(
         {"role": item["role"], "content": item["content"]}
         for item in previous
@@ -48,7 +84,7 @@ def chat(request: ChatRequest, llm: LLMClient = Depends(get_llm_client)):
 
     model = (request.model or get_settings().default_model).strip()
     try:
-        installed = llm.list_models()
+        installed = llm.cached_models()
     except Exception:
         installed = []
     if installed and model not in installed:
@@ -57,29 +93,42 @@ def chat(request: ChatRequest, llm: LLMClient = Depends(get_llm_client)):
             detail=f"Modèle inconnu '{model}'. Utilisez GET /api/models.",
         )
 
+    return ChatContext(agent_id, domain, audience, conversation_id, message, model, messages)
+
+
+@router.post("/chat", response_model=ChatResponse)
+def chat(request: ChatRequest, llm: LLMClient = Depends(get_llm_client)):
+    ctx = prepare_chat(request, llm)
     try:
-        reply = llm.chat(model=model, messages=messages)
+        reply = llm.chat(model=ctx.model, messages=ctx.messages)
     except Exception as exc:
-        raise HTTPException(
-            status_code=503,
-            detail=(
-                f"Impossible de joindre Ollama/modèle '{model}'. "
-                f"Vérifiez qu'Ollama tourne et que le modèle est installé. Détails : {exc}"
-            ),
-        ) from exc
+        raise HTTPException(status_code=503, detail=llm_error_detail(ctx.model, exc)) from exc
 
-    add_message(conversation_id, agent_id, "user", message)
-    add_message(conversation_id, agent_id, "assistant", reply)
+    ctx.save(reply)
+    return ctx.response(reply)
 
-    return ChatResponse(
-        agent_id=agent_id,
-        agent_name=AGENTS[agent_id]["name"],
-        conversation_id=conversation_id,
-        domain=domain,
-        audience=audience,
-        model=model,
-        reply=reply,
-    )
+
+@router.post("/chat/stream")
+def chat_stream(request: ChatRequest, llm: LLMClient = Depends(get_llm_client)):
+    """Same as /api/chat, streamed as NDJSON events: meta, delta*, then done or error."""
+    ctx = prepare_chat(request, llm)
+
+    def events():
+        meta = ctx.response("").model_dump(exclude={"reply"})
+        yield json.dumps({"type": "meta", **meta}, ensure_ascii=False) + "\n"
+        parts: list[str] = []
+        try:
+            for delta in llm.chat_stream(model=ctx.model, messages=ctx.messages):
+                parts.append(delta)
+                yield json.dumps({"type": "delta", "content": delta}, ensure_ascii=False) + "\n"
+        except Exception as exc:
+            yield json.dumps({"type": "error", "detail": llm_error_detail(ctx.model, exc)}, ensure_ascii=False) + "\n"
+            return
+        reply = "".join(parts)
+        ctx.save(reply)
+        yield json.dumps({"type": "done", **ctx.response(reply).model_dump()}, ensure_ascii=False) + "\n"
+
+    return StreamingResponse(events(), media_type="application/x-ndjson")
 
 
 @router.delete("/conversations/{conversation_id}")

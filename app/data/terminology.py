@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import re
+import unicodedata
+
 # Alias historiques → clé canonique
 DOMAIN_ALIASES = {
     "general": "pedagogie",
@@ -149,10 +152,56 @@ def format_glossary_for_prompt(domain: str, limit: int = 12) -> str:
     terms = get_terms(domain)[:limit]
     if not terms:
         return ""
-    lines = ["Discipline glossary (prefer these FR↔EN equivalents when relevant):"]
+    lines = ["Discipline glossary (reference FR↔EN equivalents for this platform):"]
     for item in terms:
         lines.append(f"- {item['fr']} ↔ {item['en']}: {item['definition_fr']}")
-    lines.append("Prefer glossary equivalents; if inventing a term, mark uncertainty.")
+    lines.append(
+        "These equivalents are authoritative: when one of these terms comes up, use the glossary equivalent "
+        "and do not replace it with another translation. For terms outside the glossary, mark any uncertainty."
+    )
+    return "\n".join(lines)
+
+
+def _normalize(text: str) -> str:
+    """Lowercase, strip accents and unify apostrophes for matching."""
+    text = unicodedata.normalize("NFKD", text.replace("’", "'").lower())
+    return "".join(ch for ch in text if not unicodedata.combining(ch))
+
+
+def _variants(item: dict[str, str]) -> list[str]:
+    variants = [item["fr"], *(part.strip() for part in item["en"].split("/"))]
+    return [_normalize(v) for v in variants if v.strip()]
+
+
+def find_terms_in_text(text: str, limit: int = 6) -> list[dict]:
+    """Glossary entries (all domains) whose FR or EN form appears as whole words in `text`."""
+    haystack = _normalize(text or "")
+    if not haystack.strip():
+        return []
+    matches: list[tuple[int, dict]] = []
+    seen: set[tuple[str, str]] = set()
+    for dom, items in TERMINOLOGY.items():
+        for item in items:
+            key = (item["fr"], item["en"])
+            if key in seen:
+                continue
+            for variant in _variants(item):
+                if re.search(rf"(?<!\w){re.escape(variant)}(?!\w)", haystack):
+                    seen.add(key)
+                    matches.append((len(variant), {"domain": dom, **item}))
+                    break
+    # Longest (most specific) matches first, e.g. "cahier des charges" before "unité".
+    matches.sort(key=lambda pair: -pair[0])
+    return [item for _, item in matches[:limit]]
+
+
+def format_matched_terms_for_prompt(text: str) -> str:
+    terms = find_terms_in_text(text)
+    if not terms:
+        return ""
+    lines = ["Glossary entries matching the learner's message (authoritative — use exactly these equivalents):"]
+    for item in terms:
+        lines.append(f"- {item['fr']} ↔ {item['en']} [{item['domain']}]: {item['definition_fr']}")
     return "\n".join(lines)
 
 

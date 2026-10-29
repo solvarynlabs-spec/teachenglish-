@@ -19,11 +19,22 @@ class FakeLLM:
             raise ConnectionError("ollama down")
         return list(self.models)
 
+    def cached_models(self):
+        return self.list_models()
+
     def chat(self, model, messages):
         if self.fail_chat:
             raise ConnectionError("ollama down")
         self.calls.append({"model": model, "messages": messages})
         return self.reply
+
+    def chat_stream(self, model, messages):
+        if self.fail_chat:
+            raise ConnectionError("ollama down")
+        self.calls.append({"model": model, "messages": messages})
+        words = self.reply.split(" ")
+        for index, word in enumerate(words):
+            yield word if index == len(words) - 1 else word + " "
 
 
 @pytest.fixture(autouse=True)

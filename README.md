@@ -13,9 +13,17 @@ Ce n’est **pas** de l’anglais généraliste (tourisme / business informel), 
 
 1. **Accueil** — mission, disciplines, étapes
 2. **Profilage** — Professeur / Chercheur / Doctorant + discipline
-3. **Diagnostic** — test rapide d’anglais didactique (~8 questions)
-4. **Feuille de route** — score, CECRL estimé, modules recommandés
-5. **Espace de formation** — agents IA, oral 3D, glossaires FR↔EN
+3. **Diagnostic** — test rapide d’anglais didactique (8 questions)
+4. **Feuille de route** — score, niveau CECRL indicatif, modules recommandés
+5. **Espace de formation** — agents IA (réponses en streaming, mise en forme Markdown), oral 3D avec dictée vocale, glossaires FR↔EN
+
+Les termes du glossaire cités dans un message sont injectés dans le prompt comme équivalents de référence.
+La dictée vocale utilise l’API Web Speech du navigateur (Chrome / Edge).
+
+## API principale
+
+- `POST /api/chat` — réponse complète en JSON
+- `POST /api/chat/stream` — même requête, réponse en NDJSON : `meta`, puis des `delta`, puis `done` (ou `error`)
 
 ## Prérequis
 

@@ -6,6 +6,9 @@ import {
   updateLipSyncWord,
 } from "./avatar3d.js";
 import { getProfile } from "./journey.js";
+import { escapeHtml, renderMarkdown, stripMarkdown } from "./markdown.js";
+
+const DEFAULT_MODEL = "qwen2.5:7b";
 
 const agentIcons = {
   speaking: "♫",
@@ -24,54 +27,54 @@ const agentIcons = {
 
 const prompts = {
   speaking: [
-    "Let's practise the term “protocol” in English.",
-    "Ask me one speaking question about my domain.",
+    "Let's practise opening a lecture in my discipline.",
+    "Ask me one question a student might ask during my lecture.",
     "Correct my English after each answer.",
   ],
   expliquer: [
-    "Explique le terme « algorithme » en informatique.",
-    "Quelle est la définition spécialisée de « prescription » en santé ?",
-    "Donne la nuance entre sens courant et sens technique.",
+    "Explique le terme « signposting » pour un cours magistral.",
+    "Quelle est la définition spécialisée de « prescription » en médecine ?",
+    "Donne la nuance entre sens courant et sens technique de « field » en physique.",
   ],
   comparer: [
-    "Compare « efficience » et « efficacité ».",
-    "Quelle différence entre « responsabilité » et « obligation » en droit ?",
-    "Faux amis FR/EN autour de « actual » / « actuel ».",
+    "Compare « efficience » et « efficacité » dans un article scientifique.",
+    "Quelle différence entre « assumption » et « hypothesis » en recherche ?",
+    "Faux amis FR/EN autour de « actual » / « actuel » en amphi.",
   ],
   traduire: [
     "Quel équivalent EN pour « cahier des charges » ?",
-    "Traduis « leverage » en finance, avec nuances.",
-    "Y a-t-il un équivalent exact de « privacy » en français ?",
+    "Traduis « travaux dirigés » et « travaux pratiques » pour un emploi du temps.",
+    "Comment dire « soutenance de thèse » en anglais académique ?",
   ],
   quiz: [
     "Lance un quiz de 5 questions sur mon domaine.",
-    "Teste-moi en FR → EN sur 3 termes.",
-    "Fais un exercice à trous avec feedback.",
+    "Teste-moi en FR → EN sur 3 termes de ma discipline.",
+    "Fais un exercice à trous sur le signposting d’amphi, avec feedback.",
   ],
   corpus: [
-    "Montre 3 exemples d’usage de « protocole ».",
-    "Quelles collocations typiques avec « risque » en finance ?",
-    "Illustre « feedback » en contexte pédagogique.",
+    "Montre 3 exemples d’usage de « derive » en cours de physique.",
+    "Quelles collocations typiques avec « hypothesis » dans un article ?",
+    "Illustre « learning outcome » dans un syllabus.",
   ],
   progression: [
     "Voici mes scores : quiz 60 %, traduction 80 %. Que réviser ?",
-    "Propose une mini-liste de 10 termes à revoir.",
-    "Je suis enseignant : structure une séance de 30 min.",
+    "Propose une mini-liste de 10 termes à revoir dans ma discipline.",
+    "Quel plan sur 4 semaines pour enseigner en anglais ?",
   ],
   fiche: [
     "Fais une fiche de révision pour « protocole » / protocol.",
-    "Crée 3 fiches sur mon domaine.",
+    "Crée 3 fiches sur le vocabulaire de ma discipline.",
     "Fiche courte : définition, exemple, piège, mini-exercice.",
   ],
   enseignant: [
-    "Prépare une séance de 30 min sur la terminologie de mon domaine.",
-    "Donne une liste de 8 termes FR ↔ EN avec activité.",
+    "Prépare une séance de 30 min en anglais sur un thème de ma discipline.",
+    "Donne 8 formules de transition pour structurer mon cours.",
     "Propose une mini-évaluation de fin de séance.",
   ],
   prononciation: [
     "Comment prononcer « algorithm » ?",
-    "Donne la phonétique approximative de 5 termes du domaine.",
-    "Corrige ma prononciation de « liability ».",
+    "Donne la prononciation approximative de 5 termes de ma discipline.",
+    "Comment accentuer « hypothesis » et « hypotheses » ?",
   ],
   nlp: [
     "Explique le lien entre NLP et terminologie spécialisée.",
@@ -111,7 +114,7 @@ const audienceSelect = document.getElementById("audience-select");
 const modelSelect = document.getElementById("model-select");
 const avatarStage = document.getElementById("avatar-stage");
 const avatarStatus = document.getElementById("avatar-status");
-const muteSpeechBtn = document.getElementById("mute-speech");
+const micButton = document.getElementById("mute-speech");
 const soundToggleBtn = document.getElementById("sound-toggle");
 const micLabel = document.getElementById("mic-label");
 const speechBubble = document.getElementById("speech-bubble");
@@ -129,7 +132,7 @@ function setSpeakingUi(active) {
 }
 
 async function loadTerms(query = "") {
-  const domain = domainSelect.value || "general";
+  const domain = domainSelect.value || "pedagogie";
   const params = new URLSearchParams({ domain });
   if (query.trim()) params.set("q", query.trim());
   try {
@@ -213,12 +216,12 @@ async function init() {
 
     if (modelsResponse.ok) {
       const modelsData = await modelsResponse.json();
-      fillSelect(modelSelect, modelsData.models || [], modelsData.default || "qwen2.5:7b");
+      fillSelect(modelSelect, modelsData.models || [], modelsData.default || DEFAULT_MODEL);
       if (!(modelsData.models || []).length) {
-        fillSelect(modelSelect, [{ id: "qwen2.5:7b", label: "qwen2.5:7b" }], "qwen2.5:7b");
+        fillSelect(modelSelect, [{ id: DEFAULT_MODEL, label: DEFAULT_MODEL }], DEFAULT_MODEL);
       }
     } else {
-      fillSelect(modelSelect, [{ id: "qwen2.5:7b", label: "qwen2.5:7b" }], "qwen2.5:7b");
+      fillSelect(modelSelect, [{ id: DEFAULT_MODEL, label: DEFAULT_MODEL }], DEFAULT_MODEL);
     }
 
     if (healthResponse.ok) {
@@ -290,6 +293,7 @@ function selectAgent(agentId) {
   if (!selectedAgent) return;
   conversationId = null;
   stopSpeech();
+  stopListening();
   document.querySelectorAll(".agent-button").forEach((button) => {
     button.classList.toggle("active", button.dataset.agentId === agentId);
   });
@@ -307,7 +311,7 @@ function selectAgent(agentId) {
     pageTitle.innerHTML = "<span>Speaking</span> <em>3D</em>";
     document.getElementById("agent-description").innerHTML =
       "votre coach d’anglais en 3D vous écoute<br>vous aide à progresser, naturellement.";
-    input.placeholder = "Écrivez votre réponse en anglais…";
+    input.placeholder = "Écrivez ou dictez votre réponse en anglais…";
     speechBubble.textContent = "Great! Let’s practise your English together!";
   } else {
     pageTitle.innerHTML = `<span>${escapeHtml(selectedAgent.name)}</span>`;
@@ -317,7 +321,7 @@ function selectAgent(agentId) {
   }
 
   avatarStatus.textContent = "Coach prêt · English";
-  if (micLabel) micLabel.textContent = speechEnabled ? "Prêt à écouter…" : "Son coupé";
+  syncMicUi();
   renderEmptyState();
   errorMessage.textContent = "";
 }
@@ -341,7 +345,17 @@ function renderEmptyState() {
   });
 }
 
-function addMessage(role, content, label) {
+function setMessageContent(bubble, content, { markdown = false } = {}) {
+  const body = bubble.querySelector(".message-body");
+  if (markdown) {
+    body.innerHTML = renderMarkdown(content);
+  } else {
+    body.textContent = content;
+  }
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+
+function addMessage(role, content, label, { markdown = false } = {}) {
   const empty = document.getElementById("empty-state");
   if (empty) empty.remove();
   const bubble = document.createElement("div");
@@ -350,10 +364,10 @@ function addMessage(role, content, label) {
   labelNode.className = "message-label";
   labelNode.textContent = label;
   const contentNode = document.createElement("div");
-  contentNode.textContent = content;
+  contentNode.className = "message-body";
   bubble.append(labelNode, contentNode);
   chatWindow.appendChild(bubble);
-  chatWindow.scrollTop = chatWindow.scrollHeight;
+  setMessageContent(bubble, content, { markdown });
   return bubble;
 }
 
@@ -365,11 +379,17 @@ function resetConversationOnContextChange() {
   conversationId = null;
 }
 
+function shortPreview(text) {
+  const clean = stripMarkdown(text).replace(/\s+/g, " ").trim();
+  return clean.length > 120 ? `${clean.slice(0, 117)}…` : clean;
+}
+
+/* ---------- Synthèse vocale (réponses du coach) ---------- */
+
 function stopSpeech() {
   if (window.speechSynthesis) window.speechSynthesis.cancel();
   setSpeakingUi(false);
   if (avatarStatus) avatarStatus.textContent = "Coach prêt · English";
-  if (micLabel && speechEnabled) micLabel.textContent = "Prêt à écouter…";
 }
 
 function pickEnglishVoice() {
@@ -383,7 +403,7 @@ function pickEnglishVoice() {
 
 function speakEnglish(text) {
   if (!speechEnabled || !window.speechSynthesis || selectedAgent?.id !== "speaking") return;
-  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  const clean = stripMarkdown(text).replace(/\s+/g, " ").trim();
   if (!clean) return;
 
   if (window.speechSynthesis) window.speechSynthesis.cancel();
@@ -409,20 +429,17 @@ function speakEnglish(text) {
       setSpeakingUi(true);
       startLipSync(clean, rate);
       avatarStatus.textContent = "Speaking · English";
-      if (micLabel) micLabel.textContent = "Écoute en cours…";
-      speechBubble.textContent = clean.length > 120 ? `${clean.slice(0, 117)}…` : clean;
+      speechBubble.textContent = shortPreview(clean);
     };
     utterance.onend = () => {
       setSpeakingUi(false);
       stopLipSync();
       avatarStatus.textContent = "Coach prêt · English";
-      if (micLabel) micLabel.textContent = "Prêt à écouter…";
     };
     utterance.onerror = () => {
       setSpeakingUi(false);
       stopLipSync();
       avatarStatus.textContent = "Voix indisponible";
-      if (micLabel) micLabel.textContent = "Erreur voix";
     };
     window.speechSynthesis.speak(utterance);
   }, 80);
@@ -433,9 +450,10 @@ if (window.speechSynthesis) {
 }
 
 function syncSoundUi() {
-  muteSpeechBtn?.classList.toggle("off", !speechEnabled);
-  if (soundToggleBtn) soundToggleBtn.textContent = speechEnabled ? "Son : ON" : "Son : OFF";
-  if (micLabel) micLabel.textContent = speechEnabled ? "Prêt à écouter…" : "Son coupé";
+  if (soundToggleBtn) {
+    soundToggleBtn.textContent = speechEnabled ? "Son : ON" : "Son : OFF";
+    soundToggleBtn.setAttribute("aria-pressed", String(speechEnabled));
+  }
 }
 
 function toggleSound() {
@@ -444,9 +462,100 @@ function toggleSound() {
   if (!speechEnabled) stopSpeech();
 }
 
-muteSpeechBtn?.addEventListener("click", toggleSound);
 soundToggleBtn?.addEventListener("click", toggleSound);
 syncSoundUi();
+
+/* ---------- Dictée vocale (micro → zone de saisie) ---------- */
+
+const SpeechRecognitionImpl = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let listening = false;
+let dictationBase = "";
+
+function recognitionLang() {
+  // Le coach oral travaille en anglais ; les autres agents acceptent aussi le français.
+  return selectedAgent?.id === "speaking" ? "en-US" : "fr-FR";
+}
+
+function syncMicUi() {
+  if (!micButton) return;
+  micButton.classList.toggle("is-listening", listening);
+  micButton.classList.toggle("off", !SpeechRecognitionImpl);
+  micButton.disabled = !SpeechRecognitionImpl;
+  micButton.setAttribute("aria-pressed", String(listening));
+  if (!SpeechRecognitionImpl) {
+    micButton.title = "Dictée vocale non disponible dans ce navigateur (essayez Chrome ou Edge)";
+    if (micLabel) micLabel.textContent = "Dictée indisponible";
+    return;
+  }
+  micButton.title = listening ? "Arrêter la dictée" : "Dicter votre message";
+  if (micLabel) {
+    const langLabel = recognitionLang() === "en-US" ? "EN" : "FR";
+    micLabel.textContent = listening ? `Écoute en cours… (${langLabel})` : `Cliquer pour dicter (${langLabel})`;
+  }
+}
+
+function startListening() {
+  if (!SpeechRecognitionImpl || listening) return;
+  stopSpeech();
+  recognition = new SpeechRecognitionImpl();
+  recognition.lang = recognitionLang();
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  dictationBase = input.value.trim() ? `${input.value.trim()} ` : "";
+
+  recognition.onresult = (event) => {
+    let transcript = "";
+    for (let i = 0; i < event.results.length; i += 1) {
+      transcript += event.results[i][0].transcript;
+    }
+    input.value = dictationBase + transcript.trim();
+  };
+  recognition.onerror = (event) => {
+    if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+      showError("Accès au micro refusé. Autorisez le micro dans le navigateur pour dicter.");
+    } else if (event.error !== "no-speech" && event.error !== "aborted") {
+      showError(`Dictée interrompue (${event.error}).`);
+    }
+  };
+  recognition.onend = () => {
+    listening = false;
+    recognition = null;
+    syncMicUi();
+    input.focus();
+  };
+
+  try {
+    recognition.start();
+    listening = true;
+    errorMessage.textContent = "";
+  } catch (_) {
+    listening = false;
+  }
+  syncMicUi();
+}
+
+function stopListening() {
+  if (recognition) recognition.stop();
+}
+
+micButton?.addEventListener("click", () => (listening ? stopListening() : startListening()));
+syncMicUi();
+
+/* ---------- Raccourcis du coach (Écoute / Analyse / Correction / Conseils) ---------- */
+
+document.querySelectorAll(".feature-chip[data-action]").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    if (chip.dataset.action === "listen") {
+      startListening();
+      return;
+    }
+    input.value = chip.dataset.prompt || "";
+    input.focus();
+  });
+});
+
+/* ---------- Contexte (discipline, profil, modèle) ---------- */
 
 domainSelect.addEventListener("change", () => {
   resetConversationOnContextChange();
@@ -455,17 +564,23 @@ domainSelect.addEventListener("change", () => {
 });
 audienceSelect.addEventListener("change", resetConversationOnContextChange);
 
-window.addEventListener("tie:enter-train", (event) => {
+let appReady = Promise.resolve();
+
+window.addEventListener("tie:enter-train", async (event) => {
+  // Attendre que les listes (agents, disciplines, profils) soient chargées.
+  await appReady;
   const profile = event.detail || getProfile();
   if (!profile) return;
-  if (profile.domain && domainSelect) {
+  if (profile.domain && domainSelect && domainSelect.value !== profile.domain) {
     domainSelect.value = profile.domain;
     loadTerms();
   }
   if (profile.audience && audienceSelect) audienceSelect.value = profile.audience;
   const label = document.getElementById("train-profile-label");
   if (label) label.textContent = profile.name || profile.audienceLabel || "TeachInEnglish";
-  if (profile.preferredAgent) selectAgent(profile.preferredAgent);
+  if (profile.preferredAgent && profile.preferredAgent !== selectedAgent?.id) {
+    selectAgent(profile.preferredAgent);
+  }
   resetConversationOnContextChange();
 });
 modelSelect?.addEventListener("change", () => {
@@ -480,6 +595,56 @@ termSearch?.addEventListener("input", () => {
   termSearchTimer = window.setTimeout(() => loadTerms(termSearch.value), 180);
 });
 
+/* ---------- Envoi du message (réponse en streaming) ---------- */
+
+async function readError(response) {
+  try {
+    const data = await response.json();
+    return typeof data.detail === "string" ? data.detail : "La requête a échoué.";
+  } catch (_) {
+    return "La requête a échoué.";
+  }
+}
+
+async function streamChat(payload, onDelta) {
+  const response = await fetch("/api/chat/stream", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw new Error(await readError(response));
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let reply = "";
+  let done = null;
+
+  const handleLine = (line) => {
+    if (!line.trim()) return;
+    const event = JSON.parse(line);
+    if (event.type === "meta") conversationId = event.conversation_id;
+    if (event.type === "delta") {
+      reply += event.content;
+      onDelta(reply);
+    }
+    if (event.type === "done") done = event;
+    if (event.type === "error") throw new Error(event.detail || "Erreur du modèle.");
+  };
+
+  while (true) {
+    const { value, done: finished } = await reader.read();
+    if (finished) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop();
+    lines.forEach(handleLine);
+  }
+  handleLine(buffer + decoder.decode());
+  if (!done) throw new Error("Réponse interrompue.");
+  return done;
+}
+
 chatForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const message = input.value.trim();
@@ -487,34 +652,38 @@ chatForm.addEventListener("submit", async (event) => {
 
   errorMessage.textContent = "";
   stopSpeech();
+  stopListening();
   addMessage("user", message, "VOUS");
   input.value = "";
   sendButton.disabled = true;
   sendButton.querySelector("span").textContent = "…";
-  const loadingBubble = addMessage("assistant", "Réflexion…", selectedAgent.name);
+  const agentAtSend = selectedAgent;
+  const loadingBubble = addMessage("assistant", "Réflexion…", agentAtSend.name);
+  loadingBubble.classList.add("is-pending");
 
   try {
-    const response = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        agent_id: selectedAgent.id,
+    const data = await streamChat(
+      {
+        agent_id: agentAtSend.id,
         message,
         conversation_id: conversationId,
         domain: domainSelect.value || "pedagogie",
         audience: audienceSelect.value || "professeur",
-        model: modelSelect?.value || "qwen2.5:7b",
-      }),
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.detail || "La requête a échoué.");
+        model: modelSelect?.value || DEFAULT_MODEL,
+      },
+      (partial) => {
+        loadingBubble.classList.remove("is-pending");
+        setMessageContent(loadingBubble, partial, { markdown: true });
+      }
+    );
     conversationId = data.conversation_id;
-    loadingBubble.lastChild.textContent = data.reply;
-    chatWindow.scrollTop = chatWindow.scrollHeight;
-    if (selectedAgent.id === "speaking") speakEnglish(data.reply);
-    else speechBubble.textContent = data.reply.length > 120 ? `${data.reply.slice(0, 117)}…` : data.reply;
+    loadingBubble.classList.remove("is-pending");
+    setMessageContent(loadingBubble, data.reply, { markdown: true });
+    if (agentAtSend.id === "speaking") speakEnglish(data.reply);
+    else speechBubble.textContent = shortPreview(data.reply);
   } catch (error) {
-    loadingBubble.lastChild.textContent = "Impossible de générer une réponse.";
+    loadingBubble.classList.remove("is-pending");
+    setMessageContent(loadingBubble, "Impossible de générer une réponse.");
     showError(error.message || "Erreur inattendue.");
   } finally {
     sendButton.disabled = false;
@@ -526,22 +695,11 @@ chatForm.addEventListener("submit", async (event) => {
 document.getElementById("new-chat").addEventListener("click", () => {
   conversationId = null;
   stopSpeech();
+  stopListening();
   renderEmptyState();
   errorMessage.textContent = "";
   input.value = "";
   input.focus();
 });
 
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, (char) =>
-    ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;",
-    }[char])
-  );
-}
-
-init();
+appReady = init();
