@@ -1,12 +1,14 @@
 import type { FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Icon } from "../components/Icon";
-import { SiteNav } from "../components/SiteNav";
+import { AppShell } from "../components/AppShell";
 import { useApp } from "../state/AppContext";
 
 export function OnboardingPage() {
   const { profile, user, catalog, updateProfile } = useApp();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const domainParam = params.get("domain");
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -23,9 +25,8 @@ export function OnboardingPage() {
   const defaultName = profile?.name ?? user?.display_name ?? "";
 
   return (
-    <div className="page">
-      <SiteNav />
-      <main id="main" className="panel-page">
+    <AppShell>
+      <div className="panel-page">
         <section className="panel glass rise" aria-labelledby="onboarding-title">
           <Link to="/" className="btn btn-text back-link">
             <Icon name="arrowLeft" /> Accueil
@@ -35,7 +36,7 @@ export function OnboardingPage() {
           <p className="muted">Il personnalise les exemples de cours, de TD et de publication.</p>
 
           {/* key : remonte le formulaire quand les listes arrivent, pour appliquer les valeurs par défaut */}
-          <form className="form onboarding-form" onSubmit={submit} key={`${catalog.domains.length}-${profile?.domain}`}>
+          <form className="form onboarding-form" onSubmit={submit} key={`${catalog.domains.length}-${domainParam ?? profile?.domain}`}>
             <label className="field">
               Prénom ou nom d’usage
               <input
@@ -60,7 +61,7 @@ export function OnboardingPage() {
               </label>
               <label className="field">
                 Discipline
-                <select className="select" name="domain" required defaultValue={profile?.domain ?? "pedagogie"}>
+                <select className="select" name="domain" required defaultValue={domainParam ?? profile?.domain ?? "pedagogie"}>
                   {catalog.domains.map((d) => (
                     <option key={d.id} value={d.id}>
                       {d.label}
@@ -74,7 +75,7 @@ export function OnboardingPage() {
             </button>
           </form>
         </section>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

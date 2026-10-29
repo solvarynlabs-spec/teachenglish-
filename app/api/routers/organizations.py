@@ -117,14 +117,14 @@ def _invitation_out(invitation: Invitation, token: str | None = None) -> dict:
 # ---------- Mon établissement ----------
 
 @router.get("/org")
-def my_org(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def my_org(user: User = Depends(get_current_user), db: Session = Depends(get_db, scope="function")):
     if user.membership is None:
         return None
     return _org_out(db, user.membership.organization, user.membership.role)
 
 
 @router.post("/org", status_code=201)
-def create_org(payload: OrgCreate, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def create_org(payload: OrgCreate, user: User = Depends(get_current_user), db: Session = Depends(get_db, scope="function")):
     try:
         org = create_organization(db, user, payload.name)
     except OrgError as error:
@@ -133,13 +133,13 @@ def create_org(payload: OrgCreate, user: User = Depends(get_current_user), db: S
 
 
 @router.patch("/org")
-def rename_org(payload: OrgCreate, membership: Membership = Depends(_admin_membership), db: Session = Depends(get_db)):
+def rename_org(payload: OrgCreate, membership: Membership = Depends(_admin_membership), db: Session = Depends(get_db, scope="function")):
     membership.organization.name = payload.name
     return _org_out(db, membership.organization, membership.role)
 
 
 @router.post("/org/leave", status_code=204)
-def leave_org(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def leave_org(user: User = Depends(get_current_user), db: Session = Depends(get_db, scope="function")):
     membership = _membership(user)
     try:
         remove_member(db, membership.organization, membership)
@@ -150,7 +150,7 @@ def leave_org(user: User = Depends(get_current_user), db: Session = Depends(get_
 # ---------- Membres ----------
 
 @router.get("/org/members")
-def list_members(membership: Membership = Depends(_admin_membership), db: Session = Depends(get_db)):
+def list_members(membership: Membership = Depends(_admin_membership), db: Session = Depends(get_db, scope="function")):
     org_id = membership.org_id
     rows = db.execute(
         select(User, Membership.role, Membership.created_at)
@@ -201,7 +201,7 @@ def _target(db: Session, org_id: int, user_id: int) -> Membership:
 
 @router.patch("/org/members/{user_id}")
 def change_role(
-    user_id: int, payload: RoleUpdate, membership: Membership = Depends(_admin_membership), db: Session = Depends(get_db)
+    user_id: int, payload: RoleUpdate, membership: Membership = Depends(_admin_membership), db: Session = Depends(get_db, scope="function")
 ):
     target = _target(db, membership.org_id, user_id)
     if target.role == "admin" and payload.role == "member" and admin_count(db, membership.org_id) <= 1:
@@ -211,7 +211,7 @@ def change_role(
 
 
 @router.delete("/org/members/{user_id}", status_code=204)
-def remove(user_id: int, membership: Membership = Depends(_admin_membership), db: Session = Depends(get_db)):
+def remove(user_id: int, membership: Membership = Depends(_admin_membership), db: Session = Depends(get_db, scope="function")):
     target = _target(db, membership.org_id, user_id)
     try:
         remove_member(db, membership.organization, target)
@@ -222,7 +222,7 @@ def remove(user_id: int, membership: Membership = Depends(_admin_membership), db
 # ---------- Invitations ----------
 
 @router.get("/org/invitations")
-def list_invitations(membership: Membership = Depends(_admin_membership), db: Session = Depends(get_db)):
+def list_invitations(membership: Membership = Depends(_admin_membership), db: Session = Depends(get_db, scope="function")):
     invitations = db.scalars(
         select(Invitation).where(Invitation.org_id == membership.org_id).order_by(Invitation.id.desc())
     ).all()
@@ -233,7 +233,7 @@ def list_invitations(membership: Membership = Depends(_admin_membership), db: Se
 def new_invitation(
     payload: InvitationCreate,
     membership: Membership = Depends(_admin_membership),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ):
     invitation, token = create_invitation(
         db, membership.organization, membership.user, payload.role, payload.max_uses, payload.days
@@ -242,7 +242,7 @@ def new_invitation(
 
 
 @router.delete("/org/invitations/{invitation_id}", status_code=204)
-def revoke_invitation(invitation_id: int, membership: Membership = Depends(_admin_membership), db: Session = Depends(get_db)):
+def revoke_invitation(invitation_id: int, membership: Membership = Depends(_admin_membership), db: Session = Depends(get_db, scope="function")):
     invitation = db.get(Invitation, invitation_id)
     if invitation is None or invitation.org_id != membership.org_id:
         raise HTTPException(status_code=404, detail="Invitation introuvable.")
@@ -250,7 +250,7 @@ def revoke_invitation(invitation_id: int, membership: Membership = Depends(_admi
 
 
 @router.get("/invitations/{invite_token}")
-def invitation_info(invite_token: str, user: User | None = Depends(get_optional_user), db: Session = Depends(get_db)):
+def invitation_info(invite_token: str, user: User | None = Depends(get_optional_user), db: Session = Depends(get_db, scope="function")):
     """Public preview for the join page (no member data)."""
     invitation = find_invitation(db, invite_token)
     status = invitation_status(invitation)
@@ -265,7 +265,7 @@ def invitation_info(invite_token: str, user: User | None = Depends(get_optional_
 
 
 @router.post("/invitations/{invite_token}/accept")
-def accept(invite_token: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def accept(invite_token: str, user: User = Depends(get_current_user), db: Session = Depends(get_db, scope="function")):
     try:
         org = accept_invitation(db, user, invite_token)
     except OrgError as error:
@@ -283,14 +283,14 @@ def _check_domain(domain: str) -> str:
 
 
 @router.get("/org/terms")
-def list_org_terms(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def list_org_terms(user: User = Depends(get_current_user), db: Session = Depends(get_db, scope="function")):
     membership = _membership(user)
     terms = db.scalars(select(OrgTerm).where(OrgTerm.org_id == membership.org_id).order_by(OrgTerm.domain, OrgTerm.fr))
     return [org_term_dict(t) for t in terms]
 
 
 @router.post("/org/terms", status_code=201)
-def add_org_term(payload: TermIn, membership: Membership = Depends(_admin_membership), db: Session = Depends(get_db)):
+def add_org_term(payload: TermIn, membership: Membership = Depends(_admin_membership), db: Session = Depends(get_db, scope="function")):
     term = OrgTerm(org_id=membership.org_id, **{**payload.model_dump(), "domain": _check_domain(payload.domain)})
     db.add(term)
     try:
@@ -310,7 +310,7 @@ def _org_term(db: Session, org_id: int, term_id: int) -> OrgTerm:
 
 @router.put("/org/terms/{term_id}")
 def update_org_term(
-    term_id: int, payload: TermIn, membership: Membership = Depends(_admin_membership), db: Session = Depends(get_db)
+    term_id: int, payload: TermIn, membership: Membership = Depends(_admin_membership), db: Session = Depends(get_db, scope="function")
 ):
     term = _org_term(db, membership.org_id, term_id)
     for field, value in {**payload.model_dump(), "domain": _check_domain(payload.domain)}.items():
@@ -324,5 +324,5 @@ def update_org_term(
 
 
 @router.delete("/org/terms/{term_id}", status_code=204)
-def delete_org_term(term_id: int, membership: Membership = Depends(_admin_membership), db: Session = Depends(get_db)):
+def delete_org_term(term_id: int, membership: Membership = Depends(_admin_membership), db: Session = Depends(get_db, scope="function")):
     db.delete(_org_term(db, membership.org_id, term_id))

@@ -46,7 +46,7 @@ def plans(_: User = Depends(require_platform_admin)):
 
 
 @router.get("/stats")
-def stats(_: User = Depends(require_platform_admin), db: Session = Depends(get_db)):
+def stats(_: User = Depends(require_platform_admin), db: Session = Depends(get_db, scope="function")):
     start, _end = day_window()
     learner_messages = select(func.count()).select_from(Message).where(Message.role == "user")
     return {
@@ -59,7 +59,7 @@ def stats(_: User = Depends(require_platform_admin), db: Session = Depends(get_d
 
 
 @router.get("/users")
-def list_users(q: str = "", page: int = 1, _: User = Depends(require_platform_admin), db: Session = Depends(get_db)):
+def list_users(q: str = "", page: int = 1, _: User = Depends(require_platform_admin), db: Session = Depends(get_db, scope="function")):
     stmt = select(User).order_by(User.id.desc())
     if q.strip():
         like = f"%{q.strip().lower()}%"
@@ -82,7 +82,7 @@ def list_users(q: str = "", page: int = 1, _: User = Depends(require_platform_ad
 
 @router.patch("/users/{user_id}")
 def update_user(
-    user_id: int, payload: UserUpdate, admin: User = Depends(require_platform_admin), db: Session = Depends(get_db)
+    user_id: int, payload: UserUpdate, admin: User = Depends(require_platform_admin), db: Session = Depends(get_db, scope="function")
 ):
     target = db.get(User, user_id)
     if target is None:
@@ -98,7 +98,7 @@ def update_user(
 
 
 @router.get("/organizations")
-def list_organizations(_: User = Depends(require_platform_admin), db: Session = Depends(get_db)):
+def list_organizations(_: User = Depends(require_platform_admin), db: Session = Depends(get_db, scope="function")):
     orgs = db.scalars(select(Organization).order_by(Organization.id.desc())).all()
     admins: dict[int, list[str]] = {}
     for membership in db.scalars(select(Membership).where(Membership.role == "admin")):
@@ -119,7 +119,7 @@ def list_organizations(_: User = Depends(require_platform_admin), db: Session = 
 
 @router.patch("/organizations/{org_id}")
 def update_organization(
-    org_id: int, payload: OrgUpdate, _: User = Depends(require_platform_admin), db: Session = Depends(get_db)
+    org_id: int, payload: OrgUpdate, _: User = Depends(require_platform_admin), db: Session = Depends(get_db, scope="function")
 ):
     org = db.get(Organization, org_id)
     if org is None:

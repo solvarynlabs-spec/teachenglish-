@@ -28,7 +28,7 @@ def _get_attempt(db: Session, attempt_id: str, user: User | None) -> DiagnosticA
 
 
 @router.post("/attempts", status_code=201)
-def start_attempt(user: User | None = Depends(get_optional_user), db: Session = Depends(get_db)):
+def start_attempt(user: User | None = Depends(get_optional_user), db: Session = Depends(get_db, scope="function")):
     state = engine.new_state()
     attempt = DiagnosticAttempt(id=str(uuid.uuid4()), user_id=user.id if user else None, state=state)
     db.add(attempt)
@@ -36,7 +36,7 @@ def start_attempt(user: User | None = Depends(get_optional_user), db: Session = 
 
 
 @router.get("/attempts/{attempt_id}")
-def get_attempt(attempt_id: str, user: User | None = Depends(get_optional_user), db: Session = Depends(get_db)):
+def get_attempt(attempt_id: str, user: User | None = Depends(get_optional_user), db: Session = Depends(get_db, scope="function")):
     attempt = _get_attempt(db, attempt_id, user)
     finished = attempt.state.get("current") is None
     return {
@@ -51,7 +51,7 @@ def answer_question(
     attempt_id: str,
     payload: AnswerIn,
     user: User | None = Depends(get_optional_user),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ):
     attempt = _get_attempt(db, attempt_id, user)
     state = copy.deepcopy(attempt.state)

@@ -14,7 +14,7 @@
   padding: var(--sp-3) var(--sp-4);
   background: var(--danger-soft);
   border-bottom: 1px solid rgba(251, 113, 133, 0.4);
-  color: #ffd0d8;
+  color: var(--danger);
   text-align: center;
   font-size: var(--fs-sm);
 }
@@ -99,7 +99,7 @@
 }
 
 .profile-chip:hover {
-  border-color: rgba(124, 92, 255, 0.55);
+  border-color: rgba(29, 91, 255, 0.55);
 }
 
 .profile-chip-name {
@@ -234,7 +234,7 @@
   flex: none;
   border-radius: 50%;
   background: var(--accent-soft);
-  border: 1px solid rgba(124, 92, 255, 0.5);
+  border: 1px solid rgba(29, 91, 255, 0.5);
   font-weight: 700;
 }
 
@@ -343,7 +343,7 @@
 }
 
 .diag-choice:hover:not(:disabled) {
-  border-color: rgba(124, 92, 255, 0.6);
+  border-color: rgba(29, 91, 255, 0.6);
   background: var(--accent-soft);
 }
 
@@ -428,7 +428,7 @@
 }
 
 .score-cefr {
-  border-color: rgba(124, 92, 255, 0.5) !important;
+  border-color: rgba(29, 91, 255, 0.5) !important;
   background: var(--accent-soft) !important;
 }
 
@@ -541,7 +541,7 @@
 }
 
 .module-card:hover {
-  border-color: rgba(124, 92, 255, 0.6);
+  border-color: rgba(29, 91, 255, 0.6);
   background: var(--accent-soft);
 }
 
@@ -554,7 +554,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #b7c4ff;
+  color: var(--primary);
 }
 
 .module-arrow {
@@ -629,7 +629,7 @@
 .account-section-title {
   margin: var(--sp-6) 0 var(--sp-3);
   font-size: var(--fs-sm);
-  color: #c7d2fe;
+  color: var(--primary);
 }
 
 .account-actions {

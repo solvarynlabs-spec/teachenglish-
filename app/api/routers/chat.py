@@ -139,7 +139,7 @@ def chat(
     http_request: Request,
     llm: LLMClient = Depends(get_llm_client),
     user: User | None = Depends(get_optional_user),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ):
     ctx = prepare_chat(request, llm, user, db, client_ip(http_request))
     try:
@@ -157,7 +157,7 @@ def chat_stream(
     http_request: Request,
     llm: LLMClient = Depends(get_llm_client),
     user: User | None = Depends(get_optional_user),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ):
     """Same as /api/chat, streamed as NDJSON events: meta, delta*, then done or error."""
     ctx = prepare_chat(request, llm, user, db, client_ip(http_request))
