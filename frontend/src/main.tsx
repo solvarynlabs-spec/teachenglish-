@@ -15,6 +15,7 @@ import "./styles/marketing.css";
 import "./styles/pages.css";
 import "./styles/courses.css";
 import "./styles/ui.css";
+import "./styles/journey.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
