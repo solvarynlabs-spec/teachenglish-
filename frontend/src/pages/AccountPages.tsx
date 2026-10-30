@@ -2,13 +2,14 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { AppShell } from "../components/AppShell";
+import { Skeleton } from "../components/ui";
 import { SiteNav } from "../components/SiteNav";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 import type { InvitationPreview } from "../types";
 
 export function PanelPage({ children, wide = false, shell = false }: { children: ReactNode; wide?: boolean; shell?: boolean }) {
-  const panel = <section className={`panel glass rise${wide ? " panel-wide" : ""}`}>{children}</section>;
+  const panel = <section className={`panel${wide ? " panel-wide" : ""}`}>{children}</section>;
   if (shell) {
     return (
       <AppShell>
@@ -26,11 +27,26 @@ export function PanelPage({ children, wide = false, shell = false }: { children:
   );
 }
 
+/** Contenu d'attente d'un panneau (évite le texte « Chargement… » seul). */
+export function PanelLoading() {
+  return (
+    <div className="panel-loading" aria-busy="true" aria-label="Chargement">
+      <Skeleton width={120} height={14} />
+      <Skeleton width="60%" height={36} />
+      <Skeleton height={16} />
+      <Skeleton width="80%" height={16} />
+    </div>
+  );
+}
+
 /** Affiché à la place d'une page qui demande d'être connecté. */
 export function SignInRequired({ title, text }: { title: string; text: string }) {
   const { setAccountOpen } = useApp();
   return (
-    <>
+    <div className="signin-required">
+      <span className="signin-icon" aria-hidden="true">
+        <Icon name="lock" />
+      </span>
       <h1>{title}</h1>
       <p className="muted">{text}</p>
       <div className="cta-row">
@@ -38,7 +54,7 @@ export function SignInRequired({ title, text }: { title: string; text: string })
           Se connecter ou créer un compte
         </button>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -67,14 +83,19 @@ export function VerifyEmailPage() {
 
   return (
     <PanelPage>
-      {state === "pending" && <h1>Vérification en cours…</h1>}
+      {state === "pending" && (
+        <>
+          <h1>Vérification en cours…</h1>
+          <PanelLoading />
+        </>
+      )}
       {state === "ok" && (
         <>
           <h1>Adresse e-mail confirmée</h1>
           <p className="muted">Merci ! Votre compte est sécurisé.</p>
           <div className="cta-row">
             <Link to="/formation" className="btn btn-primary">
-              Aller à l’espace de formation <Icon name="arrowRight" />
+              Aller à l’espace de formation <Icon name="arrowRight" className="icon icon-sm" />
             </Link>
           </div>
         </>
@@ -185,11 +206,16 @@ export function JoinPage() {
     }
   }
 
-  if (!preview || !ready) return <PanelPage>Chargement…</PanelPage>;
+  if (!preview || !ready)
+    return (
+      <PanelPage>
+        <PanelLoading />
+      </PanelPage>
+    );
 
   return (
     <PanelPage>
-      <p className="eyebrow">Invitation</p>
+      <p className="overline">Invitation</p>
       {preview.status !== "valid" ? (
         <>
           <h1>Invitation indisponible</h1>

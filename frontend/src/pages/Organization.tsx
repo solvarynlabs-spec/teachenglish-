@@ -4,7 +4,7 @@ import { Icon } from "../components/Icon";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 import type { OrgInvitation, OrgMember, OrgTerm, Organization } from "../types";
-import { PanelPage, SignInRequired } from "./AccountPages";
+import { PanelLoading, PanelPage, SignInRequired } from "./AccountPages";
 
 type Tab = "members" | "invitations" | "glossary" | "settings";
 
@@ -31,7 +31,7 @@ function CreateOrg({ onCreated }: { onCreated: (org: Organization) => void }) {
   }
   return (
     <>
-      <p className="eyebrow">Établissement</p>
+      <p className="overline">Établissement</p>
       <h1>Créer l’espace de votre établissement</h1>
       <p className="muted">
         Invitez vos collègues et doctorants, suivez leur progression et ajoutez le vocabulaire propre à votre université.
@@ -285,7 +285,7 @@ function Glossary({ canEdit }: { canEdit: boolean }) {
         </div>
       )}
       {editing && (
-        <form className="form term-form glass" onSubmit={save} key={editing.id ?? "new"}>
+        <form className="form term-form" onSubmit={save} key={editing.id ?? "new"}>
           <div className="field-row">
             <label className="field">
               Terme (FR)
@@ -422,14 +422,18 @@ export function OrganizationPage() {
     }
   }
 
-  if (!ready) return <PanelPage shell>Chargement…</PanelPage>;
+  if (!ready) return <PanelPage shell>
+        <PanelLoading />
+      </PanelPage>;
   if (!user)
     return (
       <PanelPage shell>
         <SignInRequired title="Espace établissement" text="Connectez-vous pour créer ou gérer l’espace de votre établissement." />
       </PanelPage>
     );
-  if (org === undefined) return <PanelPage shell>Chargement…</PanelPage>;
+  if (org === undefined) return <PanelPage shell>
+        <PanelLoading />
+      </PanelPage>;
   if (org === null)
     return (
       <PanelPage shell>
@@ -452,7 +456,7 @@ export function OrganizationPage() {
     <PanelPage wide shell>
       <div className="org-head">
         <div>
-          <p className="eyebrow">Établissement</p>
+          <p className="overline">Établissement</p>
           <h1>{org.name}</h1>
           <p className="muted">
             Plan {org.plan_label} · {org.members} / {org.seats} places · vous êtes {isAdmin ? "administrateur" : "membre"}

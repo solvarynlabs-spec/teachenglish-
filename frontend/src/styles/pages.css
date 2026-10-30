@@ -3,16 +3,6 @@
    modules à venir (soon-), paramètres (refonte en phase 6).
    ========================================================================== */
 
-.panel-page.in-shell {
-  padding: 0;
-  place-items: start stretch;
-}
-
-.panel-page.in-shell .panel {
-  width: 100%;
-  max-width: 980px;
-}
-
 /* ---------- Outils IA ---------- */
 
 .hub-ai-note {
@@ -385,12 +375,35 @@
 .avatar-xl {
   width: 96px;
   height: 96px;
-  font-size: 1.8rem;
+  font-family: var(--font-display);
+  font-size: 2rem;
+}
+
+.settings-identity strong {
+  margin-top: var(--sp-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+}
+
+.settings-identity .muted {
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.settings-grid .panel-card-head h2 {
+  font-family: var(--font-body);
 }
 
 .settings-note {
   margin-top: var(--sp-3);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
+}
+
+.settings-saved {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--success);
 }
 
 /* ---------- Responsive ---------- */
