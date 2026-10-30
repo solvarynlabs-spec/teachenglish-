@@ -18,4 +18,4 @@
 - Achievements: max one milestone banner at a time, gold accent, dismissible; no confetti.
 
 ## Empty state (new student)
-Illustration (Lucide `ClipboardCheck`, 32px) + "Start with a 15-minute placement test" + primary `Take placement test`.
+Illustration (Phosphor duotone `Exam`, 48px) + "Start with a 15-minute placement test" + primary `Take placement test`.

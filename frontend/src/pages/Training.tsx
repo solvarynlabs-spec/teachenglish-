@@ -2,8 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type
 import { Link, useSearchParams } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { AppShell } from "../components/AppShell";
-import { Badge, Skeleton } from "../components/ui";
-import { COACH_SHORTCUTS, SUGGESTIONS, agentIcon, promptForTerm } from "../data/agents";
+import { AGENT_ICONS, COACH_SHORTCUTS, SUGGESTIONS, promptForTerm } from "../data/agents";
 import { ApiError, api, streamChat } from "../lib/api";
 import { initAvatar } from "../lib/avatar";
 import { renderMarkdown, stripMarkdown } from "../lib/markdown";
@@ -61,10 +60,10 @@ function TermsRail({ domain, onUse }: { domain: string; onUse: (term: Term) => v
   }, [domain, query]);
 
   return (
-    <aside className="ws-rail" aria-label="Glossaire de la discipline">
-      <div className="ws-rail-head">
-        <h2 className="tile-title">Glossaire</h2>
-        <span className="muted tabular">{data ? `${data.label} · ${data.terms.length} termes` : "…"}</span>
+    <aside className="rail glass" aria-label="Glossaire de la discipline">
+      <div className="rail-head">
+        <h2>Glossaire</h2>
+        <span className="muted">{data ? `${data.label} · ${data.terms.length} termes` : "…"}</span>
       </div>
       <label className="search">
         <Icon name="search" className="icon icon-sm" />
@@ -78,21 +77,20 @@ function TermsRail({ domain, onUse }: { domain: string; onUse: (term: Term) => v
           autoComplete="off"
         />
       </label>
-      <div className="ws-terms">
+      <div className="terms-list">
         {error && <p className="muted">Impossible de charger le glossaire.</p>}
         {data && !data.terms.length && <p className="muted">Aucun terme trouvé.</p>}
-        {!data && !error && <Skeleton height={64} radius={12} />}
         {data?.terms.map((term) => (
           <button key={`${term.domain}-${term.fr}`} type="button" className="term-card" onClick={() => onUse(term)}>
             <strong>
-              {term.fr} <em lang="en">↔ {term.en}</em>
+              {term.fr} <em>↔ {term.en}</em>
             </strong>
             <small>{term.definition_fr}</small>
-            {term.source === "org" && <span className="pill pill-success term-badge">Établissement</span>}
+            {term.source === "org" && <span className="badge badge-accent term-badge">Établissement</span>}
           </button>
         ))}
       </div>
-      <p className="ws-rail-note">Cliquez sur un terme pour préparer une demande à l’agent sélectionné.</p>
+      <p className="rail-note muted">Cliquez sur un terme pour préparer une demande à l’agent sélectionné.</p>
     </aside>
   );
 }
@@ -283,53 +281,31 @@ export function TrainingPage() {
   const micLang = isSpeaking ? "EN" : "FR";
 
   return (
-    <AppShell wide crumbs={agent ? [agent.name] : undefined}>
-      <div className="ws">
-        <nav className="ws-agents" aria-label="Agents IA">
-          <p className="overline">Assistants</p>
-          <ul>
-            {agents.map((a) => (
-              <li key={a.id}>
-                <button
-                  type="button"
-                  className="ws-agent"
-                  aria-pressed={a.id === agent?.id}
-                  title={a.description}
-                  onClick={() => selectAgent(a.id)}
-                >
-                  <span className="ws-agent-icon" aria-hidden="true">
-                    <Icon name={agentIcon(a.id)} />
-                  </span>
-                  <span className="ws-agent-name">{a.name}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="ws-center">
-          <header className="ws-head">
-            <span className="ws-head-icon" aria-hidden="true">
-              <Icon name={agent ? agentIcon(agent.id) : "sparkle"} />
-            </span>
-            <div className="ws-head-copy">
-              <h1 className="ws-title">{agent?.name ?? "Assistant IA"}</h1>
-              <p className="ws-desc">{isSpeaking ? "Entraînez l’anglais d’amphi, de TD et de conférence à l’oral." : agent?.description}</p>
-            </div>
-            <div className="ws-head-actions">
-              <span className={`ws-status${status.ok ? " is-ok" : ""}`} title={status.detail}>
-                <span className={`status-dot${status.ok ? " ok" : ""}`} aria-hidden="true" />
-                {status.title}
+    <AppShell wide>
+    <div className="training">
+      <div className="workspace">
+        <div className="agent-strip" role="tablist" aria-label="Agents IA">
+          {agents.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              role="tab"
+              className="agent-chip"
+              aria-selected={a.id === agent?.id}
+              title={a.description}
+              onClick={() => selectAgent(a.id)}
+            >
+              <span className="agent-icon" aria-hidden="true">
+                {AGENT_ICONS[a.id] ?? "✦"}
               </span>
-              <button type="button" className="btn btn-secondary btn-sm" onClick={resetConversation}>
-                <Icon name="plus" className="icon icon-sm" /> Nouvelle conversation
-              </button>
-            </div>
-          </header>
-
-          <div className="ws-context">
-            <label className="ws-field">
-              <span>Discipline</span>
+              {a.name}
+            </button>
+          ))}
+        </div>
+        <header className="topbar glass">
+          <div className="top-filters">
+            <label>
+              <span className="sr-only">Discipline</span>
               <select className="select select-sm" value={domain} onChange={(e) => changeDomain(e.target.value)}>
                 {catalog.domains.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -338,8 +314,8 @@ export function TrainingPage() {
                 ))}
               </select>
             </label>
-            <label className="ws-field">
-              <span>Profil</span>
+            <label>
+              <span className="sr-only">Profil</span>
               <select className="select select-sm" value={audience} onChange={(e) => changeAudience(e.target.value)}>
                 {catalog.audiences.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -348,8 +324,14 @@ export function TrainingPage() {
                 ))}
               </select>
             </label>
-            <label className="ws-field">
-              <span>Modèle d’IA</span>
+          </div>
+          <div className="top-actions">
+            <span className="ai-status-inline" title={status.detail}>
+              <span className={`status-dot${status.ok ? " ok" : ""}`} aria-hidden="true" />
+              {status.title}
+            </span>
+            <label>
+              <span className="sr-only">Modèle d’IA</span>
               <select
                 className="select select-sm"
                 value={model}
@@ -365,157 +347,164 @@ export function TrainingPage() {
                 ))}
               </select>
             </label>
-            <Link to="/test-de-niveau" className="link-more ws-roadmap">
-              Feuille de route <Icon name="arrowRight" className="icon icon-sm" />
+            <Link to="/test-de-niveau" className="btn btn-text btn-sm">
+              Feuille de route
             </Link>
+            <button type="button" className="icon-btn" onClick={resetConversation} title="Nouvelle conversation">
+              <Icon name="plus" label="Nouvelle conversation" />
+            </button>
+          </div>
+        </header>
+
+        <section className={`stage${tts.speaking ? " is-speaking" : ""}`} aria-label="Coach 3D">
+          <img className="stage-photo" src="/static/img/room-stage.jpg" alt="" decoding="async" />
+          <span className="stage-shade" aria-hidden="true" />
+          <div className="stage-avatar">
+            <AvatarFrame />
+          </div>
+          <div className="stage-copy">
+            <span className="badge badge-accent">Coach 3D</span>
+            <h1>
+              {isSpeaking ? (
+                <>
+                  Speaking <em>3D</em>
+                </>
+              ) : (
+                agent?.name
+              )}
+            </h1>
+            <p>{isSpeaking ? "Entraînez l’anglais d’amphi, de TD et de conférence à l’oral." : agent?.description}</p>
+          </div>
+          <p className="speech-bubble glass" aria-live="polite">
+            {bubble}
+          </p>
+          <div className="coach-bar glass">
+            <div className="coach-shortcuts">
+              {COACH_SHORTCUTS.map((s) => (
+                <button key={s.id} type="button" className="chip" onClick={() => fillInput(s.prompt)}>
+                  {s.label}
+                </button>
+              ))}
+            </div>
+            <div className="coach-mic">
+              <button
+                type="button"
+                className={`mic-btn${dictation.listening ? " is-listening" : ""}`}
+                onClick={toggleMic}
+                disabled={!dictation.supported}
+                aria-pressed={dictation.listening}
+                title={
+                  dictation.supported
+                    ? dictation.listening
+                      ? "Arrêter la dictée"
+                      : "Dicter votre message"
+                    : "Dictée vocale non disponible dans ce navigateur (essayez Chrome ou Edge)"
+                }
+              >
+                <Icon name={dictation.listening ? "stop" : "mic"} label="Dictée vocale" />
+              </button>
+              <span className="mic-label">
+                {!dictation.supported
+                  ? "Dictée indisponible"
+                  : dictation.listening
+                    ? `Écoute en cours… (${micLang})`
+                    : `Dicter (${micLang})`}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              aria-pressed={soundOn}
+              onClick={() => {
+                if (soundOn) tts.stop();
+                setSoundOn(!soundOn);
+              }}
+              disabled={!tts.supported}
+              title="Voix du coach (Speaking 3D)"
+            >
+              <Icon name={soundOn ? "volume" : "volumeOff"} /> {soundOn ? "Son" : "Muet"}
+            </button>
+          </div>
+        </section>
+
+        <section className="chat glass" aria-label="Conversation">
+          <div className="chat-log" ref={chatRef} aria-live="polite">
+            {messages.length === 0 ? (
+              <div className="chat-empty">
+                <h2>Prêt quand vous l’êtes</h2>
+                <p className="muted">Choisissez une suggestion, un terme du glossaire, ou écrivez votre message.</p>
+                <div className="suggestions">
+                  {(SUGGESTIONS[agent?.id ?? ""] ?? []).map((s) => (
+                    <button key={s} type="button" className="chip" onClick={() => fillInput(s)}>
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              messages.map((m) => (
+                <article key={m.id} className={`message message-${m.role}${m.failed ? " is-failed" : ""}`}>
+                  <span className="message-label">{m.role === "user" ? "Vous" : agent?.name}</span>
+                  {m.role === "assistant" ? (
+                    m.pending ? (
+                      <div className="typing" aria-label="Réponse en cours">
+                        <span />
+                        <span />
+                        <span />
+                      </div>
+                    ) : (
+                      <div className="message-body" dangerouslySetInnerHTML={{ __html: renderMarkdown(m.content) }} />
+                    )
+                  ) : (
+                    <div className="message-body is-plain">{m.content}</div>
+                  )}
+                </article>
+              ))
+            )}
           </div>
 
-          <section className={`ws-stage${tts.speaking ? " is-speaking" : ""}`} aria-label="Coach 3D">
-            <div className="ws-avatar">
-              <AvatarFrame />
-            </div>
-            <div className="ws-coach">
-              <p className="overline">Coach 3D{isSpeaking ? " · voix et dictée" : ""}</p>
-              <p className="ws-bubble" aria-live="polite">
-                {bubble}
-              </p>
-              <div className="ws-shortcuts" role="group" aria-label="Demandes rapides au coach">
-                {COACH_SHORTCUTS.map((s) => (
-                  <button key={s.id} type="button" className="chip" onClick={() => fillInput(s.prompt)}>
-                    {s.label}
-                  </button>
-                ))}
-              </div>
-              <div className="ws-controls">
-                <button
-                  type="button"
-                  className={`ws-mic${dictation.listening ? " is-listening" : ""}`}
-                  onClick={toggleMic}
-                  disabled={!dictation.supported}
-                  aria-pressed={dictation.listening}
-                  title={
-                    dictation.supported
-                      ? dictation.listening
-                        ? "Arrêter la dictée"
-                        : "Dicter votre message"
-                      : "Dictée vocale non disponible dans ce navigateur (essayez Chrome ou Edge)"
-                  }
-                >
-                  <Icon name={dictation.listening ? "stop" : "mic"} label="Dictée vocale" />
-                </button>
-                <span className="ws-mic-label" aria-live="polite">
-                  {!dictation.supported
-                    ? "Dictée indisponible"
-                    : dictation.listening
-                      ? `Écoute en cours… (${micLang})`
-                      : `Dicter (${micLang})`}
-                </span>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm ws-sound"
-                  aria-pressed={soundOn}
-                  onClick={() => {
-                    if (soundOn) tts.stop();
-                    setSoundOn(!soundOn);
-                  }}
-                  disabled={!tts.supported}
-                  title="Voix du coach (Speaking 3D)"
-                >
-                  <Icon name={soundOn ? "volume" : "volumeOff"} className="icon icon-sm" /> {soundOn ? "Son activé" : "Muet"}
-                </button>
-              </div>
-            </div>
-          </section>
-
-          <section className="ws-chat" aria-label="Conversation">
-            <div className="ws-log" ref={chatRef} aria-live="polite">
-              {messages.length === 0 ? (
-                <div className="ws-empty">
-                  <h2 className="ws-empty-title">Prêt quand vous l’êtes</h2>
-                  <p className="muted">Choisissez une suggestion, un terme du glossaire, ou écrivez votre message.</p>
-                  <div className="ws-suggestions">
-                    {(SUGGESTIONS[agent?.id ?? ""] ?? []).map((s) => (
-                      <button key={s} type="button" className="chip" onClick={() => fillInput(s)}>
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                messages.map((m) => (
-                  <article key={m.id} className={`ws-msg ws-msg-${m.role}${m.failed ? " is-failed" : ""}`}>
-                    <header className="ws-msg-head">
-                      <span>{m.role === "user" ? "Vous" : agent?.name}</span>
-                      {m.role === "assistant" && !m.failed && (
-                        <Badge tone="ai" icon="sparkle">
-                          IA
-                        </Badge>
-                      )}
-                    </header>
-                    {m.role === "assistant" ? (
-                      m.pending ? (
-                        <div className="typing" aria-label="Réponse en cours">
-                          <span />
-                          <span />
-                          <span />
-                        </div>
-                      ) : (
-                        <div className="ws-msg-body message-body" dangerouslySetInnerHTML={{ __html: renderMarkdown(m.content) }} />
-                      )
-                    ) : (
-                      <div className="ws-msg-body is-plain">{m.content}</div>
-                    )}
-                  </article>
-                ))
-              )}
-            </div>
-
-            <form className="ws-composer" onSubmit={send}>
-              <label className="sr-only" htmlFor="composer-input">
-                Votre message
-              </label>
-              <textarea
-                id="composer-input"
-                ref={inputRef}
-                className="textarea"
-                rows={Math.min(6, Math.max(1, input.split("\n").length))}
-                maxLength={8000}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={onComposerKey}
-                placeholder={isSpeaking ? "Écrivez ou dictez votre réponse en anglais…" : "Écrivez votre message…"}
-              />
-              <button type="submit" className="btn btn-primary ws-send" disabled={busy || !input.trim()} aria-busy={busy}>
-                {busy ? <span className="spinner" aria-hidden="true" /> : <Icon name="send" />}
-                <span className="sr-only">Envoyer</span>
-              </button>
-            </form>
-            <div className="ws-hint">
-              <span>
-                <kbd>Entrée</kbd> envoyer · <kbd>Maj</kbd> + <kbd>Entrée</kbd> nouvelle ligne
+          <form className="composer" onSubmit={send}>
+            <label className="sr-only" htmlFor="composer-input">
+              Votre message
+            </label>
+            <textarea
+              id="composer-input"
+              ref={inputRef}
+              className="textarea"
+              rows={1}
+              maxLength={8000}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={onComposerKey}
+              placeholder={isSpeaking ? "Écrivez ou dictez votre réponse en anglais…" : "Écrivez votre message…"}
+            />
+            <button type="submit" className="btn btn-primary send-btn" disabled={busy || !input.trim()}>
+              {busy ? <span className="spinner" aria-hidden="true" /> : <Icon name="send" />}
+              <span className="sr-only">Envoyer</span>
+            </button>
+          </form>
+          <p className="composer-hint muted">
+            Entrée pour envoyer · Maj + Entrée pour aller à la ligne
+            {usage && (
+              <span className={usage.remaining <= 3 ? "quota-low" : undefined}>
+                {" "}
+                · {usage.used} / {usage.limit} messages aujourd’hui ({usage.plan_label})
               </span>
-              {usage && (
-                <span className={`ws-quota tabular${usage.remaining <= 3 ? " is-low" : ""}`}>
-                  {usage.used} / {usage.limit} messages aujourd’hui · {usage.plan_label}
-                </span>
-              )}
-            </div>
-            <p className="ws-disclaimer">
-              <Icon name="info" className="icon icon-xs" /> Les réponses de l’IA peuvent contenir des erreurs : vérifiez les points importants.
-            </p>
-            {quotaReached && !user && (
-              <button type="button" className="btn btn-primary btn-sm quota-cta" onClick={() => setAccountOpen(true)}>
-                Créer un compte gratuit
-              </button>
             )}
-            <p className="form-error" role="alert">
-              {error || dictation.error}
-            </p>
-          </section>
-        </div>
-
-        <TermsRail domain={domain} onUse={(term) => agent && fillInput(promptForTerm(agent.id, term))} />
+          </p>
+          {quotaReached && !user && (
+            <button type="button" className="btn btn-primary btn-sm quota-cta" onClick={() => setAccountOpen(true)}>
+              Créer un compte gratuit
+            </button>
+          )}
+          <p className="form-error" role="alert">
+            {error || dictation.error}
+          </p>
+        </section>
       </div>
+
+      <TermsRail domain={domain} onUse={(term) => agent && fillInput(promptForTerm(agent.id, term))} />
+    </div>
     </AppShell>
   );
 }

@@ -9,13 +9,13 @@
 | **Audiences** | Students (learners, B1–C1), Professors (teach in English, monitor cohorts), Institutions (admins, licences) |
 | **Platform** | Desktop web app first (≥1280px primary), graceful down to 1024px; marketing pages responsive to 375px |
 | **Stack** | React 19 + TypeScript + Vite, plain CSS with custom properties (`frontend/src/styles/tokens.css`) |
-| **Version** | 2.0 — 2026-10-30 (premium editorial redesign; supersedes v1) |
+| **Version** | 1.0 — 2026-10-30 |
 
 ---
 
 ## 1. Design principles
 
-1. **Premium academic.** Editorial confidence (serif display, generous white space, restrained color) with SaaS precision. Adults in a university context — never childish, never "edtech candy".
+1. **Academic credibility over gamification.** Users are adults in a university context. Calm, institutional, precise — not childish, not "edtech candy".
 2. **Readability is the product.** Learners read in a second language. Hyper-legible type, generous line-height, 60–75 character measure, no text on busy backgrounds.
 3. **AI is visible and accountable.** Anything produced by an agent is labelled, attributable and correctable. Never disguise AI output as human or authoritative fact.
 4. **One primary action per screen.** Students should always know "what do I do next".
@@ -24,140 +24,205 @@
 
 ## 2. Visual style
 
-**Style: Bento Box Grid (app) + Editorial Grid (landing, lessons, reports)** — UI UX Pro Max `--domain style`.
-The generator also proposed "Liquid Glass" and "Claymorphism"; both were rejected (Apple system chrome / children's apps).
+**Style: Minimalism & Swiss Style, "campus" variant.**
+Grid-based, high-contrast, functional, white space, sans-serif UI. Soft (not sharp) corners and a single low shadow to keep it approachable.
 
 | Do | Don't |
 |---|---|
-| Warm ivory canvas, white tiles, 1px hairline borders, one soft shadow on hover | Glassmorphism, claymorphism, neumorphism, heavy gradients, glows |
-| Bento dashboard: tiles of varied spans (1x1, 2x1, 2x2) on a 12-col grid | Uniform card walls where every card has its own primary button |
-| Editorial accents: serif display titles, overlines, pull quotes, hairline rules | Serif under 24px, all-caps paragraphs |
-| Deep ink sidebar as the institutional anchor | Decorative illustrations competing with content |
-| Gradients only on the landing hero band and certificate artwork | Emoji or text glyphs (♫ ⚛ ✦) as icons |
+| White cards on a cool grey-blue canvas, 1px borders | Claymorphism, glassmorphism, neumorphism, heavy gradients |
+| Deep navy sidebar as the institutional anchor | Rainbow UI; more than one saturated color per component |
+| Flat fills + one elevation step for overlays | Random shadow values, glows, blur as decoration |
+| Illustrations used sparingly on marketing/empty states, line-style | Mascots, cartoon characters, emoji as icons |
 
-## 3. Color — palette "Ink & Ivory"
+## 3. Color
 
-All text pairs measured (WCAG 2.x). Tokens live in `frontend/src/styles/tokens.css`.
+All pairs below were measured; ratios are WCAG 2.x contrast.
 
-### 3.1 Light (default)
+### 3.1 Semantic tokens — Light (default)
 
 | Token | Hex | Use | Contrast |
 |---|---|---|---|
-| `--bg` | `#F7F6F2` | App canvas (warm ivory) | — |
-| `--surface` | `#FFFFFF` | Tiles, panels, inputs | — |
-| `--surface-raised` | `#FAF9F6` | Table header, nested panels | — |
-| `--surface-sunken` | `#F0EEE8` | Wells, tracks, skeletons | — |
-| `--surface-selected` | `#EEF1FD` | Selected row / active choice | — |
-| `--line` | `#E7E4DC` | Hairline borders (decorative) | — |
-| `--line-strong` | `#D6D2C7` | Separators, hovered tile border | — |
-| `--line-input` | `#7E8494` | Control boundaries | 3.7:1 |
-| `--text` | `#0E1A33` | Headings, primary text | 17.3 (16.0 on bg) |
-| `--text-soft` | `#2E3A52` | Body copy | 10.5 on bg |
-| `--text-muted` | `#5A6478` | Secondary text, captions | 5.95 (5.5 on bg) |
-| `--text-faint` | `#9A9FAB` | **Non-text only** | — |
-| `--ink` | `#0E1A33` | Sidebar, dark bands | white 17.3 |
-| `--ink-800` | `#16244A` | Sidebar hover, ink tiles | white 15.2 |
-| `--on-ink` | `#B7C3E0` | Text on ink | 9.8 |
-| `--primary` | `#2F4BD8` | Primary actions, links, focus | 6.7 (white on it 6.7) |
-| `--primary-hover` | `#253CB0` | Hover / pressed | 8.9 |
-| `--primary-soft` | `#EEF1FD` | Tints (primary text on it 6.0) | — |
-| `--gold` | `#C9A24A` | Milestones, certificates (fill; on ink 7.2) | — |
-| `--gold-text` | `#7A5B14` | Gold as text | 6.3 (5.5 on `--gold-soft`) |
-| `--gold-soft` | `#F7F0DE` | Achievement backgrounds | — |
-| `--ai` / `--ai-soft` / `--ai-line` | `#6D28D9` / `#F3EEFF` / `#DCCFFB` | **AI content only** | 7.1 / 6.3 |
-| `--success` / `--warning` / `--danger` / `--info` | `#15803D` / `#B45309` / `#C62828` / `#0369A1` | Feedback (+ `-soft`, `-line`) | ≥4.6 on soft |
+| `--bg` | `#F5F7FB` | App canvas | — |
+| `--surface` | `#FFFFFF` | Cards, panels, inputs | — |
+| `--surface-raised` | `#F1F5FB` | Table header, nested panels, hovered rows | — |
+| `--surface-selected` | `#EAF0FE` | Selected row/nav item, active choice | — |
+| `--line` | `#DDE3EE` | Dividers, card borders (decorative) | — |
+| `--line-strong` | `#C5CEDD` | Section separators | — |
+| `--line-input` | `#7A879D` | Input / checkbox / control boundaries | ≥3:1 on white |
+| `--text` | `#0F172A` | Primary text, headings | 17.9:1 |
+| `--text-soft` | `#334155` | Body copy in dense UI | 10.4:1 |
+| `--text-muted` | `#556277` | Secondary text, captions, helper text | 6.2:1 (5.8 on `--bg`) |
+| `--text-faint` | `#8A96AB` | **Non-text only** (placeholder icons, disabled glyphs) | 3.0:1 — never for readable text |
+| `--brand-navy` | `#12284F` | Institutional brand, headings on marketing | 14.6:1 |
+| `--brand-navy-900` | `#0B1A36` | Sidebar background | — |
+| `--on-navy` | `#C9D4F1` | Sidebar text | 11.7:1 |
+| `--primary` | `#1D4ED8` | Primary buttons, links, focus, active nav | 6.7:1 (white on it 6.7:1) |
+| `--primary-hover` | `#1E40AF` | Hover/pressed | — |
+| `--primary-soft` | `#EAF0FE` | Primary tint backgrounds | — |
+| `--focus-ring` | `#1D4ED8` | 2px outline, 2px offset | 6.7:1 |
+| `--academic-gold` | `#F5B83D` | Certificates, milestones, "level up" fills (dark text on it: 10:1) | — |
+| `--academic-gold-text` | `#8A5A00` | Gold as text/icon | 5.9:1 |
 
-Skills: `--skill-lecture #2F4BD8`, `--skill-vocab #7C3AED`, `--skill-interaction #0F7A5A`, `--skill-research #B45309`, `--skill-pronunciation #BE185D`, `--skill-listening #0E7490` (all ≥5:1 on white; always paired with a label).
-CEFR scale A1→C2: `#DCE2FB #B9C6F6 #8FA4F0 #4A63E0 #2F4BD8 #0E1A33` (dark text on A1–B1, white on B2–C2; lowest pair 5.06).
+**Feedback**
 
-### 3.2 Dark (opt-in `[data-theme="dark"]`)
+| Token | Text/icon | Soft background | Contrast (text on soft) |
+|---|---|---|---|
+| `--success` | `#15803D` | `#ECF8F0` | 4.6:1 |
+| `--warning` | `#B45309` | `#FFF6E5` | 4.7:1 |
+| `--danger` | `#C62828` | `#FDEEEE` | 5.0:1 |
+| `--info` | `#0369A1` | `#E8F4FB` | 5.9:1 on white |
 
-`--bg #0B1120`, `--surface #141B2E`, `--text #E8EAF0` (14.2), `--text-muted #A1AABE` (7.4), `--primary #8EA2FF` (7.2; ink text on it 7.8), `--gold #D9B866` (9.0), `--ai #B39DFF`.
+**AI agent identity** — reserved exclusively for AI-generated content and agent controls.
+
+| Token | Hex | Use |
+|---|---|---|
+| `--ai` | `#6D28D9` | AI badge, agent avatar ring, "Generated by" labels (7.1:1) |
+| `--ai-soft` | `#F3EEFF` | AI message bubble / suggestion panel background (text 6.3:1) |
+| `--ai-line` | `#D9CCFB` | AI panel border |
+
+### 3.2 Domain scales
+
+**Skill colors** (charts, tags, course cards; each ≥5:1 on white so they can also be text):
+
+| Skill (existing key) | Token | Hex |
+|---|---|---|
+| Lecturing / Amphi | `--skill-lecture` | `#1D4ED8` |
+| Academic vocabulary | `--skill-vocab` | `#7C3AED` |
+| Classroom interaction | `--skill-interaction` | `#0F7A5A` |
+| Research & writing | `--skill-research` | `#B45309` |
+| Pronunciation | `--skill-pronunciation` | `#BE185D` |
+| Listening | `--skill-listening` | `#0E7490` |
+
+Always pair skill color with the skill name or icon — never color alone.
+
+**CEFR level scale** (sequential, single hue → navy). Badges show the code text (`B2`), so color is reinforcement only.
+
+| A1 | A2 | B1 | B2 | C1 | C2 |
+|---|---|---|---|---|---|
+| `#DBE6FF` | `#B4CBFF` | `#7FA3F5` | `#3D6BE0` | `#1D4ED8` | `#12284F` |
+
+Text on A1–B1 uses `--text`; on B2–C2 uses `#FFFFFF`.
+
+### 3.3 Dark theme (opt-in, `[data-theme="dark"]` + `prefers-color-scheme`)
+
+Desaturated tonal variants, not inverted.
+
+| Token | Hex | Contrast |
+|---|---|---|
+| `--bg` | `#0B1220` | — |
+| `--surface` | `#131C30` | — |
+| `--surface-raised` | `#1A2540` | — |
+| `--line` | `#2A3754` | — |
+| `--line-input` | `#5B6B89` | 3.2:1 |
+| `--text` | `#E6EBF5` | 14.2:1 |
+| `--text-muted` | `#9AA8C1` | 7.1:1 |
+| `--primary` | `#7AA2FF` | 6.8:1 (button text `#0B1220` on it 7.5:1) |
+| `--ai` | `#B39DFF` | 7.4:1 |
+| `--success` / `--warning` / `--danger` | `#4ADE80` / `#FBBF24` / `#F87171` | 9.8 / 10.2 / 6.1 |
 
 ## 4. Typography
 
-**Pairing: Playfair Display (display) + Inter (UI & body)** — UI UX Pro Max "Classic Elegant" (`--domain typography`).
+**Pairing: Lexend (headings, UI labels) + Source Sans 3 (body, reading).**
+Lexend was designed to improve reading proficiency, Source Sans 3 is a neutral, highly legible workhorse with tabular figures — both good for non-native readers. A scholarly serif is available for *display only*.
 
-```html
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+```css
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap');
 ```
 
-| Role | Token | Family |
+| Role | Family | Fallback stack |
 |---|---|---|
-| Display, page titles, hero | `--font-display` | Playfair Display 600, fallback Georgia |
-| UI, h3–h6, body | `--font-body` (alias `--font-heading`) | Inter, fallback system-ui |
-| Mono (IPA, timecodes) | `--font-mono` | ui-monospace, Cascadia Code |
+| `--font-heading` | Lexend | `system-ui, "Segoe UI", sans-serif` |
+| `--font-body` | Source Sans 3 | `system-ui, "Segoe UI", sans-serif` |
+| `--font-display` (marketing hero, certificates only) | Crimson Pro 600 | `Georgia, serif` |
+| `--font-mono` (IPA, transcripts timecodes, code) | `ui-monospace, "Cascadia Code", Consolas` | — |
 
-| Token | Size / LH | Family / weight | Use |
+### Type scale (desktop, rem at 16px root)
+
+| Token | Size / line-height | Weight | Use |
 |---|---|---|---|
-| `--fs-display` | clamp(2.75rem, 4.5vw, 4rem) / 1.05 | Playfair 600, −0.02em | Landing hero |
-| `--fs-h1` | 2.25rem / 1.15 | Playfair 600 | Page title (one per page) |
-| `--fs-h2` | 1.625rem / 1.2 | Playfair 600 | Section titles |
-| `--fs-h3` | 1.125rem / 1.35 | Inter 600 | Tile / card titles |
-| `--fs-body-lg` | 1.125rem / 1.7 | Inter 400 | Lesson and reading passages |
-| `--fs-md` | 1rem / 1.6 | Inter 400 | Default body |
-| `--fs-sm` | 0.875rem / 1.5 | Inter 400/500 | Tables, helper text |
-| `--fs-xs` | 0.75rem / 1.4 | Inter 600, +0.08em uppercase | Overlines, badges |
-| `--fs-kpi` | 2.5rem / 1 | Inter 600, tabular, −0.02em | Stat values |
+| `--fs-display` | 3rem / 1.1 | Lexend 600 | Marketing hero only |
+| `--fs-h1` | 2rem / 1.2 | Lexend 600 | Page title (one per page) |
+| `--fs-h2` | 1.5rem / 1.25 | Lexend 600 | Section title |
+| `--fs-h3` | 1.25rem / 1.3 | Lexend 500 | Card title |
+| `--fs-h4` | 1.0625rem / 1.4 | Lexend 500 | Group label |
+| `--fs-body-lg` | 1.125rem / 1.7 | Source Sans 400 | **Lesson & reading passages** |
+| `--fs-body` | 1rem / 1.6 | Source Sans 400 | Default body |
+| `--fs-sm` | 0.875rem / 1.5 | Source Sans 400/600 | Table cells, helper text |
+| `--fs-xs` | 0.75rem / 1.4 | Source Sans 600 | Badges, overlines (uppercase, +0.06em) — never paragraphs |
 
-Rules: serif only at 24px and above; numbers always Inter `tabular-nums`; prose max `68ch`; `text-wrap: balance` on headings.
+Rules: body never below 16px for reading content (current `--fs-md: 0.9375rem` should move to 1rem); max measure `68ch` for prose; `font-variant-numeric: tabular-nums` on scores, timers, tables; `text-wrap: balance` on headings; no letter-spacing on body.
 
 ## 5. Spacing, layout, shape
 
-- Spacing (4px base): 4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48 · 64 · 96.
-- Shell: ink sidebar 264px (76px rail below 1280px), top bar 64px, content max 1280px, 32px gutters, bento grid 12 cols / 20px gap.
-- Radius: `sm 8` (inputs, badges) · `md 12` (buttons) · `lg 18` (tiles) · `xl 24` (modals, hero bands) · pill.
-- Elevation: `--shadow-0` hairline only · `--shadow-1` hover/dropdown · `--shadow-2` modal/palette (values in tokens.css).
-- Z-index: sticky 10 · sidebar 20 · dropdown 40 · overlay 90 · modal 100 · toast 200.
+**Spacing** — 4px base (keep existing `--sp-*` scale): 4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48 · 64.
+Component padding 16–24, card gap 24, section gap 40–48.
 
-## 6. Iconography
+**App shell (desktop)**
+```
+┌──────────┬──────────────────────────────────────────────┐
+│ Sidebar  │ Top bar 64px: breadcrumb · search · AI · user │
+│ 248px    ├──────────────────────────────────────────────┤
+│ navy-900 │ Content  max 1200px, 32px gutters            │
+│ (72px    │ 12-col grid, 24px gutters                    │
+│ collapsed│                                              │
+│  <1280)  │                                              │
+└──────────┴──────────────────────────────────────────────┘
+```
+- Breakpoints: `1024` (sidebar collapses to 72px rail with labels on hover/focus + tooltip), `1280` (full layout), `1440+` (optional right rail: AI tutor / context panel 360px).
+- Reading views cap text column at `68ch` even on wide screens.
 
-- **Lucide** (`lucide-react`), stroke 1.75, through the single `<Icon name>` wrapper in `frontend/src/components/Icon.tsx`; pages never import Lucide directly.
-- Sizes: 16 (inline), 20 (default), 24 (tile headers), 32 (empty states).
-- AI is always `Sparkles` in `--ai`. Agents and course groups map to Lucide icons (`AGENT_ICONS`, `COURSE_GROUP_ICONS`).
-- Decorative icons `aria-hidden`; icon-only buttons need `aria-label` and a tooltip.
+**Radius**: `--radius-sm 6px` (inputs, badges), `--radius-md 10px` (buttons), `--radius-lg 14px` (cards), `--radius-xl 20px` (modals, hero panels), `--radius-pill`.
 
-## 7. Motion
-
-Expressive but disciplined (dial 6/10). Library: `motion` (`motion/react`) for orchestration; CSS for hover and press.
+**Elevation** (only three levels):
 
 | Token | Value | Use |
 |---|---|---|
-| `--dur-1` | 120ms | Press, toggles |
-| `--dur-2` | 200ms | Hover, tooltips, dropdowns |
-| `--dur-3` | 320ms | Panels, modals, page enter |
-| `--dur-4` | 600ms | Count-up, chart draw |
-| `--ease` | `cubic-bezier(.22,1,.36,1)` | Enter (ease-out-quint) |
-| `--ease-exit` | `cubic-bezier(.4,0,1,1)` | Exit |
+| `--shadow-0` | none + 1px `--line` border | Cards at rest |
+| `--shadow-1` | `0 1px 2px rgb(15 23 42 / .05), 0 4px 12px rgb(15 23 42 / .06)` | Hovered cards, dropdowns |
+| `--shadow-2` | `0 16px 48px rgb(15 23 42 / .18)` | Modals, popovers, command palette |
 
-- **Page transitions**: `<PageTransition>` — content fades and rises 8px on route change (320ms); exit is not awaited, so navigation never blocks.
-- **Bento stagger**: tiles enter 40ms apart, max 8, opacity + 12px; no overshoot on data UI.
-- **Micro-interactions**: tiles lift 2px + `--shadow-1` on hover; buttons press `scale(.98)`; KPI numbers count up once; progress bars grow from 0.
-- Only `transform` and `opacity`. All motion off under `prefers-reduced-motion` (`MotionConfig reducedMotion="user"` + CSS tokens at 0ms).
+**Z-index**: base 0 · sticky 10 · sidebar 20 · dropdown 40 · overlay 90 · modal 100 · toast 200.
 
-## 7b. Charts
+## 6. Iconography
 
-Library: **Recharts**, lazy-loaded per page, wrapped in `<ChartCard>` (title, caption, legend, "View as table" toggle, screen-reader summary).
-Line/area for score over time (time granularity labelled), horizontal bars for skills, bullet chart for current vs target level. Gridlines `--line`, axes `--text-muted` 12px, tooltip = white tile with `--shadow-1`. Series distinguished by label or dash, not hue alone. Skeleton while loading; empty state with guidance.
+- **Library: Phosphor Icons** (`@phosphor-icons/react`), weight *Regular* (1.5px look) for UI, *Duotone* only on marketing/empty states. Never emoji.
+- Sizes: `--icon-sm 16`, `--icon-md 20` (default), `--icon-lg 24`, `--icon-xl 32` (empty states).
+- Decorative icons next to text: `aria-hidden="true"`. Icon-only buttons: `aria-label` + tooltip.
+- Suggested mapping: Dashboard `SquaresFour` · Courses `BookOpenText` · Placement test `Exam` · Speaking `Microphone` · Listening `Headphones` · Vocabulary `TextAa` · Writing `PenNib` · AI tutor `Sparkle` (reserved for AI) · Cohort `UsersThree` · Institution `Buildings` · Analytics `ChartLineUp` · Certificate `Certificate` · Settings `GearSix`.
+
+## 7. Motion
+
+Subtle and purposeful (dial 3/10). Existing tokens kept:
+
+| Token | Value | Use |
+|---|---|---|
+| `--dur-1` | 120ms | Press, toggle, color change |
+| `--dur-2` | 200ms | Hover, dropdown, tooltip |
+| `--dur-3` | 320ms | Modal / panel enter (exit ≈ 200ms) |
+| `--ease` | `cubic-bezier(.2,.8,.2,1)` | Enter / decelerate |
+| `--ease-exit` | `cubic-bezier(.4,0,1,1)` | Exit / accelerate |
+
+- Animate `transform` and `opacity` only. Stagger lists 40ms, max 6 items.
+- AI streaming text: no typewriter effect per character; append tokens, show a pulsing 3-dot indicator only while waiting for the first token.
+- `prefers-reduced-motion`: all durations → 0, no scroll reveals, progress rings render final state.
+- No GSAP needed for the app; CSS transitions suffice. Marketing scroll reveals: 8–12px rise, 350ms, once.
 
 ## 8. Components
-
-Shared building blocks live in `frontend/src/components/ui/` (`PageHeader`, `Tile`, `StatTile`, `Badge`, `AIBadge`, `Skeleton`, `EmptyState`, `ChartCard`, `PageTransition`). The specs below still apply; v2 values (radius, fonts, colors) override v1 numbers.
 
 States for every interactive component: default · hover · focus-visible · active · disabled · loading · error (where relevant). Targets ≥ 40px tall (≥ 24×24 hit area minimum, WCAG 2.5.8).
 
 ### Buttons
 | Variant | Spec |
 |---|---|
-| Primary | `--primary` fill, white text, 40px (44px in forms/CTA), radius-md, Inter 600 15px. One per view. |
+| Primary | `--primary` fill, white text, 40px (44px in forms/CTA), radius-md, Lexend 500 15px. One per view. |
 | Secondary | White fill, `--line-input` border, `--text` |
 | Ghost | Transparent, `--primary` text, `--primary-soft` on hover |
 | Danger | `--danger` fill; always behind a confirm dialog; placed apart from primary |
-| AI action | Ghost with `Sparkles` icon in `--ai`, label states what the agent will do ("Generate feedback") |
+| AI action | Ghost with `Sparkle` icon in `--ai`, label states what the agent will do ("Generate feedback") |
 Loading: keep width, replace label with spinner + "Generating…", `aria-busy`, disabled.
 
 ### Form fields
-Visible label above (Inter 500 14px) · input 44px, `--line-input` border, radius-sm · helper text below in `--text-muted` · error below in `--danger` with icon, linked by `aria-describedby` · validate on blur · error summary on submit for multi-field forms · required marked with "*" plus "(required)" in sr-only text.
+Visible label above (Lexend 500 14px) · input 44px, `--line-input` border, radius-sm · helper text below in `--text-muted` · error below in `--danger` with icon, linked by `aria-describedby` · validate on blur · error summary on submit for multi-field forms · required marked with "*" plus "(required)" in sr-only text.
 
 ### Cards
 `--surface`, 1px `--line`, radius-lg, padding 24. Clickable cards: whole card is one link, hover → `--shadow-1` + border `--line-strong`; no nested buttons inside clickable cards.
@@ -170,7 +235,7 @@ Specialised cards:
 ### Badges & chips
 - CEFR badge: pill, level scale color, bold code text.
 - Status: soft background + icon + word (`Completed`, `Due Friday`, `Needs review`).
-- **AI badge**: `--ai-soft` bg, `--ai` text, `Sparkles` icon, "AI-generated". Mandatory on every AI output.
+- **AI badge**: `--ai-soft` bg, `--ai` text, `Sparkle` icon, "AI-generated". Mandatory on every AI output.
 
 ### Navigation
 Sidebar: navy-900, items 40px, icon + label always, active = `--primary` 3px left bar + white text + `rgb(255 255 255 / .08)` bg. Groups: *Learn* (student), *Teach* (professor), *Manage* (admin) — show only the groups the role has. Logout/danger items separated at bottom. Breadcrumbs for depth ≥3 (Course › Module › Lesson). Each route deep-linkable; focus moves to `<h1>` on route change.
@@ -182,13 +247,13 @@ Header `--surface-raised`, sticky; row 48px; zebra off, hover `--surface-raised`
 - **AI tutor panel** (right rail or drawer, 360–420px): agent avatar with `--ai` ring + agent name and role ("Writing coach"), message list, composer with send + mic, "Stop generating", per-message actions (copy, regenerate, report). User messages right-aligned on `--primary-soft`; agent messages left on `--ai-soft`.
 - **Feedback annotations** on student text: inline underline (wavy for grammar `--danger`, dotted for style `--warning`, solid for vocabulary `--ai`) + side comment list; each with category label, explanation, suggested correction, Accept / Dismiss.
 - **Transparency**: footer line "AI feedback can be wrong — your professor has the final say." Professors can override any AI score; overridden values show a "Reviewed by Prof. X" tag.
-- **Pronunciation/Speaking**: record button 56px circle (`--primary`, `Mic`), live level meter, timer (tabular), states idle / recording (red dot + "Recording 00:12") / processing / result. Always offer a text alternative and replay.
+- **Pronunciation/Speaking**: record button 56px circle (`--primary`, `Microphone`), live level meter, timer (tabular), states idle / recording (red dot + "Recording 00:12") / processing / result. Always offer a text alternative and replay.
 
 ### Feedback
 Toasts bottom-right, 4–5s, `aria-live="polite"`, never steal focus, undo for destructive bulk actions. Inline banners for page-level state. Skeletons for loads >300ms; AI generation >2s shows determinate steps when available ("Analysing grammar → Scoring → Writing feedback").
 
 ### Modals
-Max 560px (forms) / 800px (content), radius-xl, `--shadow-2`, scrim `rgb(14 26 51 / .55)`, focus trapped, Esc closes, confirm before closing with unsaved changes.
+Max 560px (forms) / 800px (content), radius-xl, `--shadow-2`, scrim `rgb(11 18 32 / .55)`, focus trapped, Esc closes, confirm before closing with unsaved changes.
 
 ### Charts
 Line for progress over time, bar for skill comparison, radar **avoided** (hard to read) — use horizontal bars per skill instead. Gridlines `--line`, axes labelled with units, legend visible, tooltips keyboard-reachable, table/"View as table" alternative, text summary for screen readers.
@@ -220,13 +285,18 @@ Line for progress over time, bar for skill comparison, radar **avoided** (hard t
 - Gray-on-gray body text; text under 16px in reading content
 - More than one primary button per view; icon-only navigation
 - Raw hex values in component CSS; per-page ad-hoc shadows
-## 12. Migration notes
 
-| v1 | v2 |
-|---|---|
-| Phosphor icons (planned), custom `Icon.tsx` paths | Lucide behind the same `<Icon name>` API |
-| Lexend + Source Sans 3 | Playfair Display (display) + Inter (UI/body) |
-| Cool grey canvas `#F5F7FB`, primary `#1D4ED8` | Ivory `#F7F6F2`, primary `#2F4BD8`, gold accent |
-| Subtle motion (3/10), no library | `motion` + page transitions (6/10), reduced motion honoured |
-| Hand-drawn SVG charts | Recharts inside `ChartCard` |
-| Legacy aliases (`--accent*`, `--muted`, `--navy*`…) | Kept in `tokens.css`, mapped to v2; removed once every page is redesigned |
+## 12. Migration notes from current `tokens.css`
+
+| Current | New | Action |
+|---|---|---|
+| `--primary #1d5bff` | `#1D4ED8` | Darker for AA on tints; keep hue family |
+| `--font: Plus Jakarta Sans` | Lexend + Source Sans 3 | Split into `--font-heading` / `--font-body` |
+| `--fs-md 0.9375rem` | `1rem` | Raise body to 16px |
+| `--muted #64748b` | `--text-muted #556277` | Better contrast on `--bg` |
+| `--faint #94a3b8` used as text | `--text-faint`, non-text only | Audit usages |
+| `--skill-recherche #f59e0b` | `#B45309` | Amber 500 fails as text (2.1:1) |
+| `--skill-interaction #10b981` | `#0F7A5A` | Emerald 500 fails as text |
+| — | `--ai`, `--ai-soft`, `--ai-line` | New AI identity tokens |
+| — | CEFR scale, dark theme | New |
+| Historical aliases (`--accent*`, `.glass`) | — | Keep as aliases until components are migrated, then remove |

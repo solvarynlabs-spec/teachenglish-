@@ -1,97 +1,74 @@
 /* ==========================================================================
-   TeachInEnglish — design tokens v2 « Ink & Ivory »
-   Source de vérité : design-system/teachinenglishagentspro/MASTER.md
-   Contrastes vérifiés WCAG 2.2 AA (voir MASTER.md §3).
+   TeachInEnglish — design tokens (thème clair « campus »)
+   Fond gris-bleu très clair, cartes blanches, barre latérale bleu nuit, bleu primaire.
    ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  /* ---------- Fonds et surfaces ---------- */
-  --bg: #f7f6f2;
+  /* Fonds et surfaces */
+  --bg-0: #f4f6fb;
+  --bg-1: #eef2f9;
+  --bg-2: #e6ecf6;
   --surface: #ffffff;
-  --surface-raised: #faf9f6;
-  --surface-sunken: #f0eee8;
-  --surface-selected: #eef1fd;
-  --line: #e7e4dc;
-  --line-strong: #d6d2c7;
-  --line-input: #7e8494; /* bordures de contrôles : ≥ 3:1 */
+  --surface-strong: #ffffff;
+  --surface-raised: #f7f9fd;
+  --surface-hover: #eef3ff;
+  --line: #e5e9f2;
+  --line-strong: #d3dae8;
 
-  /* ---------- Texte ---------- */
-  --text: #0e1a33;
-  --text-soft: #2e3a52;
-  --text-muted: #5a6478;
-  --text-faint: #9a9fab; /* non-texte uniquement (icônes décoratives, désactivé) */
+  /* Texte */
+  --text: #0f1b3d;
+  --text-soft: #334155;
+  --muted: #64748b;
+  --faint: #94a3b8;
 
-  /* ---------- Marque ---------- */
-  --ink: #0e1a33;
-  --ink-800: #16244a;
-  --on-ink: #b7c3e0;
-  --primary: #2f4bd8;
-  --primary-hover: #253cb0;
-  --primary-soft: #eef1fd;
-  --primary-100: #dce2fb;
-  --on-primary: #ffffff;
-  --focus-ring: #2f4bd8;
-  --gold: #c9a24a;
-  --gold-text: #7a5b14;
-  --gold-soft: #f7f0de;
+  /* Marque */
+  --primary: #1d5bff;
+  --primary-600: #1448e0;
+  --primary-50: #eef3ff;
+  --primary-100: #dbe6ff;
+  --navy: #0b1f4b;
+  --navy-2: #081634;
+  --navy-text: #c9d4f1;
+  --cyan: #19b8e0;
+  --purple: #7c3aed;
+  --green: #10b981;
+  --orange: #f97316;
 
-  /* ---------- Retours ---------- */
-  --success: #15803d;
-  --success-soft: #ecf8f0;
-  --success-line: #bfe6cc;
-  --warning: #b45309;
+  /* Alias historiques (composants existants) */
+  --accent: var(--primary);
+  --accent-2: var(--primary);
+  --accent-3: #3b82f6;
+  --accent-soft: rgba(29, 91, 255, 0.08);
+  --accent-ring: rgba(29, 91, 255, 0.45);
+  --gradient-brand: linear-gradient(135deg, #1d5bff 0%, #2f6bff 55%, #3b82f6 100%);
+
+  --success: #16a34a;
+  --success-soft: #e9f8ef;
+  --warning: #d97706;
   --warning-soft: #fff6e5;
-  --warning-line: #fbdcae;
-  --danger: #c62828;
+  --danger: #e5484d;
   --danger-soft: #fdeeee;
-  --danger-line: #f5c6c6;
-  --info: #0369a1;
-  --info-soft: #e8f4fb;
 
-  /* ---------- Identité IA (réservée aux contenus générés par les agents) ---------- */
-  --ai: #6d28d9;
-  --ai-soft: #f3eeff;
-  --ai-line: #dccffb;
-
-  /* ---------- Compétences (≥ 5:1 sur blanc, utilisables comme texte) ---------- */
-  --skill-lecture: #2f4bd8;
+  /* Couleurs par compétence */
+  --skill-amphi: #1d5bff;
   --skill-vocab: #7c3aed;
-  --skill-interaction: #0f7a5a;
-  --skill-research: #b45309;
-  --skill-pronunciation: #be185d;
-  --skill-listening: #0e7490;
+  --skill-interaction: #10b981;
+  --skill-recherche: #f59e0b;
 
-  /* ---------- Niveaux CECRL (texte --text sur A1–B1, blanc sur B2–C2) ---------- */
-  --cefr-a1: #dce2fb;
-  --cefr-a2: #b9c6f6;
-  --cefr-b1: #8fa4f0;
-  --cefr-b2: #4a63e0;
-  --cefr-c1: #2f4bd8;
-  --cefr-c2: #0e1a33;
-
-  /* ---------- Typographie ---------- */
-  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
-  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-heading: var(--font-body);
+  /* Typographie */
+  --font: "Plus Jakarta Sans", "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
   --fs-xs: 0.75rem;
   --fs-sm: 0.875rem;
-  --fs-md: 1rem;
+  --fs-md: 0.9375rem;
   --fs-lg: 1.0625rem;
-  --fs-body-lg: 1.125rem;
-  --fs-xl: 1.25rem;
-  --fs-2xl: 1.5rem;
-  --fs-h3: 1.125rem;
-  --fs-h2: 1.625rem;
-  --fs-h1: 2.25rem;
-  --fs-kpi: 2.5rem;
-  --fs-3xl: clamp(2rem, 4vw, 3rem);
-  --fs-display: clamp(2.75rem, 4.5vw, 4rem);
-  --measure: 68ch;
+  --fs-xl: 1.3125rem;
+  --fs-2xl: 1.625rem;
+  --fs-3xl: clamp(2rem, 4vw, 2.9rem);
 
-  /* ---------- Espacements (échelle de 4 px) ---------- */
+  /* Espacements (échelle de 4 px) */
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
@@ -102,118 +79,27 @@
   --sp-10: 40px;
   --sp-12: 48px;
   --sp-16: 64px;
-  --sp-24: 96px;
 
-  /* ---------- Rayons, élévation ---------- */
+  /* Rayons, ombres */
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
-  --shadow-1: 0 1px 2px rgba(14, 26, 51, 0.04), 0 8px 24px -8px rgba(14, 26, 51, 0.1);
-  --shadow-2: 0 24px 64px -16px rgba(14, 26, 51, 0.28);
-  --scrim: rgba(14, 26, 51, 0.55);
+  --shadow-1: 0 1px 2px rgba(15, 27, 61, 0.04), 0 4px 16px rgba(15, 27, 61, 0.05);
+  --shadow-2: 0 12px 40px rgba(15, 27, 61, 0.14);
+  --shadow-glow: 0 8px 20px rgba(29, 91, 255, 0.25);
+  --blur: none;
 
-  /* ---------- Icônes ---------- */
-  --icon-sm: 16px;
-  --icon-md: 20px;
-  --icon-lg: 24px;
-  --icon-xl: 32px;
-
-  /* ---------- Mouvement ---------- */
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* Mouvement */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-1: 120ms;
   --dur-2: 200ms;
-  --dur-3: 320ms;
-  --dur-4: 600ms;
+  --dur-3: 360ms;
 
-  /* ---------- Mise en page, plans ---------- */
-  --content-max: 1280px;
+  /* Mise en page */
+  --content-max: 1200px;
   --nav-h: 64px;
-  --sidebar-w: 264px;
-  --sidebar-rail-w: 76px;
-  --bento-gap: 20px;
-  --z-sticky: 10;
-  --z-sidebar: 20;
-  --z-dropdown: 40;
-  --z-overlay: 90;
-  --z-modal: 100;
-  --z-toast: 200;
-
-  /* ==========================================================================
-     Alias historiques — composants existants. À supprimer après migration.
-     ========================================================================== */
-  --bg-0: var(--bg);
-  --bg-1: #f3f1ec;
-  --bg-2: var(--surface-sunken);
-  --surface-strong: var(--surface);
-  --surface-hover: var(--surface-selected);
-  --muted: var(--text-muted);
-  --faint: var(--text-faint);
-  --primary-600: var(--primary-hover);
-  --primary-50: var(--primary-soft);
-  --brand-navy: var(--ink);
-  --brand-navy-900: var(--ink);
-  --on-navy: var(--on-ink);
-  --navy: var(--ink-800);
-  --navy-2: var(--ink);
-  --navy-text: var(--on-ink);
-  --academic-gold: var(--gold);
-  --academic-gold-text: var(--gold-text);
-  --cyan: var(--skill-listening);
-  --purple: var(--skill-vocab);
-  --green: var(--skill-interaction);
-  --orange: var(--skill-research);
-  --accent: var(--primary);
-  --accent-2: var(--primary);
-  --accent-3: #4a63e0;
-  --accent-soft: rgba(47, 75, 216, 0.08);
-  --accent-ring: var(--focus-ring);
-  --gradient-brand: linear-gradient(135deg, #2f4bd8 0%, #4a63e0 100%);
-  --shadow-glow: 0 8px 20px rgba(47, 75, 216, 0.22);
-  --blur: none;
-  --skill-amphi: var(--skill-lecture);
-  --skill-recherche: var(--skill-research);
-  --font: var(--font-body);
-}
-
-/* Thème sombre : opt-in explicite via data-theme="dark".
-   Pas encore activé par prefers-color-scheme : plusieurs composants ont des
-   blancs codés en dur à migrer d'abord. */
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0b1120;
-  --surface: #141b2e;
-  --surface-raised: #1a2338;
-  --surface-sunken: #0f1626;
-  --surface-selected: #1d2a4f;
-  --line: #263252;
-  --line-strong: #34426a;
-  --line-input: #5b6b89;
-  --text: #e8eaf0;
-  --text-soft: #c9cfdc;
-  --text-muted: #a1aabe;
-  --text-faint: #5b6b89;
-  --primary: #8ea2ff;
-  --primary-hover: #aab9ff;
-  --primary-soft: #1c2850;
-  --primary-100: #26366a;
-  --on-primary: #0b1220;
-  --focus-ring: #8ea2ff;
-  --gold: #d9b866;
-  --gold-text: #d9b866;
-  --gold-soft: #2c2512;
-  --ai: #b39dff;
-  --ai-soft: #231c43;
-  --ai-line: #3d3270;
-  --success: #4ade80;
-  --success-soft: #12301f;
-  --warning: #fbbf24;
-  --warning-soft: #33260b;
-  --danger: #f87171;
-  --danger-soft: #3a1717;
-  --bg-1: #101828;
+  --sidebar-w: 248px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -221,6 +107,5 @@
     --dur-1: 0ms;
     --dur-2: 0ms;
     --dur-3: 0ms;
-    --dur-4: 0ms;
   }
 }

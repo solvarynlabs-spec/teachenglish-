@@ -2,12 +2,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChangePassword, MyData, UsageMeter, VerifyBanner, formatDate } from "../components/AccountDialog";
 import { AppShell, PageHeader } from "../components/AppShell";
-import { Skeleton } from "../components/ui";
 import { api } from "../lib/api";
 import { initials } from "../lib/profile";
 import { useApp } from "../state/AppContext";
 import type { Usage } from "../types";
-import { PanelLoading, SignInRequired } from "./AccountPages";
+import { SignInRequired } from "./AccountPages";
 
 export function SettingsPage() {
   const { user, ready, profile, catalog, updateProfile, refreshUser, forgetLocalSession } = useApp();
@@ -19,12 +18,7 @@ export function SettingsPage() {
     if (user) api.usage().then(setUsage, () => undefined);
   }, [user]);
 
-  if (!ready)
-    return (
-      <AppShell>
-        <PanelLoading />
-      </AppShell>
-    );
+  if (!ready) return <AppShell>Chargement…</AppShell>;
   if (!user) {
     return (
       <AppShell>
@@ -51,7 +45,7 @@ export function SettingsPage() {
 
   return (
     <AppShell>
-      <PageHeader title="Mon profil" subtitle="Gérez vos informations personnelles, votre sécurité et vos données." />
+      <PageHeader icon="settings" title="Mon profil" subtitle="Gérez vos informations personnelles, votre sécurité et vos données." />
       <div className="settings-grid">
         <section className="panel-card settings-identity">
           <span className="avatar-initials avatar-xl" aria-hidden="true">
@@ -100,11 +94,7 @@ export function SettingsPage() {
               <button type="submit" className="btn btn-primary">
                 Enregistrer
               </button>
-              {saved && (
-              <span className="settings-saved" role="status">
-                Profil enregistré.
-              </span>
-            )}
+              {saved && <span className="muted">Profil enregistré.</span>}
             </div>
           </form>
         </section>
@@ -113,7 +103,7 @@ export function SettingsPage() {
           <div className="panel-card-head">
             <h2>Abonnement</h2>
           </div>
-          {usage ? <UsageMeter usage={usage} /> : <Skeleton height={72} radius={12} />}
+          {usage ? <UsageMeter usage={usage} /> : <p className="muted">Chargement…</p>}
           <p className="muted settings-note">
             Pour passer au plan Premium ou obtenir des licences pour votre université, utilisez le formulaire de contact de la
             page d’accueil.

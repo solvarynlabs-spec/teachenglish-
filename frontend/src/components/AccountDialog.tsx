@@ -44,7 +44,7 @@ function ProgressPanel() {
   }, []);
 
   if (error) return <p className="muted">{error}</p>;
-  if (!progress) return <p className="muted" aria-busy="true">Chargement de la progression…</p>;
+  if (!progress) return <p className="muted">Chargement…</p>;
 
   const latest = progress.latest_diagnostic;
   const agentName = (id: string) => catalog.agents.find((a) => a.id === id)?.name ?? id;
@@ -105,7 +105,7 @@ export function VerifyBanner() {
         permet aussi de récupérer votre mot de passe).
       </p>
       {state !== "sent" && (
-        <button type="button" className="btn btn-secondary btn-sm" onClick={resend} disabled={state === "sending"}>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={resend} disabled={state === "sending"}>
           Renvoyer le lien
         </button>
       )}
@@ -150,7 +150,7 @@ export function ChangePassword({ defaultOpen = false }: { defaultOpen?: boolean 
           </span>
           <input className="input" name="next" type="password" required minLength={8} maxLength={128} autoComplete="new-password" />
         </label>
-        <button type="submit" className="btn btn-secondary" disabled={busy} aria-busy={busy}>
+        <button type="submit" className="btn btn-ghost" disabled={busy}>
           Enregistrer
         </button>
         {message && <p className={message.ok ? "muted" : "form-error"}>{message.text}</p>}
@@ -187,8 +187,7 @@ export function MyData({ onDeleted }: { onDeleted: () => void }) {
           Téléchargez une copie de tout ce que nous conservons sur vous, ou supprimez définitivement votre compte.{" "}
           <Link to="/confidentialite">Politique de confidentialité</Link>
         </p>
-        <a className="btn btn-secondary btn-sm" href="/api/me/export" download>
-          <Icon name="download" className="icon icon-sm" />
+        <a className="btn btn-ghost btn-sm" href="/api/me/export" download>
           Télécharger mes données (JSON)
         </a>
         {!confirming ? (
@@ -270,7 +269,7 @@ function MemberPanel() {
       />
       <div className="account-actions">
         <button type="button" className="btn btn-ghost" onClick={handleLogout}>
-          <Icon name="logout" className="icon icon-sm" /> Se déconnecter
+          <Icon name="logout" /> Se déconnecter
         </button>
       </div>
     </div>
@@ -377,7 +376,7 @@ function GuestPanel({ onError }: { onError: (message: string) => void }) {
         )}
         {tab === "forgot" && (
           <button type="button" className="btn btn-text btn-sm forgot-link" onClick={() => switchTab("login")}>
-            <Icon name="arrowLeft" className="icon icon-sm" /> Retour à la connexion
+            <Icon name="arrowLeft" /> Retour à la connexion
           </button>
         )}
         {tab === "register" && (
@@ -417,7 +416,7 @@ export function AccountDialog() {
         if (event.target === dialogRef.current) setAccountOpen(false); // clic sur le fond
       }}
     >
-      <div className="dialog-body">
+      <div className="dialog-body glass">
         <button type="button" className="icon-btn dialog-close" onClick={() => setAccountOpen(false)} aria-label="Fermer">
           <Icon name="x" />
         </button>
