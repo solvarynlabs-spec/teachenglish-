@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AccountDialog } from "./components/AccountDialog";
 import { JoinPage, ResetPasswordPage, VerifyEmailPage } from "./pages/AccountPages";
 import { AdminPage } from "./pages/Admin";
+import { CourseDetailPage, CoursesPage, LessonPage } from "./pages/Courses";
 import { DashboardPage } from "./pages/Dashboard";
 import { DiagnosticPage } from "./pages/Diagnostic";
 import { LibraryPage, ToolsPage, UpcomingPage } from "./pages/Hub";
@@ -48,7 +49,8 @@ export function App() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    document.title = `TeachInEnglish — ${TITLES[pathname] ?? "Anglais pédagogique"}`;
+    const title = TITLES[pathname] ?? (pathname.startsWith("/cours/") ? "Mes cours" : "Anglais pédagogique");
+    document.title = `TeachInEnglish — ${title}`;
     window.scrollTo({ top: 0 });
   }, [pathname]);
 
@@ -65,7 +67,9 @@ export function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/tableau-de-bord" element={<DashboardPage />} />
-        <Route path="/cours" element={<UpcomingPage id="cours" />} />
+        <Route path="/cours" element={<CoursesPage />} />
+        <Route path="/cours/:courseId" element={<CourseDetailPage />} />
+        <Route path="/cours/:courseId/:lessonId" element={<LessonPage />} />
         <Route path="/outils-ia" element={<ToolsPage />} />
         <Route path="/test-de-niveau" element={<LevelTestRoute />} />
         <Route path="/bibliotheque" element={<LibraryPage />} />

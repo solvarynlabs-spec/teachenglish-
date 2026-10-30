@@ -152,12 +152,6 @@ export function LibraryPage() {
 /* ---------- Modules en construction ---------- */
 
 const UPCOMING: Record<string, { icon: IconName; title: string; text: string; points: string[] }> = {
-  cours: {
-    icon: "book",
-    title: "Mes cours",
-    text: "Des parcours structurés par discipline, en modules et leçons, avec suivi de progression.",
-    points: ["Core Terminology", "Patient / Student Communication", "Research & Publications", "Clinical & Conference Presentations"],
-  },
   certifications: {
     icon: "award",
     title: "Mes certifications",

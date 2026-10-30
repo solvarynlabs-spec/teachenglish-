@@ -1,5 +1,9 @@
 import type {
   AdminOrganization,
+  CourseDetail,
+  CourseSummary,
+  Lesson,
+  LessonResult,
   AdminUser,
   Agent,
   AttemptState,
@@ -148,6 +152,20 @@ export const api = {
   adminOrganizations: () => request<AdminOrganization[]>("/api/admin/organizations"),
   adminUpdateOrganization: (id: number, fields: { plan?: string; seats?: number }) =>
     request<unknown>(`/api/admin/organizations/${id}`, { method: "PATCH", body: fields }),
+
+  courses: () => request<{ groups: Option[]; courses: CourseSummary[] }>("/api/courses"),
+  course: (id: string) => request<CourseDetail>(`/api/courses/${encodeURIComponent(id)}`),
+  lesson: (courseId: string, lessonId: string) =>
+    request<Lesson>(`/api/courses/${encodeURIComponent(courseId)}/lessons/${encodeURIComponent(lessonId)}`),
+  startLesson: (courseId: string, lessonId: string) =>
+    request<{ status: string }>(`/api/courses/${encodeURIComponent(courseId)}/lessons/${encodeURIComponent(lessonId)}/start`, {
+      method: "POST",
+    }),
+  submitLesson: (courseId: string, lessonId: string, answers: Record<string, string>) =>
+    request<LessonResult>(`/api/courses/${encodeURIComponent(courseId)}/lessons/${encodeURIComponent(lessonId)}/submit`, {
+      method: "POST",
+      body: { answers },
+    }),
 
   startDiagnostic: () => request<AttemptState>("/api/diagnostic/attempts", { method: "POST" }),
   answerDiagnostic: (attemptId: string, question_id: string, choice_id: string) =>

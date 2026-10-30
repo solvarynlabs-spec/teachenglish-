@@ -7,7 +7,7 @@ from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.models import DiagnosticAttempt, DiagnosticResult, EmailToken, Message, User, UserSession
+from app.models import DiagnosticAttempt, DiagnosticResult, EmailToken, LessonProgress, Message, User, UserSession
 from app.services.organizations import OrgError, remove_member
 
 
@@ -19,6 +19,9 @@ def export_user_data(db: Session, user: User) -> dict:
         select(DiagnosticResult).where(DiagnosticResult.user_id == user.id).order_by(DiagnosticResult.id)
     ).all()
     messages = db.scalars(select(Message).where(Message.user_id == user.id).order_by(Message.id)).all()
+    lessons = db.scalars(
+        select(LessonProgress).where(LessonProgress.user_id == user.id).order_by(LessonProgress.id)
+    ).all()
     return {
         "export_format": "teachinenglish-export-v1",
         "exported_at": datetime.now(timezone.utc).isoformat(),
@@ -54,6 +57,17 @@ def export_user_data(db: Session, user: User) -> dict:
             }
             for d in diagnostics
         ],
+        "course_progress": [
+            {
+                "course_id": lp.course_id,
+                "lesson_id": lp.lesson_id,
+                "started_at": lp.started_at,
+                "completed_at": lp.completed_at,
+                "best_score": lp.best_score,
+                "attempts": lp.attempts,
+            }
+            for lp in lessons
+        ],
         "messages": [
             {
                 "conversation_id": m.conversation_id,
@@ -76,7 +90,7 @@ def delete_account(db: Session, user: User) -> None:
         remove_member(db, user.membership.organization, user.membership)
         db.expire(user, ["membership"])  # already deleted: do not cascade it a second time
     # Explicit deletes so the result does not depend on the database enforcing ON DELETE CASCADE.
-    for model in (Message, DiagnosticResult, DiagnosticAttempt, EmailToken, UserSession):
+    for model in (Message, DiagnosticResult, DiagnosticAttempt, EmailToken, UserSession, LessonProgress):
         db.execute(delete(model).where(model.user_id == user.id))
     db.delete(user)
     db.flush()
