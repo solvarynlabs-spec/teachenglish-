@@ -1,8 +1,8 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { NetworkArt } from "../components/Art";
 import { BrandLink } from "../components/AppShell";
 import { Icon, type IconName } from "../components/Icon";
+import { Reveal } from "../components/ui";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 
@@ -116,58 +116,142 @@ function ContactSection({ topic, setTopic }: { topic: string; setTopic: (t: stri
 
   return (
     <section className="mk-section mk-contact" id="contact" aria-labelledby="contact-title">
-      <div className="mk-contact-intro">
-        <h2 id="contact-title">Contact & devis</h2>
-        <p className="muted">
+      <Reveal className="mk-contact-intro">
+        <p className="overline">Contact & devis</p>
+        <h2 id="contact-title" className="mk-h2">
+          Parlons de votre projet
+        </h2>
+        <p className="mk-lead-sm">
           Abonnement Premium, licences pour votre université ou séance individuelle : écrivez-nous, nous vous répondons par
           e-mail.
         </p>
-      </div>
-      <form className="form mk-contact-form panel-card" onSubmit={submit}>
-        <div className="field-row">
+        <ul className="mk-contact-points">
+          <li>
+            <Icon name="building" className="icon icon-sm" /> Devis pour 100, 200 ou 500 enseignants
+          </li>
+          <li>
+            <Icon name="clock" className="icon icon-sm" /> Réponse sous deux jours ouvrés
+          </li>
+          <li>
+            <Icon name="shield" className="icon icon-sm" /> Paiement sur facture ou virement
+          </li>
+        </ul>
+      </Reveal>
+      <Reveal delay={0.08}>
+        <form className="form mk-contact-form" onSubmit={submit}>
+          <div className="field-row">
+            <label className="field">
+              Nom
+              <input className="input" name="name" required minLength={2} maxLength={120} autoComplete="name" />
+            </label>
+            <label className="field">
+              E-mail
+              <input className="input" name="email" type="email" required maxLength={254} autoComplete="email" />
+            </label>
+          </div>
+          <div className="field-row">
+            <label className="field">
+              <span>
+                Établissement <small>(facultatif)</small>
+              </span>
+              <input className="input" name="organization" maxLength={160} autoComplete="organization" />
+            </label>
+            <label className="field">
+              Objet
+              <select className="select" name="topic" value={topic} onChange={(e) => setTopic(e.target.value)}>
+                <option value="premium">Abonnement Premium</option>
+                <option value="universite">Contrat université (devis)</option>
+                <option value="certification">Certification</option>
+                <option value="seance">Séance individuelle</option>
+                <option value="autre">Autre demande</option>
+              </select>
+            </label>
+          </div>
           <label className="field">
-            Nom
-            <input className="input" name="name" required minLength={2} maxLength={120} autoComplete="name" />
+            Message
+            <textarea className="textarea" name="message" required minLength={10} maxLength={4000} rows={5} />
           </label>
-          <label className="field">
-            E-mail
-            <input className="input" name="email" type="email" required maxLength={254} autoComplete="email" />
-          </label>
-        </div>
-        <div className="field-row">
-          <label className="field">
-            <span>
-              Établissement <small>(facultatif)</small>
-            </span>
-            <input className="input" name="organization" maxLength={160} autoComplete="organization" />
-          </label>
-          <label className="field">
-            Objet
-            <select className="select" name="topic" value={topic} onChange={(e) => setTopic(e.target.value)}>
-              <option value="premium">Abonnement Premium</option>
-              <option value="universite">Contrat université (devis)</option>
-              <option value="certification">Certification</option>
-              <option value="seance">Séance individuelle</option>
-              <option value="autre">Autre demande</option>
-            </select>
-          </label>
-        </div>
-        <label className="field">
-          Message
-          <textarea className="textarea" name="message" required minLength={10} maxLength={4000} rows={4} />
-        </label>
-        <button type="submit" className="btn btn-primary" disabled={busy}>
-          Envoyer <Icon name="send" className="icon icon-sm" />
-        </button>
-        {state && <p className={state.ok ? "notice notice-ok" : "form-error"}>{state.text}</p>}
-      </form>
+          <button type="submit" className="btn btn-primary btn-lg" disabled={busy} aria-busy={busy}>
+            {busy && <span className="spinner" aria-hidden="true" />}
+            Envoyer <Icon name="send" className="icon icon-sm" />
+          </button>
+          <div role="status">{state && <p className={state.ok ? "notice notice-ok" : "form-error"}>{state.text}</p>}</div>
+        </form>
+      </Reveal>
     </section>
+  );
+}
+
+/** Aperçu du produit (décoratif) : niveau, compétences et un échange avec un agent. */
+function ProductPreview() {
+  const skills = [
+    { label: "Cours magistral", value: 72, color: "var(--skill-lecture)" },
+    { label: "Vocabulaire", value: 81, color: "var(--skill-vocab)" },
+    { label: "Interaction", value: 58, color: "var(--skill-interaction)" },
+    { label: "Recherche", value: 66, color: "var(--skill-research)" },
+  ];
+  return (
+    <div className="mk-preview" aria-hidden="true">
+      <div className="mk-preview-window">
+        <div className="mk-preview-bar">
+          <span />
+          <span />
+          <span />
+        </div>
+        <div className="mk-preview-body">
+          <div className="mk-preview-level">
+            <small>Niveau indicatif</small>
+            <div>
+              <span className="cefr cefr-b2 cefr-lg">B2</span>
+              <span className="mk-preview-target">
+                <Icon name="arrowRight" className="icon icon-xs" /> C1
+              </span>
+            </div>
+          </div>
+          <div className="mk-preview-skills">
+            {skills.map((s) => (
+              <div key={s.label}>
+                <span>{s.label}</span>
+                <span className="mk-preview-track">
+                  <span style={{ width: `${s.value}%`, background: s.color }} />
+                </span>
+                <b>{s.value}</b>
+              </div>
+            ))}
+          </div>
+          <div className="mk-preview-chat">
+            <p className="mk-preview-user">How do I announce the plan of my lecture?</p>
+            <p className="mk-preview-ai">
+              <span className="pill pill-ai">
+                <Icon name="sparkle" className="icon icon-xs" /> IA
+              </span>
+              Try: “Today we’ll look at three points. First…”
+            </p>
+          </div>
+        </div>
+      </div>
+      <div className="mk-preview-local">
+        <span className="flag-dz" />
+        <div>
+          <strong>Une solution locale pour un défi national</strong>
+          <small>Pensée pour et avec les universités algériennes.</small>
+        </div>
+      </div>
+    </div>
   );
 }
 
 export function LandingPage() {
   const { user, openAccount } = useApp();
   const [topic, setTopic] = useState("premium");
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   function choose(plan: Plan) {
     if (plan.action === "register") {
@@ -179,13 +263,16 @@ export function LandingPage() {
     document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
   }
 
+  const mainPlans = PLANS.slice(0, 3);
+  const extraPlans = PLANS.slice(3);
+
   return (
     <div className="marketing">
-      <header className="mk-nav">
+      <header className={`mk-nav${scrolled ? " is-scrolled" : ""}`}>
         <div className="mk-nav-inner">
-          <BrandLink dark />
+          <BrandLink />
           <nav className="mk-links" aria-label="Navigation principale">
-            <a href="#top" className="is-current">
+            <a href="#top" aria-current="page">
               Accueil
             </a>
             <a href="#specialisations">Formations</a>
@@ -197,11 +284,11 @@ export function LandingPage() {
           <div className="mk-actions">
             {user ? (
               <Link to="/tableau-de-bord" className="btn btn-primary btn-sm">
-                Mon tableau de bord
+                Mon tableau de bord <Icon name="arrowRight" className="icon icon-sm" />
               </Link>
             ) : (
               <>
-                <button type="button" className="btn btn-sm mk-btn-outline" onClick={() => openAccount("login")}>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={() => openAccount("login")}>
                   Se connecter
                 </button>
                 <button type="button" className="btn btn-primary btn-sm" onClick={() => openAccount("register")}>
@@ -214,119 +301,122 @@ export function LandingPage() {
       </header>
 
       <main id="main">
-        <section className="mk-hero" id="top">
-          <div className="mk-hero-copy">
-            <p className="mk-pill">
-              <Icon name="grad" className="icon icon-sm" /> La plateforme d’anglais académique pour les professeurs universitaires
-            </p>
-            <h1>
-              Maîtrisez l’anglais académique,
-              <br />
-              <span>boostez votre carrière</span>
-            </h1>
-            <p className="mk-lead">
-              Une plateforme complète, conçue pour les enseignants universitaires algériens qui veulent enseigner, publier et
-              collaborer à l’international.
-            </p>
-            <ul className="mk-features">
-              {FEATURES.map((f) => (
-                <li key={f.title}>
-                  <Icon name={f.icon} />
-                  <span>
-                    <strong>{f.title}</strong>
-                    <small>{f.text}</small>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <div className="cta-row">
-              <Link to={user ? "/tableau-de-bord" : "/profil"} className="btn btn-primary btn-lg">
-                Commencer maintenant <Icon name="arrowRight" className="icon icon-sm" />
-              </Link>
-              <a href="#outils" className="btn btn-outline btn-lg">
-                <Icon name="play" className="icon icon-sm" /> Découvrir la plateforme
-              </a>
-            </div>
-          </div>
-          <div className="mk-hero-visual" aria-hidden="true">
-            <NetworkArt className="mk-hero-art" />
-            <p className="mk-script">
-              From French System
-              <br />
-              to Global Opportunities
-            </p>
-            <div className="mk-hero-card">
-              <span className="flag-dz" />
-              <div>
-                <strong>Une solution locale pour un défi national</strong>
-                <small>Pensée pour et avec les universités algériennes.</small>
+        {/* ---------- Hero ---------- */}
+        <section className="mk-hero" id="top" aria-labelledby="hero-title">
+          <div className="mk-hero-inner">
+            <div className="mk-hero-copy">
+              <p className="mk-kicker">
+                <Icon name="grad" className="icon icon-sm" /> La plateforme d’anglais académique des universitaires
+              </p>
+              <h1 id="hero-title" className="mk-display">
+                Maîtrisez l’anglais académique, <em>boostez votre carrière.</em>
+              </h1>
+              <p className="mk-lead">
+                Une plateforme complète, conçue pour les enseignants universitaires algériens qui veulent enseigner, publier et
+                collaborer à l’international.
+              </p>
+              <div className="mk-hero-actions">
+                <Link to={user ? "/tableau-de-bord" : "/profil"} className="btn btn-gold btn-lg">
+                  Commencer maintenant <Icon name="arrowRight" className="icon icon-sm" />
+                </Link>
+                <a href="#outils" className="btn btn-on-ink btn-lg">
+                  <Icon name="play" className="icon icon-sm" /> Découvrir la plateforme
+                </a>
               </div>
+              <p className="mk-script">From French System to Global Opportunities</p>
             </div>
+            <ProductPreview />
           </div>
+          <ul className="mk-facts">
+            {FEATURES.map((f) => (
+              <li key={f.title}>
+                <Icon name={f.icon} />
+                <span>
+                  <strong>{f.title}</strong>
+                  <small>{f.text}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
         </section>
 
+        {/* ---------- Spécialisations ---------- */}
         <section className="mk-section" id="specialisations" aria-labelledby="spec-title">
-          <div className="mk-section-head">
-            <div>
-              <h2 id="spec-title">Nos spécialisations</h2>
-              <p className="muted">Choisissez votre domaine et accédez à un parcours sur mesure.</p>
-            </div>
-          </div>
+          <Reveal className="mk-section-head">
+            <p className="overline">Formations</p>
+            <h2 id="spec-title" className="mk-h2">
+              Nos spécialisations
+            </h2>
+            <p className="mk-lead-sm">Choisissez votre domaine et accédez à un parcours sur mesure.</p>
+          </Reveal>
           <div className="mk-spec-grid">
-            {SPECIALTIES.map((s) => (
-              <Link key={s.title} to={`/profil?domain=${s.domain}`} className={`mk-spec tone-${s.tone}`}>
-                <span className="mk-spec-icon">
-                  <Icon name={s.icon} />
-                </span>
-                <strong>{s.title}</strong>
-                <p>{s.text}</p>
-                <Icon name="arrowRight" className="icon icon-sm mk-spec-arrow" />
-              </Link>
+            {SPECIALTIES.map((s, i) => (
+              <Reveal key={s.title} delay={i * 0.05}>
+                <Link to={`/profil?domain=${s.domain}`} className={`mk-spec tone-${s.tone}`}>
+                  <span className="mk-spec-index tabular">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="mk-spec-icon" aria-hidden="true">
+                    <Icon name={s.icon} />
+                  </span>
+                  <strong>{s.title}</strong>
+                  <p>{s.text}</p>
+                  <span className="mk-spec-cta">
+                    Choisir ce parcours <Icon name="arrowRight" className="icon icon-sm" />
+                  </span>
+                </Link>
+              </Reveal>
             ))}
           </div>
         </section>
 
+        {/* ---------- Outils IA ---------- */}
         <section className="mk-section mk-tools" id="outils" aria-labelledby="tools-title">
-          <div className="mk-section-head">
-            <div>
-              <h2 id="tools-title">Des outils IA pour enseigner en anglais</h2>
-              <p className="muted">Un coach oral 3D et des agents spécialisés, utilisables dès aujourd’hui.</p>
-            </div>
-          </div>
+          <Reveal className="mk-section-head">
+            <p className="overline">Outils IA</p>
+            <h2 id="tools-title" className="mk-h2">
+              Des outils IA pour enseigner en anglais
+            </h2>
+            <p className="mk-lead-sm">Un coach oral 3D et des agents spécialisés, utilisables dès aujourd’hui.</p>
+          </Reveal>
           <div className="mk-tools-grid">
             {[
               { icon: "mic" as IconName, title: "Speaking 3D", text: "Entraînement oral avec dictée vocale et voix du coach." },
               { icon: "pen" as IconName, title: "Recherche & publication", text: "Abstracts, soutenance, réponses aux relecteurs." },
-              { icon: "quiz" as IconName, title: "Quiz", text: "Exercices de vocabulaire et de signposting, avec correction." },
-              { icon: "layers" as IconName, title: "Séance amphi", text: "Plan de cours, transitions, mini-évaluations." },
-            ].map((t) => (
-              <div key={t.title} className="mk-tool">
-                <span className="mk-tool-icon">
+              { icon: "listChecks" as IconName, title: "Quiz", text: "Exercices de vocabulaire et de signposting, avec correction." },
+              { icon: "presentation" as IconName, title: "Séance amphi", text: "Plan de cours, transitions, mini-évaluations." },
+            ].map((t, i) => (
+              <Reveal key={t.title} delay={i * 0.05} className={`mk-tool${i === 0 ? " is-featured" : ""}`}>
+                <span className="mk-tool-icon" aria-hidden="true">
                   <Icon name={t.icon} />
                 </span>
                 <strong>{t.title}</strong>
                 <p>{t.text}</p>
-              </div>
+              </Reveal>
             ))}
           </div>
+          <p className="mk-ai-note">
+            <Icon name="shield" className="icon icon-sm" /> L’IA tourne sur nos serveurs : vos messages ne sont ni transmis à un
+            tiers ni utilisés pour entraîner un modèle.
+          </p>
         </section>
 
+        {/* ---------- Tarifs ---------- */}
         <section className="mk-band" id="tarifs" aria-labelledby="pricing-title">
           <div className="mk-section">
-            <div className="mk-section-head">
-              <div>
-                <h2 id="pricing-title">Nos formules d’abonnement</h2>
-                <p className="muted">Choisissez la formule qui correspond à vos objectifs.</p>
-              </div>
-            </div>
+            <Reveal className="mk-section-head is-center">
+              <p className="overline">Tarifs</p>
+              <h2 id="pricing-title" className="mk-h2">
+                Nos formules d’abonnement
+              </h2>
+              <p className="mk-lead-sm">Choisissez la formule qui correspond à vos objectifs.</p>
+            </Reveal>
             <div className="mk-pricing">
-              {PLANS.map((plan) => (
-                <article key={plan.name} className={`mk-plan${plan.highlight ? " is-highlight" : ""}`}>
+              {mainPlans.map((plan, i) => (
+                <Reveal key={plan.name} delay={i * 0.06} className={`mk-plan${plan.highlight ? " is-highlight" : ""}`}>
                   <div className="mk-plan-head">
                     <strong>{plan.name}</strong>
-                    {plan.tag && <span className={`badge ${plan.highlight ? "badge-accent" : ""}`}>{plan.tag}</span>}
+                    {plan.tag && <span className={`pill ${plan.highlight ? "pill-gold" : ""}`}>{plan.tag}</span>}
                   </div>
-                  <p className="mk-price">
+                  <p className="mk-price tabular">
                     {plan.price} {plan.unit && <small>{plan.unit}</small>}
                   </p>
                   <ul>
@@ -339,36 +429,75 @@ export function LandingPage() {
                   {plan.soon && <p className="mk-soon">Ouverture des examens prochainement</p>}
                   <button
                     type="button"
-                    className={`btn btn-sm btn-block ${plan.highlight ? "btn-primary" : "btn-outline"}`}
+                    className={`btn btn-block ${plan.highlight ? "btn-gold" : "btn-secondary"}`}
                     onClick={() => choose(plan)}
                   >
                     {plan.cta}
                   </button>
-                </article>
+                </Reveal>
               ))}
             </div>
-            <p className="mk-note muted">
-              Paiement sur facture ou virement : votre formule est activée par notre équipe après confirmation.
-            </p>
+            <div className="mk-extras">
+              {extraPlans.map((plan) => (
+                <Reveal key={plan.name} className="mk-extra">
+                  <div className="mk-extra-copy">
+                    <div className="mk-plan-head">
+                      <strong>{plan.name}</strong>
+                      {plan.tag && <span className="pill">{plan.tag}</span>}
+                    </div>
+                    <p className="mk-extra-features">{plan.features.join(" · ")}</p>
+                  </div>
+                  <p className="mk-price tabular">
+                    {plan.price} {plan.unit && <small>{plan.unit}</small>}
+                  </p>
+                  <button type="button" className="btn btn-secondary" onClick={() => choose(plan)}>
+                    {plan.cta} <Icon name="arrowRight" className="icon icon-sm" />
+                  </button>
+                </Reveal>
+              ))}
+            </div>
+            <p className="mk-note">Paiement sur facture ou virement : votre formule est activée par notre équipe après confirmation.</p>
           </div>
         </section>
 
+        {/* ---------- Pourquoi ---------- */}
         <section className="mk-section mk-why" id="pourquoi" aria-labelledby="why-title">
-          <div className="mk-why-intro">
-            <h2 id="why-title">Pourquoi choisir TeachInEnglish ?</h2>
-            <p className="muted">Une approche innovante et adaptée à vos besoins.</p>
-          </div>
-          {WHY.map((w) => (
-            <div key={w.title} className="mk-why-item">
-              <span className="mk-why-icon">
-                <Icon name={w.icon} />
-              </span>
-              <div>
+          <Reveal className="mk-section-head">
+            <p className="overline">À propos</p>
+            <h2 id="why-title" className="mk-h2">
+              Pourquoi choisir TeachInEnglish ?
+            </h2>
+            <p className="mk-lead-sm">Une approche innovante et adaptée à vos besoins.</p>
+          </Reveal>
+          <div className="mk-why-grid">
+            {WHY.map((w, i) => (
+              <Reveal key={w.title} delay={i * 0.05} className="mk-why-item">
+                <span className="mk-why-icon" aria-hidden="true">
+                  <Icon name={w.icon} />
+                </span>
                 <strong>{w.title}</strong>
-                <p className="muted">{w.text}</p>
-              </div>
+                <p>{w.text}</p>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------- Appel final ---------- */}
+        <section className="mk-final" aria-labelledby="final-title">
+          <Reveal className="mk-final-inner">
+            <h2 id="final-title" className="mk-h2">
+              Prêt à enseigner en anglais avec assurance ?
+            </h2>
+            <p>Commencez par le test de positionnement : 6 minutes pour connaître votre niveau et obtenir votre parcours.</p>
+            <div className="mk-hero-actions">
+              <Link to={user ? "/tableau-de-bord" : "/profil"} className="btn btn-gold btn-lg">
+                Passer le test gratuit <Icon name="arrowRight" className="icon icon-sm" />
+              </Link>
+              <a href="#contact" className="btn btn-on-ink btn-lg">
+                Demander un devis université
+              </a>
             </div>
-          ))}
+          </Reveal>
         </section>
 
         <ContactSection topic={topic} setTopic={setTopic} />
@@ -380,19 +509,19 @@ export function LandingPage() {
             <BrandLink dark />
             <p className="mk-footer-text">L’anglais académique pour les universités algériennes.</p>
           </div>
-          <div>
+          <nav aria-label="Liens rapides">
             <strong>Liens rapides</strong>
             <a href="#top">Accueil</a>
             <a href="#specialisations">Formations</a>
             <a href="#outils">Outils IA</a>
             <a href="#tarifs">Tarifs</a>
-          </div>
-          <div>
+          </nav>
+          <nav aria-label="Plateforme">
             <strong>Plateforme</strong>
             <Link to="/profil">Test de niveau</Link>
             <Link to="/bibliotheque">Bibliothèque terminologique</Link>
             <a href="#contact">Contact</a>
-          </div>
+          </nav>
         </div>
         <div className="mk-footer-bottom">
           <span>© {new Date().getFullYear()} TeachInEnglish. Tous droits réservés.</span>
