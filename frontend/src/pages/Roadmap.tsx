@@ -1,14 +1,10 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { AppShell } from "../components/AppShell";
+import { SKILL_LABELS } from "../lib/skills";
 import { useApp } from "../state/AppContext";
 
-export const SKILL_LABELS: Record<string, string> = {
-  amphi: "Cours magistral & signposting",
-  vocab: "Vocabulaire scientifique",
-  interaction: "Interaction étudiants",
-  recherche: "Recherche & diffusion",
-};
+export { SKILL_LABELS };
 
 const CEFR_HINT: Record<string, string> = {
   A2: "Bases à consolider avant d’enseigner en anglais.",

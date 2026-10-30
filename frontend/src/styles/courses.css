@@ -514,3 +514,9 @@ a.lesson-link:hover {
   width: 40px;
   height: 40px;
 }
+
+/* Couvertures (déplacées depuis dashboard.css ; refonte en phase 3). */
+.cover-0 { background: linear-gradient(135deg, #2f4bd8, #0e7490); }
+.cover-1 { background: linear-gradient(135deg, #6d28d9, #2f4bd8); }
+.cover-2 { background: linear-gradient(135deg, #0e1a33, #2f4bd8); }
+.cover-3 { background: linear-gradient(135deg, #0f7a5a, #0e7490); }
