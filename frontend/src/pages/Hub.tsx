@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AppShell, PageHeader } from "../components/AppShell";
 import { Icon, type IconName } from "../components/Icon";
-import { AGENT_ICONS, promptForTerm } from "../data/agents";
+import { agentIcon, promptForTerm } from "../data/agents";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 import type { Term } from "../types";
@@ -29,7 +29,7 @@ export function ToolsPage() {
         {catalog.agents.map((agent) => (
           <button key={agent.id} type="button" className="agent-card panel-card" onClick={() => open(agent.id)}>
             <span className="agent-card-icon" aria-hidden="true">
-              {AGENT_ICONS[agent.id] ?? "✦"}
+              <Icon name={agentIcon(agent.id)} />
             </span>
             <strong>{agent.name}</strong>
             <span className="muted">{agent.description}</span>

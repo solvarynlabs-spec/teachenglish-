@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { AppShell, PageHeader } from "../components/AppShell";
-import { Icon } from "../components/Icon";
+import { Icon, type IconName } from "../components/Icon";
 import { api } from "../lib/api";
 import { useSpeechSynthesis } from "../lib/speech";
 import { useApp } from "../state/AppContext";
@@ -13,12 +13,12 @@ const STATUS_LABEL: Record<CourseSummary["status"], string> = {
   completed: "Terminé",
 };
 
-const COVER_GLYPH: Record<string, string> = {
-  transversal: "▤",
-  medecine: "✚",
-  ingenierie: "⚙",
-  sciences: "⚛",
-  "sciences-sociales": "◎",
+const COURSE_GROUP_ICONS: Record<string, IconName> = {
+  transversal: "presentation",
+  medecine: "stetho",
+  ingenierie: "cog",
+  sciences: "atom",
+  "sciences-sociales": "landmark",
 };
 
 function pct(done: number, total: number) {
@@ -76,7 +76,7 @@ export function CoursesPage() {
               <Link to={`/cours/${course.id}`} className={`course-cover cover-${course.cover % 4}`} aria-label={course.title}>
                 <span className="badge badge-accent">{course.group_label}</span>
                 <span className="course-glyph" aria-hidden="true">
-                  {COVER_GLYPH[course.group] ?? "✦"}
+                  <Icon name={COURSE_GROUP_ICONS[course.group] ?? "bookText"} />
                 </span>
               </Link>
               <div className="course-body">

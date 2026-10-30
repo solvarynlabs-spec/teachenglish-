@@ -513,3 +513,8 @@ a.stat-card:hover {
     grid-template-columns: 1fr;
   }
 }
+
+.module-glyph .icon {
+  width: 32px;
+  height: 32px;
+}

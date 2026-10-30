@@ -4,6 +4,7 @@ import { initials } from "../lib/profile";
 import { useApp } from "../state/AppContext";
 import { LogoMark, MonumentArt } from "./Art";
 import { Icon, type IconName } from "./Icon";
+import { PageTransition } from "./ui/motion";
 
 type NavItem = { to: string; label: string; icon: IconName };
 
@@ -186,7 +187,7 @@ export function AppShell({ children, wide = false }: { children: ReactNode; wide
       <div className="app-main">
         <Topbar onMenu={() => setMenuOpen(true)} />
         <main id="main" className={`app-content${wide ? " is-wide" : ""}`}>
-          {children}
+          <PageTransition id={pathname}>{children}</PageTransition>
         </main>
       </div>
     </div>

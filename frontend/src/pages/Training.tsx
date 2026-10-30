@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type
 import { Link, useSearchParams } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { AppShell } from "../components/AppShell";
-import { AGENT_ICONS, COACH_SHORTCUTS, SUGGESTIONS, promptForTerm } from "../data/agents";
+import { COACH_SHORTCUTS, SUGGESTIONS, agentIcon, promptForTerm } from "../data/agents";
 import { ApiError, api, streamChat } from "../lib/api";
 import { initAvatar } from "../lib/avatar";
 import { renderMarkdown, stripMarkdown } from "../lib/markdown";
@@ -296,7 +296,7 @@ export function TrainingPage() {
               onClick={() => selectAgent(a.id)}
             >
               <span className="agent-icon" aria-hidden="true">
-                {AGENT_ICONS[a.id] ?? "✦"}
+                <Icon name={agentIcon(a.id)} />
               </span>
               {a.name}
             </button>

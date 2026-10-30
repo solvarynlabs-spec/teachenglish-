@@ -13,7 +13,7 @@
 ## AI review queue
 - Queue list of AI-scored submissions: student, task, AI score, confidence label (High / Medium / Low — text, not just color), status.
 - Detail view: student work left, AI annotations right. Actions: `Approve`, `Edit score`, `Rewrite feedback`. Edited items show "Reviewed by Prof. {name}".
-- Low-confidence items sorted first and marked with `Warning` icon + "Needs review".
+- Low-confidence items sorted first and marked with `TriangleAlert` icon + "Needs review".
 
 ## Assignment builder
 - Multi-step (Details → Content → AI settings → Publish) with step indicator and back navigation; autosave drafts.
