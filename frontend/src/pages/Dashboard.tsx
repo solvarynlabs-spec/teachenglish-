@@ -6,16 +6,11 @@ import { AppShell } from "../components/AppShell";
 import { Icon, type IconName } from "../components/Icon";
 import { agentIcon } from "../data/agents";
 import { api } from "../lib/api";
-import { initials } from "../lib/profile";
+import { initials, nextLevel } from "../lib/profile";
 import { useApp } from "../state/AppContext";
 import type { CourseSummary, DiagnosticResult, Organization, Progress, Usage } from "../types";
 
-const LEVELS = ["A2", "B1", "B2", "C1", "C2"];
-
-export function nextLevel(cefr?: string) {
-  const i = cefr ? LEVELS.indexOf(cefr) : -1;
-  return i >= 0 && i < LEVELS.length - 1 ? LEVELS[i + 1] : undefined;
-}
+export { nextLevel };
 
 /** Anneau de progression (SVG). */
 export function Ring({ value, label, size = 112 }: { value: number; label?: string; size?: number }) {
