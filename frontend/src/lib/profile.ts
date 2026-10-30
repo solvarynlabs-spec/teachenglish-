@@ -2,6 +2,14 @@ import type { DiagnosticResult, JourneyStep, LocalProfile, ServerProfile } from 
 
 export const STORAGE_KEY = "teachinenglish_profile";
 
+export const LEVELS = ["A2", "B1", "B2", "C1", "C2"];
+
+/** Niveau CECRL visé après le niveau actuel (aucun au-delà de C2). */
+export function nextLevel(cefr?: string) {
+  const i = cefr ? LEVELS.indexOf(cefr) : -1;
+  return i >= 0 && i < LEVELS.length - 1 ? LEVELS[i + 1] : undefined;
+}
+
 /** Ancien format (frontend JS) : diagnostic.skillScores en camelCase. */
 type LegacyDiagnostic = Omit<DiagnosticResult, "skill_scores"> & { skillScores?: Record<string, number> };
 

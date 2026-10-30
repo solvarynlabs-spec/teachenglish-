@@ -47,6 +47,8 @@ import {
   Mic,
   Microscope,
   NotebookText,
+  PanelLeftClose,
+  PanelLeftOpen,
   PenLine,
   Pilcrow,
   Play,
@@ -152,6 +154,8 @@ const ICONS = {
   lock: Lock,
   star: Star,
   zap: Zap,
+  sidebarClose: PanelLeftClose,
+  sidebarOpen: PanelLeftOpen,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

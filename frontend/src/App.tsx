@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, type ComponentType } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AccountDialog } from "./components/AccountDialog";
+import { pageTitle } from "./lib/routes";
 import { useApp } from "./state/AppContext";
 
 /** Pages chargées à la demande : chaque route n'embarque que son propre code. */
@@ -27,28 +28,6 @@ const RoadmapPage = page(() => import("./pages/Roadmap"), "RoadmapPage");
 const SettingsPage = page(() => import("./pages/Settings"), "SettingsPage");
 const TrainingPage = page(() => import("./pages/Training"), "TrainingPage");
 
-const TITLES: Record<string, string> = {
-  "/": "Anglais pédagogique universitaire",
-  "/tableau-de-bord": "Tableau de bord",
-  "/cours": "Mes cours",
-  "/outils-ia": "Outils IA",
-  "/test-de-niveau": "Test de niveau",
-  "/bibliotheque": "Bibliothèque terminologique",
-  "/certifications": "Mes certifications",
-  "/messagerie": "Messagerie",
-  "/calendrier": "Calendrier",
-  "/mon-universite": "Mon université",
-  "/parametres": "Paramètres",
-  "/profil": "Votre profil",
-  "/diagnostic": "Test de positionnement",
-  "/feuille-de-route": "Feuille de route",
-  "/formation": "Espace de formation",
-  "/admin": "Administration",
-  "/confidentialite": "Politique de confidentialité",
-  "/verifier-email": "Confirmation de l’adresse e-mail",
-  "/reinitialiser-mot-de-passe": "Nouveau mot de passe",
-};
-
 /** « Test de niveau » : la feuille de route si un diagnostic existe, sinon le test. */
 function LevelTestRoute() {
   const { profile } = useApp();
@@ -60,8 +39,7 @@ export function App() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const title = TITLES[pathname] ?? (pathname.startsWith("/cours/") ? "Mes cours" : "Anglais pédagogique");
-    document.title = `TeachInEnglish — ${title}`;
+    document.title = `TeachInEnglish — ${pageTitle(pathname)}`;
     window.scrollTo({ top: 0 });
   }, [pathname]);
 
