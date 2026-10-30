@@ -18,7 +18,7 @@ body {
   color: var(--text);
   font-family: var(--font);
   font-size: var(--fs-md);
-  line-height: 1.5;
+  line-height: 1.6;
   background: var(--bg-0);
   -webkit-font-smoothing: antialiased;
 }
@@ -28,9 +28,12 @@ h2,
 h3,
 h4 {
   margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   color: var(--text);
+  text-wrap: balance;
 }
 
 p {
@@ -132,7 +135,8 @@ textarea {
   padding: 0 var(--sp-5);
   border-radius: var(--radius-md);
   border: 1px solid transparent;
-  font-weight: 600;
+  font-family: var(--font-heading);
+  font-weight: 500;
   font-size: var(--fs-sm);
   text-decoration: none;
   cursor: pointer;
@@ -157,7 +161,7 @@ textarea {
 .btn-primary {
   color: #fff;
   background: var(--primary);
-  box-shadow: 0 1px 2px rgba(29, 91, 255, 0.25);
+  box-shadow: 0 1px 2px rgba(29, 78, 216, 0.25);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -330,19 +334,19 @@ textarea {
 }
 
 .badge-success {
-  border-color: #bfe9cf;
+  border-color: var(--success-line);
   background: var(--success-soft);
   color: var(--success);
 }
 
 .badge-danger {
-  border-color: #f7c9cb;
+  border-color: var(--danger-line);
   background: var(--danger-soft);
   color: var(--danger);
 }
 
 .badge-warning {
-  border-color: #fde2b0;
+  border-color: var(--warning-line);
   background: var(--warning-soft);
   color: var(--warning);
 }
@@ -377,7 +381,7 @@ textarea {
 }
 
 .meter-success > span {
-  background: linear-gradient(90deg, #10b981, #19b8e0);
+  background: var(--success);
 }
 
 /* ---------- Dialogue ---------- */

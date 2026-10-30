@@ -289,13 +289,13 @@
 .tone-blue .mk-spec-icon, .tone-blue .mk-spec-arrow { color: var(--primary); }
 .tone-blue .mk-spec-icon { background: var(--primary-50); }
 .tone-green { background: linear-gradient(180deg, #effbf6, #fff); }
-.tone-green .mk-spec-icon, .tone-green .mk-spec-arrow { color: #059669; }
+.tone-green .mk-spec-icon, .tone-green .mk-spec-arrow { color: var(--skill-interaction); }
 .tone-green .mk-spec-icon { background: #dcf7ea; }
 .tone-purple { background: linear-gradient(180deg, #f6f2ff, #fff); }
 .tone-purple .mk-spec-icon, .tone-purple .mk-spec-arrow { color: var(--purple); }
 .tone-purple .mk-spec-icon { background: #ede5ff; }
 .tone-orange { background: linear-gradient(180deg, #fff7ed, #fff); }
-.tone-orange .mk-spec-icon, .tone-orange .mk-spec-arrow { color: #ea580c; }
+.tone-orange .mk-spec-icon, .tone-orange .mk-spec-arrow { color: var(--skill-research); }
 .tone-orange .mk-spec-icon { background: #ffedd5; }
 
 .mk-tools {

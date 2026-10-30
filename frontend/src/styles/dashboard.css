@@ -149,8 +149,8 @@ a.stat-card:hover {
 
 .stat-icon.tone-blue { background: var(--primary-50); color: var(--primary); }
 .stat-icon.tone-purple { background: #f1ebff; color: var(--purple); }
-.stat-icon.tone-green { background: #e5f8f0; color: #059669; }
-.stat-icon.tone-orange { background: #fff1e5; color: #ea580c; }
+.stat-icon.tone-green { background: #e5f8f0; color: var(--skill-interaction); }
+.stat-icon.tone-orange { background: #fff1e5; color: var(--skill-research); }
 
 .stat-big {
   display: flex;
@@ -290,11 +290,11 @@ a.stat-card:hover {
 .tool-card.tone-blue .tool-icon, .tool-card.tone-blue .tool-cta { background: var(--primary); }
 .tool-card.tone-blue li .icon { color: var(--primary); }
 .tool-card.tone-green { background: #f3fcf8; border-color: #c8efdd; }
-.tool-card.tone-green .tool-icon, .tool-card.tone-green .tool-cta { background: #10b981; }
-.tool-card.tone-green li .icon { color: #10b981; }
+.tool-card.tone-green .tool-icon, .tool-card.tone-green .tool-cta { background: var(--skill-interaction); }
+.tool-card.tone-green li .icon { color: var(--skill-interaction); }
 .tool-card.tone-orange { background: #fffaf3; border-color: #fde4c4; }
-.tool-card.tone-orange .tool-icon, .tool-card.tone-orange .tool-cta { background: #f97316; }
-.tool-card.tone-orange li .icon { color: #f97316; }
+.tool-card.tone-orange .tool-icon, .tool-card.tone-orange .tool-cta { background: var(--skill-research); }
+.tool-card.tone-orange li .icon { color: var(--skill-research); }
 
 /* ---------- Progression ---------- */
 

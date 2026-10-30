@@ -8,7 +8,7 @@ import { AGENT_ICONS } from "../data/agents";
 import { api } from "../lib/api";
 import { initials } from "../lib/profile";
 import { useApp } from "../state/AppContext";
-import type { DiagnosticResult, Organization, Progress, Usage } from "../types";
+import type { CourseSummary, DiagnosticResult, Organization, Progress, Usage } from "../types";
 
 const LEVELS = ["A2", "B1", "B2", "C1", "C2"];
 
@@ -122,6 +122,17 @@ export function DashboardPage() {
   const [history, setHistory] = useState<DiagnosticResult[]>([]);
   const [usage, setUsage] = useState<Usage | null>(null);
   const [org, setOrg] = useState<Organization | null>(null);
+  const [courses, setCourses] = useState<CourseSummary[] | null>(null);
+
+  useEffect(() => {
+    api.courses().then((res) => setCourses(res.courses), () => undefined);
+  }, [user]);
+
+  const courseStats = courses && {
+    done: courses.reduce((n, c) => n + c.completed, 0),
+    total: courses.reduce((n, c) => n + c.lessons_count, 0),
+    started: courses.filter((c) => c.status !== "not_started").length,
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -206,11 +217,20 @@ export function DashboardPage() {
                 </>
               )}
             </StatCard>
-            <StatCard icon="sparkle" title="Activité" tone="purple">
-              <p className="stat-big">{progress ? progress.total_messages : "—"}</p>
-              <small className="stat-foot">
-                {progress ? `messages · ${progress.active_days} jour(s) actif(s)` : "Connectez-vous pour suivre votre activité"}
-              </small>
+            <StatCard icon="book" title="Mes cours" tone="purple" to="/cours">
+              {courseStats ? (
+                <>
+                  <p className="stat-big">
+                    {courseStats.done} <small>/ {courseStats.total} leçons</small>
+                  </p>
+                  <div className="meter">
+                    <span style={{ width: `${courseStats.total ? (courseStats.done / courseStats.total) * 100 : 0}%` }} />
+                  </div>
+                  <small className="stat-foot">{courseStats.started} cours commencé(s)</small>
+                </>
+              ) : (
+                <p className="stat-big">—</p>
+              )}
             </StatCard>
             <StatCard icon="clock" title="Quota du jour" tone="green">
               {usage ? (

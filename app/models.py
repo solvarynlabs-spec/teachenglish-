@@ -157,6 +157,23 @@ class DiagnosticAttempt(Base):
     result_id: Mapped[int | None] = mapped_column(ForeignKey("diagnostic_results.id", ondelete="SET NULL"))
 
 
+class LessonProgress(Base):
+    """A learner's state on one lesson of a course (content lives in app/data/courses*.py)."""
+
+    __tablename__ = "lesson_progress"
+    __table_args__ = (UniqueConstraint("user_id", "course_id", "lesson_id", name="uq_lesson_progress"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    course_id: Mapped[str] = mapped_column(String(64))
+    lesson_id: Mapped[str] = mapped_column(String(64))
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    best_score: Mapped[int | None] = mapped_column(Integer)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
 class Message(Base):
     __tablename__ = "messages"
     __table_args__ = (Index("idx_messages_conversation", "conversation_id", "id"),)

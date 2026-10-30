@@ -12,6 +12,7 @@ import "./styles/shell.css";
 import "./styles/dashboard.css";
 import "./styles/marketing.css";
 import "./styles/pages.css";
+import "./styles/courses.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

@@ -195,3 +195,64 @@ export type ChatEvent =
   | { type: "delta"; content: string }
   | ({ type: "done"; reply: string } & ChatMeta)
   | { type: "error"; detail: string };
+
+export type LessonStatus = "locked" | "available" | "in_progress" | "completed";
+
+export type CourseSummary = {
+  id: string;
+  title: string;
+  title_fr: string;
+  group: string;
+  group_label: string;
+  level: string;
+  summary: string;
+  cover: number;
+  lessons_count: number;
+  minutes_total: number;
+  completed: number;
+  status: "not_started" | "in_progress" | "completed";
+  next_lesson_id: string | null;
+  recommended: boolean;
+};
+
+export type CourseDetail = CourseSummary & {
+  lessons: { id: string; title: string; minutes: number; status: LessonStatus; best_score: number | null }[];
+};
+
+export type Lesson = {
+  course_id: string;
+  course_title: string;
+  index: number;
+  total: number;
+  status: LessonStatus;
+  best_score: number | null;
+  previous_lesson_id: string | null;
+  next_lesson_id: string | null;
+  pass_score: number;
+  id: string;
+  title: string;
+  minutes: number;
+  objectives: string[];
+  intro: string;
+  vocabulary: { en: string; fr: string; note: string }[];
+  phrases: { en: string; usage: string }[];
+  example: { title: string; text: string };
+  pitfalls: string[];
+  practice: { agent: string; prompt: string };
+  exercises: { id: string; prompt: string; choices: { id: string; text: string }[] }[];
+};
+
+export type LessonResult = {
+  score: number;
+  passed: boolean;
+  pass_score: number;
+  saved: boolean;
+  corrections: {
+    id: string;
+    correct: boolean;
+    your_answer: string | null;
+    correct_choice: string;
+    correct_answer: string;
+    explanation: string;
+  }[];
+};
