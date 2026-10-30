@@ -1,15 +1,27 @@
 import { Link } from "react-router-dom";
 import { initials } from "../lib/profile";
 import { useApp } from "../state/AppContext";
-import { BrandLink } from "./AppShell";
-import { Icon } from "./Icon";
+
+export function Brand({ subtitle = "Algérie · Enseignement supérieur" }: { subtitle?: string }) {
+  return (
+    <Link to="/" className="brand" aria-label="TeachInEnglish — accueil">
+      <span className="brand-mark" aria-hidden="true">
+        TI
+      </span>
+      <span className="brand-copy">
+        <strong>TeachInEnglish</strong>
+        <small>{subtitle}</small>
+      </span>
+    </Link>
+  );
+}
 
 export function AccountButton({ compact = false }: { compact?: boolean }) {
   const { user, profile, setAccountOpen } = useApp();
   const name = user ? user.display_name || user.email : profile?.name;
   if (!user && !compact) {
     return (
-      <button type="button" className="btn btn-primary btn-sm" onClick={() => setAccountOpen(true)}>
+      <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAccountOpen(true)}>
         Se connecter
       </button>
     );
@@ -29,19 +41,16 @@ export function AccountButton({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** Barre de navigation des pages publiques hors application (confidentialité, liens reçus par e-mail). */
 export function SiteNav() {
   return (
-    <header className="site-nav">
-      <div className="site-nav-inner">
-        <BrandLink />
-        <nav className="site-nav-actions" aria-label="Navigation principale">
-          <Link to="/formation" className="btn btn-text">
-            <Icon name="sparkle" className="icon icon-sm" /> Espace formation
-          </Link>
-          <AccountButton />
-        </nav>
-      </div>
+    <header className="site-nav glass">
+      <Brand />
+      <nav className="site-nav-actions" aria-label="Navigation principale">
+        <Link to="/formation" className="btn btn-text">
+          Espace formation
+        </Link>
+        <AccountButton />
+      </nav>
     </header>
   );
 }

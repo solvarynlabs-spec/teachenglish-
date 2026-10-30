@@ -8,7 +8,7 @@ export function PrivacyPage() {
   return (
     <PanelPage wide>
       <article className="legal">
-        <p className="overline">Données personnelles</p>
+        <p className="eyebrow">Données personnelles</p>
         <h1>Politique de confidentialité</h1>
         <p className="muted">
           Applicable à TeachInEnglish. Cadre : loi algérienne n° 18-07 du 10 juin 2018 relative à la protection des personnes

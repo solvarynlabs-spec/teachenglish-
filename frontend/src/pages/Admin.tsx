@@ -4,7 +4,7 @@ import { Icon } from "../components/Icon";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 import type { AdminOrganization, AdminUser, Plan } from "../types";
-import { PanelLoading, PanelPage, SignInRequired } from "./AccountPages";
+import { PanelPage, SignInRequired } from "./AccountPages";
 
 type Stats = Awaited<ReturnType<typeof api.adminStats>>;
 
@@ -48,9 +48,7 @@ export function AdminPage() {
     }
   }
 
-  if (!ready) return <PanelPage shell>
-        <PanelLoading />
-      </PanelPage>;
+  if (!ready) return <PanelPage shell>Chargement…</PanelPage>;
   if (!user)
     return (
       <PanelPage shell>
@@ -73,7 +71,7 @@ export function AdminPage() {
 
   return (
     <PanelPage wide shell>
-      <p className="overline">Plateforme</p>
+      <p className="eyebrow">Plateforme</p>
       <h1>Administration</h1>
       {stats && (
         <div className="progress-grid admin-stats">

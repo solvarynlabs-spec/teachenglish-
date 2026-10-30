@@ -1,39 +1,119 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { formatDate } from "../components/AccountDialog";
+import { NetworkArt } from "../components/Art";
 import { AppShell } from "../components/AppShell";
 import { Icon, type IconName } from "../components/Icon";
-import { BentoGrid, CefrBadge, ChartCard, EmptyState, Skeleton, StatTile, Tile, TileHeader } from "../components/ui";
-import { agentIcon } from "../data/agents";
+import { AGENT_ICONS } from "../data/agents";
 import { api } from "../lib/api";
-import { nextLevel } from "../lib/profile";
-import { SKILL_COLORS, SKILL_LABELS } from "../lib/skills";
+import { initials } from "../lib/profile";
 import { useApp } from "../state/AppContext";
 import type { CourseSummary, DiagnosticResult, Organization, Progress, Usage } from "../types";
 
-export { nextLevel };
+const LEVELS = ["A2", "B1", "B2", "C1", "C2"];
 
-// Recharts n'est chargé qu'à l'affichage des graphiques.
-const ScoreTrendChart = lazy(() => import("../components/charts/ProgressCharts").then((m) => ({ default: m.ScoreTrendChart })));
-const SkillBarsChart = lazy(() => import("../components/charts/ProgressCharts").then((m) => ({ default: m.SkillBarsChart })));
+export function nextLevel(cefr?: string) {
+  const i = cefr ? LEVELS.indexOf(cefr) : -1;
+  return i >= 0 && i < LEVELS.length - 1 ? LEVELS[i + 1] : undefined;
+}
 
-const TOOLS: { agent: string; title: string; text: string; points: string[]; icon: IconName; cta: string }[] = [
-  { agent: "recherche", title: "Recherche & publication", text: "Thèse, abstract, conférence", points: ["Structurer un abstract", "Répondre aux relecteurs", "Préparer la soutenance"], icon: "pen", cta: "Accéder" },
-  { agent: "enseignant", title: "Séance amphi", text: "Concevoir un cours en anglais", points: ["Plan de 20–30 min", "Formules de transition", "Mini-évaluation"], icon: "presentation", cta: "Utiliser" },
-  { agent: "speaking", title: "Speaking 3D", text: "Coach oral avec dictée", points: ["Ouvrir un cours", "Questions d’étudiants", "Voix du coach"], icon: "mic", cta: "Utiliser" },
-  { agent: "quiz", title: "Quiz", text: "Exercices corrigés", points: ["Vocabulaire de discipline", "Signposting", "Feedback immédiat"], icon: "listChecks", cta: "Créer" },
+/** Anneau de progression (SVG). */
+export function Ring({ value, label, size = 112 }: { value: number; label?: string; size?: number }) {
+  const r = 42;
+  const c = 2 * Math.PI * r;
+  const pct = Math.max(0, Math.min(100, value));
+  return (
+    <svg className="ring" width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={label ?? `${pct} %`}>
+      <defs>
+        <linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#1d5bff" />
+          <stop offset="1" stopColor="#19b8e0" />
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r={r} fill="none" stroke="var(--bg-2)" strokeWidth="9" />
+      <circle
+        cx="50"
+        cy="50"
+        r={r}
+        fill="none"
+        stroke="url(#ring-grad)"
+        strokeWidth="9"
+        strokeLinecap="round"
+        strokeDasharray={`${(pct / 100) * c} ${c}`}
+        transform="rotate(-90 50 50)"
+      />
+      <text x="50" y="56" textAnchor="middle" className="ring-text">
+        {pct}%
+      </text>
+    </svg>
+  );
+}
+
+/** Courbe de l'évolution des scores aux tests de positionnement. */
+function ScoreChart({ history }: { history: DiagnosticResult[] }) {
+  if (history.length < 2) {
+    return <p className="empty-note">Passez le test plusieurs fois pour voir l’évolution de votre niveau.</p>;
+  }
+  const points = [...history].reverse().slice(-8);
+  const w = 280;
+  const h = 90;
+  const x = (i: number) => 14 + (i * (w - 28)) / (points.length - 1);
+  const y = (score: number) => h - 14 - (score / 100) * (h - 28);
+  const path = points.map((p, i) => `${i ? "L" : "M"}${x(i)},${y(p.score)}`).join(" ");
+  return (
+    <svg className="score-chart" viewBox={`0 0 ${w} ${h + 18}`} role="img" aria-label="Évolution des scores">
+      <path d={path} fill="none" stroke="var(--primary)" strokeWidth="2.5" strokeLinejoin="round" />
+      {points.map((p, i) => (
+        <g key={i}>
+          <circle cx={x(i)} cy={y(p.score)} r="3.5" fill="#fff" stroke="var(--primary)" strokeWidth="2" />
+          <text x={x(i)} y={h + 12} textAnchor="middle" className="chart-label">
+            {p.cefr}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function StatCard({
+  icon,
+  title,
+  children,
+  to,
+  tone = "blue",
+}: {
+  icon: IconName;
+  title: string;
+  children: ReactNode;
+  to?: string;
+  tone?: string;
+}) {
+  const body = (
+    <>
+      <div className="stat-head">
+        <span className={`stat-icon tone-${tone}`}>
+          <Icon name={icon} />
+        </span>
+        <span>{title}</span>
+      </div>
+      {children}
+    </>
+  );
+  return to ? (
+    <Link to={to} className="stat-card panel-card">
+      {body}
+    </Link>
+  ) : (
+    <div className="stat-card panel-card">{body}</div>
+  );
+}
+
+const TOOLS: { agent: string; title: string; text: string; points: string[]; tone: string; icon: IconName; cta: string }[] = [
+  { agent: "recherche", title: "Recherche & publication", text: "Thèse, abstract, conférence", points: ["Structurer un abstract", "Répondre aux relecteurs", "Préparer la soutenance"], tone: "purple", icon: "pen", cta: "Accéder" },
+  { agent: "enseignant", title: "Séance amphi", text: "Concevoir un cours en anglais", points: ["Plan de 20–30 min", "Formules de transition", "Mini-évaluation"], tone: "blue", icon: "layers", cta: "Utiliser" },
+  { agent: "speaking", title: "Speaking 3D", text: "Coach oral avec dictée", points: ["Ouvrir un cours", "Questions d’étudiants", "Voix du coach"], tone: "green", icon: "mic", cta: "Utiliser" },
+  { agent: "quiz", title: "Quiz", text: "Exercices corrigés", points: ["Vocabulaire de discipline", "Signposting", "Feedback immédiat"], tone: "orange", icon: "quiz", cta: "Créer" },
 ];
-
-const SHORT_DATE = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
-
-function greeting() {
-  const hour = new Date().getHours();
-  return hour < 5 || hour >= 18 ? "Bonsoir" : "Bonjour";
-}
-
-function ChartFallback() {
-  return <Skeleton height={200} radius={12} />;
-}
 
 export function DashboardPage() {
   const { user, profile, catalog, domainLabel, audienceLabel, openAccount, updateProfile } = useApp();
@@ -48,6 +128,12 @@ export function DashboardPage() {
     api.courses().then((res) => setCourses(res.courses), () => undefined);
   }, [user]);
 
+  const courseStats = courses && {
+    done: courses.reduce((n, c) => n + c.completed, 0),
+    total: courses.reduce((n, c) => n + c.lessons_count, 0),
+    started: courses.filter((c) => c.status !== "not_started").length,
+  };
+
   useEffect(() => {
     if (!user) return;
     api.progress().then(setProgress, () => undefined);
@@ -56,15 +142,9 @@ export function DashboardPage() {
     api.org().then(setOrg, () => undefined);
   }, [user]);
 
-  const courseStats = courses && {
-    done: courses.reduce((n, c) => n + c.completed, 0),
-    total: courses.reduce((n, c) => n + c.lessons_count, 0),
-    started: courses.filter((c) => c.status !== "not_started").length,
-  };
-  const resume = courses?.find((c) => c.status === "in_progress" && c.next_lesson_id);
-
   const diag = profile?.diagnostic;
   const name = user?.display_name || profile?.name || "";
+  const firstName = name ? name : "et bienvenue";
   const discipline = domainLabel(profile?.domain) || "votre discipline";
   const target = nextLevel(diag?.cefr);
   const favorites = progress
@@ -75,360 +155,314 @@ export function DashboardPage() {
         .filter((f) => f.agent)
     : [];
 
-  const scorePoints = [...history]
-    .reverse()
-    .slice(-8)
-    .map((d, i) => ({
-      label: d.created_at ? SHORT_DATE.format(new Date(d.created_at)) : `Test ${i + 1}`,
-      date: d.created_at ? formatDate(d.created_at) : "",
-      score: d.score,
-      cefr: d.cefr,
-    }));
-  const skillPoints = diag
-    ? Object.keys(SKILL_LABELS)
-        .filter((id) => typeof diag.skill_scores?.[id] === "number")
-        .map((id) => ({ id, label: SKILL_LABELS[id], score: Math.round(diag.skill_scores[id]), color: SKILL_COLORS[id] }))
-    : [];
-
   function openTool(agent: string) {
     updateProfile({ preferredAgent: agent, journeyStep: "train" });
     navigate(`/formation?agent=${agent}`);
   }
 
-  // Action principale unique : reprendre un cours, sinon le test, sinon la première étape du parcours.
-  const primary = resume
-    ? { label: `Reprendre « ${resume.title} »`, to: `/cours/${resume.id}/${resume.next_lesson_id}` }
-    : !diag
-      ? { label: "Évaluer mon niveau", to: profile?.domain ? "/diagnostic" : "/profil" }
-      : diag.roadmap?.length
-        ? { label: "Commencer mon parcours", agent: diag.roadmap[0].agent }
-        : { label: "Explorer les cours", to: "/cours" };
-
-  const metaLine = [audienceLabel(profile?.audience), org?.name].filter(Boolean).join(" · ");
-
   return (
     <AppShell>
-      <BentoGrid className="dash">
-        {/* ---------- Accueil ---------- */}
-        <Tile span={8} tone="ink" className="dash-welcome">
-          <p className="overline">
-            {new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date())}
-            {progress?.last_activity && ` · dernière activité le ${formatDate(progress.last_activity)}`}
-          </p>
-          <h1 className="dash-title">
-            {greeting()}
-            {name ? `, ${name}` : " et bienvenue"}.
-          </h1>
-          <p className="dash-lead">
-            Votre parcours d’anglais académique en <em>{discipline.toLowerCase()}</em>
-            {metaLine && <span className="dash-meta"> — {metaLine}</span>}
-          </p>
-          <div className="dash-actions">
-            {"to" in primary && primary.to ? (
-              <Link to={primary.to} className="btn btn-gold">
-                {primary.label} <Icon name="arrowRight" className="icon icon-sm" />
-              </Link>
-            ) : (
-              <button type="button" className="btn btn-gold" onClick={() => openTool((primary as { agent: string }).agent)}>
-                {primary.label} <Icon name="arrowRight" className="icon icon-sm" />
-              </button>
-            )}
-            {user ? (
-              <Link to="/profil" className="btn btn-on-ink">
-                <Icon name="grad" className="icon icon-sm" /> Changer de spécialité
-              </Link>
-            ) : (
-              <button type="button" className="btn btn-on-ink" onClick={() => openAccount("register")}>
-                Créer mon compte gratuit
-              </button>
-            )}
-          </div>
-        </Tile>
+      <div className="dash-grid">
+        <div className="dash-main">
+          <section className="dash-hero">
+            <div className="dash-hero-copy">
+              <p className="dash-hello">Bonjour {firstName} 👋</p>
+              <p className="dash-sub">Ravi de vous revoir sur TeachInEnglish.</p>
+              <h1>
+                Votre parcours en <span>anglais académique</span>
+                <br />
+                pour la <span className="cyan">{discipline.toLowerCase()}</span> continue ici.
+              </h1>
+              <p className="dash-lead">Apprenez, progressez, publiez… et ouvrez-vous sur le monde.</p>
+              <div className="cta-row">
+                <span className="btn btn-primary btn-sm dash-tag">
+                  <Icon name="grad" className="icon icon-sm" /> {discipline}
+                </span>
+                <Link to="/profil" className="btn btn-sm dash-outline">
+                  Changer de spécialité
+                </Link>
+              </div>
+            </div>
+            <div className="dash-hero-art" aria-hidden="true">
+              <NetworkArt className="dash-net" />
+              <p className="dash-quote">
+                “Better English,
+                <br />
+                more opportunities,
+                <br />
+                for a stronger
+                <br />
+                Algerian academia.”
+              </p>
+            </div>
+          </section>
 
-        <Tile span={4} className="dash-level">
-          <TileHeader overline="Mon niveau" title={diag ? "Niveau indicatif" : "Pas encore évalué"} />
-          {diag ? (
-            <>
-              <div className="level-row">
-                <CefrBadge level={diag.cefr} size="lg" />
-                {target && (
-                  <>
-                    <Icon name="arrowRight" className="icon level-arrow" />
-                    <span className="level-target">
-                      <small>Objectif</small>
-                      <strong>{target}</strong>
-                    </span>
-                  </>
-                )}
-              </div>
-              <div className="level-score">
-                <div className="level-score-head">
-                  <span>Score du dernier test</span>
-                  <strong className="tabular">{diag.score} / 100</strong>
-                </div>
-                <div className="bar" role="img" aria-label={`Score ${diag.score} sur 100`}>
-                  <span style={{ width: `${diag.score}%` }} />
-                </div>
-              </div>
+          <section className="stat-grid" aria-label="Résumé">
+            <StatCard icon="chart" title="Mon niveau" to="/test-de-niveau">
+              {diag ? (
+                <>
+                  <p className="stat-big">
+                    {diag.cefr} {target && <><Icon name="arrowRight" className="icon icon-sm" /> {target}</>}
+                    <span className="badge badge-success">Indicatif</span>
+                  </p>
+                  <div className="meter meter-success">
+                    <span style={{ width: `${diag.score}%` }} />
+                  </div>
+                  <small className="stat-foot">Score {diag.score} %</small>
+                </>
+              ) : (
+                <>
+                  <p className="stat-big">—</p>
+                  <small className="stat-foot">Passez le test de positionnement</small>
+                </>
+              )}
+            </StatCard>
+            <StatCard icon="book" title="Mes cours" tone="purple" to="/cours">
+              {courseStats ? (
+                <>
+                  <p className="stat-big">
+                    {courseStats.done} <small>/ {courseStats.total} leçons</small>
+                  </p>
+                  <div className="meter">
+                    <span style={{ width: `${courseStats.total ? (courseStats.done / courseStats.total) * 100 : 0}%` }} />
+                  </div>
+                  <small className="stat-foot">{courseStats.started} cours commencé(s)</small>
+                </>
+              ) : (
+                <p className="stat-big">—</p>
+              )}
+            </StatCard>
+            <StatCard icon="clock" title="Quota du jour" tone="green">
+              {usage ? (
+                <>
+                  <p className="stat-big">
+                    {usage.used} <small>/ {usage.limit}</small>
+                  </p>
+                  <div className="meter">
+                    <span style={{ width: `${Math.min(100, (usage.used / Math.max(1, usage.limit)) * 100)}%` }} />
+                  </div>
+                  <small className="stat-foot">Plan {usage.plan_label}</small>
+                </>
+              ) : (
+                <>
+                  <p className="stat-big">—</p>
+                  <small className="stat-foot">Messages avec les agents IA</small>
+                </>
+              )}
+            </StatCard>
+            <StatCard icon="award" title="Certifications" tone="orange" to="/certifications">
+              <p className="stat-big">—</p>
+              <small className="stat-foot">Examens bientôt disponibles</small>
+            </StatCard>
+          </section>
+
+          <section className="panel-card">
+            <div className="panel-card-head">
+              <h2>Mon parcours recommandé</h2>
               <Link to="/test-de-niveau" className="link-more">
                 Voir ma feuille de route <Icon name="arrowRight" className="icon icon-sm" />
               </Link>
-            </>
-          ) : (
-            <EmptyState
-              icon="clipboardCheck"
-              title="Situez-vous en 15 minutes"
-              action={
-                <Link to={profile?.domain ? "/diagnostic" : "/profil"} className="btn btn-secondary btn-sm">
-                  Passer le test
-                </Link>
-              }
-            >
-              Un test adaptatif mesure vos quatre compétences et propose un parcours.
-            </EmptyState>
-          )}
-        </Tile>
-
-        {/* ---------- Indicateurs ---------- */}
-        <StatTile
-          label="Leçons terminées"
-          icon="bookText"
-          value={courseStats ? courseStats.done : null}
-          suffix={courseStats ? `/ ${courseStats.total}` : undefined}
-          hint={courseStats ? `${courseStats.started} cours commencé(s)` : "Chargement des cours…"}
-          to="/cours"
-        />
-        <StatTile
-          label="Messages IA aujourd’hui"
-          icon="sparkle"
-          value={usage ? usage.used : null}
-          suffix={usage ? `/ ${usage.limit}` : undefined}
-          hint={usage ? `Plan ${usage.plan_label}` : user ? "Quota du jour" : "Connectez-vous pour suivre votre quota"}
-        />
-        <StatTile
-          label="Jours actifs"
-          icon="calendar"
-          value={progress ? progress.active_days : null}
-          hint={progress ? `${progress.conversations} conversation(s)` : "Votre régularité apparaîtra ici"}
-        />
-        <StatTile label="Certifications" icon="award" value={null} hint="Examens bientôt disponibles" to="/certifications" />
-
-        {/* ---------- Graphiques ---------- */}
-        <Tile span={8}>
-          {scorePoints.length >= 2 ? (
-            <ChartCard
-              title="Évolution de mon score"
-              caption="Tests de positionnement, du plus ancien au plus récent"
-              summary={`Score passé de ${scorePoints[0].score} à ${scorePoints[scorePoints.length - 1].score} sur ${scorePoints.length} tests.`}
-              table={{ columns: ["Date", "Niveau", "Score"], rows: scorePoints.map((p) => [p.date || p.label, p.cefr, p.score]) }}
-            >
-              <Suspense fallback={<ChartFallback />}>
-                <ScoreTrendChart data={scorePoints} />
-              </Suspense>
-            </ChartCard>
-          ) : (
-            <>
-              <TileHeader title="Évolution de mon score" />
-              <EmptyState icon="trendingUp" title="Pas encore de courbe">
-                Passez le test de positionnement au moins deux fois pour suivre votre progression.
-              </EmptyState>
-            </>
-          )}
-          <dl className="dash-mini">
-            <div>
-              <dt>Conversations</dt>
-              <dd className="tabular">{progress?.conversations ?? "—"}</dd>
             </div>
-            <div>
-              <dt>Messages envoyés</dt>
-              <dd className="tabular">{progress?.total_messages ?? "—"}</dd>
-            </div>
-            <div>
-              <dt>Tests passés</dt>
-              <dd className="tabular">{user ? (progress?.diagnostics_count ?? "—") : diag ? 1 : 0}</dd>
-            </div>
-            <div>
-              <dt>Meilleur score</dt>
-              <dd className="tabular">{progress?.best_score ?? diag?.score ?? "—"}</dd>
-            </div>
-          </dl>
-        </Tile>
-
-        <Tile span={4}>
-          {skillPoints.length ? (
-            <ChartCard
-              title="Mes compétences"
-              caption="Dernier test, sur 100"
-              summary={skillPoints.map((s) => `${s.label} : ${s.score}`).join(" ; ")}
-              table={{ columns: ["Compétence", "Score"], rows: skillPoints.map((s) => [s.label, s.score]) }}
-            >
-              <Suspense fallback={<ChartFallback />}>
-                <SkillBarsChart data={skillPoints} />
-              </Suspense>
-            </ChartCard>
-          ) : (
-            <>
-              <TileHeader title="Mes compétences" />
-              <EmptyState icon="target" title="Profil de compétences">
-                Cours magistral, vocabulaire, interaction et recherche : vos scores s’afficheront après le test.
-              </EmptyState>
-            </>
-          )}
-        </Tile>
-
-        {/* ---------- Parcours et favoris ---------- */}
-        <Tile span={8}>
-          <TileHeader
-            overline="Parcours"
-            title="Mon parcours recommandé"
-            action={
-              <Link to="/test-de-niveau" className="link-more">
-                Feuille de route <Icon name="arrowRight" className="icon icon-sm" />
-              </Link>
-            }
-          />
-          {diag?.roadmap?.length ? (
-            <ol className="path-list">
-              {diag.roadmap.map((module, i) => (
-                <li key={module.agent} className="path-step">
-                  <span className="path-index tabular">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="path-icon" aria-hidden="true">
-                    <Icon name={agentIcon(module.agent)} />
-                  </span>
-                  <span className="path-copy">
+            {diag?.roadmap?.length ? (
+              <div className="module-row">
+                {diag.roadmap.map((module, i) => (
+                  <article key={module.agent} className="module-tile">
+                    <div className={`module-cover cover-${i % 4}`}>
+                      <span className="badge badge-accent">Étape {i + 1}</span>
+                      <span className="module-glyph" aria-hidden="true">
+                        {AGENT_ICONS[module.agent] ?? "✦"}
+                      </span>
+                    </div>
                     <strong>{module.title}</strong>
-                    <small>{module.minutes} min · module court</small>
-                  </span>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => openTool(module.agent)}>
-                    Commencer <span className="sr-only">: {module.title}</span>
-                    <Icon name="arrowRight" className="icon icon-sm" />
-                  </button>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <EmptyState
-              icon="layers"
-              title="Votre parcours se construit après le test"
-              action={
-                <Link to={profile?.domain ? "/diagnostic" : "/profil"} className="btn btn-secondary btn-sm">
-                  Commencer le test
-                </Link>
-              }
-            >
-              Nous vous proposerons des modules courts, adaptés à vos points faibles.
-            </EmptyState>
-          )}
-        </Tile>
+                    <p className="muted">{module.minutes} min · module court</p>
+                    <button type="button" className="btn btn-primary btn-sm btn-block" onClick={() => openTool(module.agent)}>
+                      Commencer <Icon name="arrowRight" className="icon icon-sm" />
+                    </button>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="empty-note">
+                Passez le test de positionnement pour obtenir un parcours adapté.{" "}
+                <Link to={profile?.domain ? "/diagnostic" : "/profil"}>Commencer le test</Link>
+              </div>
+            )}
+          </section>
 
-        <Tile span={4}>
-          <TileHeader
-            overline="Assistants IA"
-            title="Mes outils favoris"
-            action={
-              <Link to="/outils-ia" className="link-more">
-                Voir tout <Icon name="arrowRight" className="icon icon-sm" />
-              </Link>
-            }
-          />
-          {favorites.length ? (
-            <ul className="fav-list">
-              {favorites.map(({ agent, count }) => (
-                <li key={agent!.id}>
-                  <button type="button" onClick={() => openTool(agent!.id)}>
-                    <span className="fav-icon" aria-hidden="true">
-                      <Icon name={agentIcon(agent!.id)} />
-                    </span>
-                    <span className="fav-copy">
-                      <strong>{agent!.name}</strong>
-                      <small className="tabular">{count} message(s)</small>
-                    </span>
-                    <Icon name="chevronRight" className="icon icon-sm" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <EmptyState icon="sparkle" title="Aucun favori pour l’instant">
-              Vos agents les plus utilisés apparaîtront ici.
-            </EmptyState>
-          )}
-        </Tile>
-
-        {/* ---------- Outils, échéances, université ---------- */}
-        <Tile span={6}>
-          <TileHeader
-            overline="Assistants IA"
-            title="Boostez votre enseignement"
-            action={
+          <section className="panel-card">
+            <div className="panel-card-head">
+              <div>
+                <h2>Outils IA</h2>
+                <p className="muted">Boostez votre enseignement avec des agents spécialisés.</p>
+              </div>
               <Link to="/outils-ia" className="link-more">
                 Tous les outils <Icon name="arrowRight" className="icon icon-sm" />
               </Link>
-            }
-          />
-          <div className="tool-grid">
-            {TOOLS.map((tool) => (
-              <button key={tool.agent} type="button" className="tool-card" onClick={() => openTool(tool.agent)}>
-                <span className="tool-icon" aria-hidden="true">
-                  <Icon name={tool.icon} />
-                </span>
-                <span className="tool-copy">
-                  <strong>{tool.title}</strong>
-                  <small>{tool.text}</small>
-                </span>
-                <span className="tool-points">{tool.points.join(" · ")}</span>
-                <span className="tool-cta">
-                  {tool.cta} <Icon name="arrowRight" className="icon icon-xs" />
-                </span>
-              </button>
-            ))}
-          </div>
-        </Tile>
+            </div>
+            <div className="tool-grid">
+              {TOOLS.map((tool) => (
+                <article key={tool.agent} className={`tool-card tone-${tool.tone}`}>
+                  <div className="tool-card-head">
+                    <span className="tool-icon">
+                      <Icon name={tool.icon} />
+                    </span>
+                    <div>
+                      <strong>{tool.title}</strong>
+                      <small>{tool.text}</small>
+                    </div>
+                  </div>
+                  <ul>
+                    {tool.points.map((p) => (
+                      <li key={p}>
+                        <Icon name="check" className="icon icon-sm" /> {p}
+                      </li>
+                    ))}
+                  </ul>
+                  <button type="button" className="btn btn-sm btn-block tool-cta" onClick={() => openTool(tool.agent)}>
+                    {tool.cta} <Icon name="arrowRight" className="icon icon-sm" />
+                  </button>
+                </article>
+              ))}
+            </div>
+          </section>
 
-        <Tile span={3}>
-          <TileHeader
-            overline="Agenda"
-            title="Prochaines échéances"
-            action={
-              <Link to="/calendrier" className="link-more">
-                Voir <Icon name="arrowRight" className="icon icon-sm" />
-              </Link>
-            }
-          />
-          <EmptyState icon="calendar" title="Rien de prévu">
-            Le calendrier de vos cours et examens arrive bientôt.
-          </EmptyState>
-        </Tile>
-
-        <Tile span={3} className="dash-uni">
-          <TileHeader overline="Établissement" title="Votre université" />
-          {org ? (
-            <>
-              <div className="uni-row">
-                <span className="tile-icon" aria-hidden="true">
-                  <Icon name="building" />
-                </span>
+          <section className="panel-card">
+            <div className="panel-card-head">
+              <h2>Ma progression</h2>
+            </div>
+            <div className="progress-row">
+              <div className="progress-ring-block">
+                <Ring value={diag?.score ?? 0} label="Score du dernier test" />
                 <div>
-                  <strong>{org.name}</strong>
-                  <small className="tabular">
-                    Plan {org.plan_label} · {org.members} / {org.seats} membres
-                  </small>
+                  <span className="muted">Niveau actuel</span>
+                  <p className="stat-big">
+                    {diag?.cefr ?? "—"} {target && <><Icon name="arrowRight" className="icon icon-sm" /> {target}</>}
+                  </p>
                 </div>
               </div>
-              <Link to="/mon-universite" className="btn btn-secondary btn-sm">
-                Voir l’espace
+              <div className="progress-chart">
+                <span className="muted">Évolution de mon niveau</span>
+                <ScoreChart history={history} />
+              </div>
+              <div className="progress-mini">
+                {[
+                  { icon: "mail" as IconName, label: "Conversations", value: progress?.conversations ?? "—" },
+                  { icon: "calendar" as IconName, label: "Jours actifs", value: progress?.active_days ?? "—" },
+                  { icon: "target" as IconName, label: "Tests passés", value: user ? progress?.diagnostics_count ?? "—" : diag ? 1 : 0 },
+                ].map((s) => (
+                  <div key={s.label} className="mini-stat">
+                    <Icon name={s.icon} className="icon icon-sm" />
+                    <span>{s.label}</span>
+                    <strong>{s.value}</strong>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside className="dash-side">
+          <section className="panel-card profile-card">
+            <div className="profile-card-head">
+              <span className="avatar-initials avatar-lg" aria-hidden="true">
+                {initials(name)}
+              </span>
+              <div>
+                <strong>{name || "Invité"}</strong>
+                <p className="muted">{audienceLabel(profile?.audience) || "Profil à compléter"}</p>
+                {org && <p className="muted">{org.name}</p>}
+              </div>
+            </div>
+            {diag && (
+              <>
+                <div className="profile-level">
+                  <span>
+                    Niveau {diag.cefr} {target && `→ ${target}`}
+                  </span>
+                  <strong>{diag.score} %</strong>
+                </div>
+                <div className="meter meter-success">
+                  <span style={{ width: `${diag.score}%` }} />
+                </div>
+              </>
+            )}
+            {user ? (
+              <Link to="/parametres" className="btn btn-primary btn-block">
+                Voir mon profil
               </Link>
-            </>
-          ) : (
-            <>
-              <p className="muted">Créez l’espace de votre établissement ou rejoignez-le avec un lien d’invitation.</p>
-              <Link to="/mon-universite" className="btn btn-secondary btn-sm">
-                {user ? "Créer ou rejoindre" : "Découvrir"}
+            ) : (
+              <button type="button" className="btn btn-primary btn-block" onClick={() => openAccount("register")}>
+                Créer mon compte gratuit
+              </button>
+            )}
+          </section>
+
+          <section className="panel-card">
+            <div className="panel-card-head">
+              <h2>Mes outils favoris</h2>
+              <Link to="/outils-ia" className="link-more">
+                Voir tout <Icon name="arrowRight" className="icon icon-sm" />
               </Link>
-            </>
-          )}
-        </Tile>
-      </BentoGrid>
+            </div>
+            {favorites.length ? (
+              <ul className="fav-list">
+                {favorites.map(({ agent, count }) => (
+                  <li key={agent!.id}>
+                    <button type="button" onClick={() => openTool(agent!.id)}>
+                      <span className="fav-icon">{AGENT_ICONS[agent!.id] ?? "✦"}</span>
+                      <span>
+                        <strong>{agent!.name}</strong>
+                        <small>{count} message(s)</small>
+                      </span>
+                      <Icon name="chevronRight" className="icon icon-sm" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="empty-note">Vos agents les plus utilisés apparaîtront ici.</p>
+            )}
+          </section>
+
+          <section className="panel-card">
+            <div className="panel-card-head">
+              <h2>Prochaines échéances</h2>
+              <Link to="/calendrier" className="link-more">
+                Voir tout <Icon name="arrowRight" className="icon icon-sm" />
+              </Link>
+            </div>
+            <p className="empty-note">Aucune échéance pour l’instant. Le calendrier arrive bientôt.</p>
+          </section>
+
+          <section className="panel-card uni-card">
+            <h2>Votre université</h2>
+            {org ? (
+              <>
+                <div className="uni-row">
+                  <Icon name="building" />
+                  <div>
+                    <strong>{org.name}</strong>
+                    <small>
+                      Plan {org.plan_label} · {org.members} / {org.seats} membres
+                    </small>
+                  </div>
+                </div>
+                <Link to="/mon-universite" className="btn btn-primary btn-sm">
+                  Voir l’espace
+                </Link>
+              </>
+            ) : (
+              <>
+                <p className="muted">Créez l’espace de votre établissement ou rejoignez-le avec un lien d’invitation.</p>
+                <Link to="/mon-universite" className="btn btn-primary btn-sm">
+                  {user ? "Créer ou rejoindre" : "Découvrir"}
+                </Link>
+              </>
+            )}
+            {progress?.last_activity && <small className="muted">Dernière activité : {formatDate(progress.last_activity)}</small>}
+          </section>
+        </aside>
+      </div>
     </AppShell>
   );
 }

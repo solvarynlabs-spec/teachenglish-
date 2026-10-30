@@ -3,7 +3,7 @@
 > Overrides `MASTER.md` only where stated. Audience: deans, language centres, procurement, professors.
 
 ## Pattern: Hero + Proof + Use cases + CTA
-1. **Hero** — headline in `--font-display` (Playfair Display 600, `--fs-display`); one-sentence value prop; primary `Request a demo`, secondary `Try the placement test`. Real product screenshot (dashboard) in a framed card, not an abstract illustration.
+1. **Hero** — headline in `--font-display` (Crimson Pro 600, 48–56px) or Lexend 600; one-sentence value prop; primary `Request a demo`, secondary `Try the placement test`. Real product screenshot (dashboard) in a framed card, not an abstract illustration.
 2. **Trust bar** — partner institution logos (official assets, monochrome), accessibility & GDPR statements.
 3. **For whom** — three columns: Students / Professors / Institutions, each with icon, 3 benefits, link.
 4. **How the AI agents work** — 3–4 steps with the AI identity color, emphasising professor control and transparency.

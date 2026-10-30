@@ -1,33 +1,24 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { initials, nextLevel } from "../lib/profile";
-import { ACCOUNT_ITEMS, NAV_ALIASES, NAV_GROUPS, breadcrumbs, type NavItem } from "../lib/routes";
+import { initials } from "../lib/profile";
 import { useApp } from "../state/AppContext";
-import { LogoMark } from "./Art";
-import { CommandPalette } from "./CommandPalette";
+import { LogoMark, MonumentArt } from "./Art";
 import { Icon, type IconName } from "./Icon";
-import { PageTransition } from "./ui/motion";
 
-export { NAV_ITEMS } from "../lib/routes";
+type NavItem = { to: string; label: string; icon: IconName };
 
-const COLLAPSE_KEY = "teachinenglish_sidebar_collapsed";
-const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
-
-function readCollapsed() {
-  try {
-    return localStorage.getItem(COLLAPSE_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function writeCollapsed(value: boolean) {
-  try {
-    localStorage.setItem(COLLAPSE_KEY, value ? "1" : "0");
-  } catch {
-    // Stockage indisponible (navigation privée) : la préférence n'est simplement pas conservée.
-  }
-}
+export const NAV_ITEMS: NavItem[] = [
+  { to: "/tableau-de-bord", label: "Tableau de bord", icon: "home" },
+  { to: "/cours", label: "Mes cours", icon: "book" },
+  { to: "/outils-ia", label: "Outils IA", icon: "sparkle" },
+  { to: "/test-de-niveau", label: "Test de niveau", icon: "target" },
+  { to: "/bibliotheque", label: "Bibliothèque terminologique", icon: "library" },
+  { to: "/certifications", label: "Mes certifications", icon: "award" },
+  { to: "/messagerie", label: "Messagerie", icon: "mail" },
+  { to: "/calendrier", label: "Calendrier", icon: "calendar" },
+  { to: "/mon-universite", label: "Mon université", icon: "building" },
+  { to: "/parametres", label: "Paramètres", icon: "settings" },
+];
 
 export function BrandLink({ to = "/", dark = false }: { to?: string; dark?: boolean }) {
   return (
@@ -41,100 +32,36 @@ export function BrandLink({ to = "/", dark = false }: { to?: string; dark?: bool
   );
 }
 
-function SideLink({ item, onNavigate }: { item: NavItem; onNavigate: () => void }) {
+/** Pages rattachées à une entrée du menu (pour la mettre en évidence). */
+const NAV_ALIASES: Record<string, string[]> = {
+  "/test-de-niveau": ["/profil", "/diagnostic", "/feuille-de-route"],
+  "/outils-ia": ["/formation"],
+};
+
+function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }) {
   const { pathname } = useLocation();
   return (
-    <NavLink
-      to={item.to}
-      title={item.label}
-      className={({ isActive }) =>
-        `side-link${item.icon === "sparkle" ? " is-ai" : ""}${
-          isActive || NAV_ALIASES[item.to]?.includes(pathname) || pathname.startsWith(`${item.to}/`) ? " active" : ""
-        }`
-      }
-      onClick={onNavigate}
-    >
-      <Icon name={item.icon} />
-      <span className="nav-label">{item.label}</span>
-    </NavLink>
-  );
-}
-
-/** Carte de niveau en bas du menu : niveau CECRL actuel et objectif, ou invitation au test. */
-function LevelCard({ onNavigate }: { onNavigate: () => void }) {
-  const { profile } = useApp();
-  const cefr = profile?.diagnostic?.cefr;
-  if (!cefr) {
-    return (
-      <Link to="/test-de-niveau" className="side-level is-empty" title="Évaluer mon niveau" onClick={onNavigate}>
-        <span className="side-level-badge" aria-hidden="true">
-          <Icon name="target" className="icon icon-sm" />
-        </span>
-        <span className="nav-label">
-          <strong>Évaluer mon niveau</strong>
-          <small>Test de positionnement · 15 min</small>
-        </span>
-      </Link>
-    );
-  }
-  const target = nextLevel(cefr);
-  return (
-    <Link to="/feuille-de-route" className="side-level" title={`Niveau ${cefr}`} onClick={onNavigate}>
-      <span className={`side-level-badge cefr-${cefr.toLowerCase()}`} aria-hidden="true">
-        {cefr}
-      </span>
-      <span className="nav-label">
-        <strong>Niveau {cefr}</strong>
-        <small>{target ? `Objectif ${target} · ma feuille de route` : "Niveau maximal atteint"}</small>
-      </span>
-    </Link>
-  );
-}
-
-function Sidebar({
-  open,
-  collapsed,
-  onNavigate,
-  onToggleCollapsed,
-}: {
-  open: boolean;
-  collapsed: boolean;
-  onNavigate: () => void;
-  onToggleCollapsed: () => void;
-}) {
-  return (
-    <aside
-      className={`sidebar-nav${open ? " is-open" : ""}${collapsed ? " is-collapsed" : ""}`}
-      aria-label="Navigation de l’application"
-    >
+    <aside className={`sidebar-nav${open ? " is-open" : ""}`} aria-label="Navigation de l’application">
       <BrandLink to="/tableau-de-bord" dark />
       <nav className="side-menu">
-        {NAV_GROUPS.map((group) => (
-          <div key={group.id} className="side-group" role="group" aria-labelledby={`side-group-${group.id}`}>
-            <p id={`side-group-${group.id}`} className="side-group-label">
-              {group.label}
-            </p>
-            {group.items.map((item) => (
-              <SideLink key={item.to} item={item} onNavigate={onNavigate} />
-            ))}
-          </div>
+        {NAV_ITEMS.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            className={({ isActive }) =>
+              `side-link${isActive || NAV_ALIASES[item.to]?.includes(pathname) ? " active" : ""}`
+            }
+            onClick={onNavigate}
+          >
+            <Icon name={item.icon} />
+            <span>{item.label}</span>
+          </NavLink>
         ))}
       </nav>
-      <div className="side-foot">
-        <LevelCard onNavigate={onNavigate} />
-        {ACCOUNT_ITEMS.map((item) => (
-          <SideLink key={item.to} item={item} onNavigate={onNavigate} />
-        ))}
-        <button
-          type="button"
-          className="side-link side-collapse"
-          aria-pressed={collapsed}
-          title={collapsed ? "Déplier le menu" : "Réduire le menu"}
-          onClick={onToggleCollapsed}
-        >
-          <Icon name={collapsed ? "sidebarOpen" : "sidebarClose"} />
-          <span className="nav-label">{collapsed ? "Déplier le menu" : "Réduire le menu"}</span>
-        </button>
+      <div className="side-promo">
+        <p className="side-promo-title">L’anglais académique, une clé pour votre rayonnement international</p>
+        <p className="side-promo-text">Ensemble pour une université algérienne plus connectée.</p>
+        <MonumentArt className="side-promo-art" />
       </div>
     </aside>
   );
@@ -144,7 +71,6 @@ function UserMenu() {
   const { user, profile, audienceLabel, domainLabel, setAccountOpen, signOut } = useApp();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -152,18 +78,8 @@ function UserMenu() {
     const close = (event: MouseEvent) => {
       if (!ref.current?.contains(event.target as Node)) setOpen(false);
     };
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
     document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", close);
-      document.removeEventListener("keydown", onKey);
-    };
+    return () => document.removeEventListener("mousedown", close);
   }, [open]);
 
   if (!user) {
@@ -179,14 +95,7 @@ function UserMenu() {
 
   return (
     <div className="user-menu" ref={ref}>
-      <button
-        ref={triggerRef}
-        type="button"
-        className="user-chip"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
+      <button type="button" className="user-chip" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="avatar-initials" aria-hidden="true">
           {initials(name)}
         </span>
@@ -209,11 +118,9 @@ function UserMenu() {
               <Icon name="shield" className="icon icon-sm" /> Administration
             </button>
           )}
-          <hr className="menu-sep" />
           <button
             type="button"
             role="menuitem"
-            className="menu-danger"
             onClick={async () => {
               setOpen(false);
               await signOut().catch(() => undefined);
@@ -228,52 +135,33 @@ function UserMenu() {
   );
 }
 
-/** `titles` remplace les libellés génériques de fin de fil (« Cours », « Leçon ») par les vrais titres. */
-function Breadcrumbs({ titles }: { titles?: string[] }) {
-  const { pathname } = useLocation();
-  const crumbs = breadcrumbs(pathname);
-  titles?.forEach((title, i) => {
-    const at = crumbs.length - titles.length + i;
-    if (at >= 0 && title) crumbs[at] = { ...crumbs[at], label: title };
-  });
-  return (
-    <nav className="crumbs" aria-label="Fil d’Ariane">
-      <ol>
-        {crumbs.map((crumb, i) => {
-          const last = i === crumbs.length - 1;
-          return (
-            <li key={`${crumb.label}-${i}`}>
-              {crumb.to && !last ? (
-                <Link to={crumb.to}>{crumb.label}</Link>
-              ) : (
-                <span aria-current={last ? "page" : undefined}>{crumb.label}</span>
-              )}
-              {!last && <Icon name="chevronRight" className="icon icon-xs crumb-sep" />}
-            </li>
-          );
-        })}
-      </ol>
-    </nav>
-  );
-}
+function Topbar({ onMenu }: { onMenu: () => void }) {
+  const navigate = useNavigate();
+  const [query, setQuery] = useState("");
 
-function Topbar({ onMenu, onSearch, titles }: { onMenu: () => void; onSearch: () => void; titles?: string[] }) {
+  function search(event: FormEvent) {
+    event.preventDefault();
+    if (query.trim()) navigate(`/bibliotheque?q=${encodeURIComponent(query.trim())}`);
+  }
+
   return (
     <header className="app-topbar">
       <button type="button" className="icon-btn menu-toggle" onClick={onMenu} aria-label="Ouvrir le menu">
         <Icon name="menu" />
       </button>
-      <Breadcrumbs titles={titles} />
-      <button
-        type="button"
-        className="search-trigger"
-        onClick={onSearch}
-        aria-keyshortcuts={IS_MAC ? "Meta+K" : "Control+K"}
-      >
+      <form className="top-search" role="search" onSubmit={search}>
         <Icon name="search" className="icon icon-sm" />
-        <span className="search-trigger-label">Rechercher une page, un terme…</span>
-        <kbd>{IS_MAC ? "⌘ K" : "Ctrl K"}</kbd>
-      </button>
+        <label className="sr-only" htmlFor="top-search-input">
+          Rechercher un terme
+        </label>
+        <input
+          id="top-search-input"
+          type="search"
+          placeholder="Rechercher un terme, une définition…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </form>
       <div className="top-right">
         <span className="lang-pill" title="Interface en français">
           <span className="flag-fr" aria-hidden="true" /> FR
@@ -284,79 +172,23 @@ function Topbar({ onMenu, onSearch, titles }: { onMenu: () => void; onSearch: ()
   );
 }
 
-/** Après la toute première page, chaque navigation place le focus sur le contenu (lecteurs d'écran). */
-let hasNavigated = false;
-
-/**
- * Coque des pages de l'application : barre latérale + barre supérieure.
- * `focus` replie le menu en rail pour la page (leçons) sans changer la préférence enregistrée ;
- * `crumbs` fournit les titres réels des derniers éléments du fil d'Ariane.
- */
-export function AppShell({
-  children,
-  wide = false,
-  focus = false,
-  crumbs,
-}: {
-  children: ReactNode;
-  wide?: boolean;
-  focus?: boolean;
-  crumbs?: string[];
-}) {
+/** Coque des pages de l'application : barre latérale + barre supérieure. */
+export function AppShell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(readCollapsed);
-  const [paletteOpen, setPaletteOpen] = useState(false);
-  // En mode focus, le bouton déplie le menu pour la page seulement.
-  const [peek, setPeek] = useState(false);
-  const railed = focus ? !peek : collapsed;
-  const mainRef = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
 
   useEffect(() => setMenuOpen(false), [pathname]);
 
-  useEffect(() => {
-    if (hasNavigated) mainRef.current?.focus({ preventScroll: true });
-    hasNavigated = true;
-  }, [pathname]);
-
-  useEffect(() => {
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setPaletteOpen(true);
-      } else if (event.key === "Escape") {
-        setMenuOpen(false);
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, []);
-
-  const toggleCollapsed = useCallback(() => {
-    setCollapsed((value) => {
-      writeCollapsed(!value);
-      return !value;
-    });
-  }, []);
-
   return (
-    <div className={`app-shell${railed ? " is-collapsed" : ""}`}>
-      <Sidebar
-        open={menuOpen}
-        collapsed={railed}
-        onNavigate={() => setMenuOpen(false)}
-        onToggleCollapsed={focus ? () => setPeek((v) => !v) : toggleCollapsed}
-      />
-      {menuOpen && (
-        <button type="button" className="shell-backdrop" aria-label="Fermer le menu" onClick={() => setMenuOpen(false)} />
-      )}
+    <div className="app-shell">
+      <Sidebar open={menuOpen} onNavigate={() => setMenuOpen(false)} />
+      {menuOpen && <button type="button" className="shell-backdrop" aria-label="Fermer le menu" onClick={() => setMenuOpen(false)} />}
       <div className="app-main">
-        <Topbar onMenu={() => setMenuOpen(true)} onSearch={() => setPaletteOpen(true)} titles={crumbs} />
-        <main id="main" ref={mainRef} tabIndex={-1} className={`app-content${wide ? " is-wide" : ""}`}>
-          <PageTransition id={pathname}>{children}</PageTransition>
+        <Topbar onMenu={() => setMenuOpen(true)} />
+        <main id="main" className={`app-content${wide ? " is-wide" : ""}`}>
+          {children}
         </main>
       </div>
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
 }

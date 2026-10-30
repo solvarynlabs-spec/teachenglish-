@@ -1,25 +1,19 @@
-import type { IconName } from "../components/Icon";
 import type { Term } from "../types";
 
-export const AGENT_ICONS: Record<string, IconName> = {
-  speaking: "audioLines",
-  expliquer: "lightbulb",
-  comparer: "compare",
-  traduire: "languages",
-  quiz: "listChecks",
-  corpus: "pilcrow",
-  progression: "trendingUp",
-  fiche: "notebook",
-  enseignant: "presentation",
-  prononciation: "waveform",
-  nlp: "brain",
-  recherche: "microscope",
+export const AGENT_ICONS: Record<string, string> = {
+  speaking: "♫",
+  expliquer: "◉",
+  comparer: "⇔",
+  traduire: "⇄",
+  quiz: "?",
+  corpus: "¶",
+  progression: "↗",
+  fiche: "▣",
+  enseignant: "▤",
+  prononciation: "♪",
+  nlp: "λ",
+  recherche: "◎",
 };
-
-/** Icône d'un agent (Sparkles par défaut : identité IA). */
-export function agentIcon(id: string): IconName {
-  return AGENT_ICONS[id] ?? "sparkle";
-}
 
 export const SUGGESTIONS: Record<string, string[]> = {
   speaking: [
