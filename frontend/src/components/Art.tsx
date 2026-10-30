@@ -21,44 +21,6 @@ export function LogoMark({ size = 36 }: { size?: number }) {
   );
 }
 
-/** Silhouette stylisée du Maqam Echahid (Alger) sur un ciel de fin de journée et la baie. */
-export function MonumentArt({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 220 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1b3a7a" stopOpacity="0" />
-          <stop offset="0.55" stopColor="#3d6fd1" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#f2b680" stopOpacity="0.75" />
-        </linearGradient>
-        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#2a62c9" />
-          <stop offset="1" stopColor="#0b1f4b" />
-        </linearGradient>
-        <linearGradient id="stone" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#e9eef9" />
-          <stop offset="1" stopColor="#b8c6e6" />
-        </linearGradient>
-      </defs>
-      <rect width="220" height="120" fill="url(#sky)" />
-      {/* collines et ville */}
-      <path d="M0 92c25-9 45-12 70-8s45 3 70-4 55-6 80 0v40H0Z" fill="#163a86" opacity="0.8" />
-      {[14, 26, 38, 52, 66, 150, 162, 176, 190, 204].map((x, i) => (
-        <rect key={x} x={x} y={88 - (i % 3) * 4} width="8" height={12 + (i % 3) * 4} rx="1" fill="#dfe7f7" opacity="0.75" />
-      ))}
-      <rect y="100" width="220" height="20" fill="url(#sea)" />
-      {/* monument : trois palmes qui se rejoignent */}
-      <g transform="translate(110 100)">
-        <path d="M-15 0 C-14 -30 -9 -58 -2 -82 L0 -82 C-4 -55 -6 -28 -5 0Z" fill="url(#stone)" />
-        <path d="M15 0 C14 -30 9 -58 2 -82 L0 -82 C4 -55 6 -28 5 0Z" fill="url(#stone)" />
-        <path d="M-4 0 C-2 -30 -1 -60 0 -88 C1 -60 2 -30 4 0Z" fill="#f7f9fe" />
-        <path d="M-9 -38h18 M-7 -54h14" stroke="#9fb2db" strokeWidth="1.6" />
-        <rect x="-20" y="-3" width="40" height="5" rx="1" fill="#cfd9ef" />
-      </g>
-    </svg>
-  );
-}
-
 /** Motif abstrait « réseau de neurones » pour les bannières. */
 export function NetworkArt({ className }: { className?: string }) {
   const nodes = [

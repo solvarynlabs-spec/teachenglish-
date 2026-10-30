@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { AppShell, PageHeader } from "../components/AppShell";
 import { Icon } from "../components/Icon";
+import { COVER_PHOTOS } from "../data/coverPhotos";
 import { api } from "../lib/api";
 import { useSpeechSynthesis } from "../lib/speech";
 import { useApp } from "../state/AppContext";
@@ -74,10 +75,17 @@ export function CoursesPage() {
           return (
             <article key={course.id} className="course-card panel-card">
               <Link to={`/cours/${course.id}`} className={`course-cover cover-${course.cover % 4}`} aria-label={course.title}>
+                {COVER_PHOTOS[course.id] ? (
+                  <>
+                    <img className="course-photo" src={COVER_PHOTOS[course.id].src} alt="" loading="lazy" decoding="async" />
+                    <span className="course-credit">Photo : {COVER_PHOTOS[course.id].credit}</span>
+                  </>
+                ) : (
+                  <span className="course-glyph" aria-hidden="true">
+                    {COVER_GLYPH[course.group] ?? "✦"}
+                  </span>
+                )}
                 <span className="badge badge-accent">{course.group_label}</span>
-                <span className="course-glyph" aria-hidden="true">
-                  {COVER_GLYPH[course.group] ?? "✦"}
-                </span>
               </Link>
               <div className="course-body">
                 <div className="course-meta">
