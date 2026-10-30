@@ -57,7 +57,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  height: 130px;
+  height: 150px;
   color: #fff;
   text-decoration: none;
 }
@@ -66,6 +66,51 @@
   position: absolute;
   top: var(--sp-3);
   left: var(--sp-3);
+  z-index: 2;
+}
+
+/* Photo réelle du cours : couvre la zone, léger voile pour le badge et le crédit. */
+.course-cover {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.course-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-3) var(--ease);
+}
+
+.course-cover:has(.course-photo)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(8, 22, 52, 0.35) 0%, rgba(8, 22, 52, 0) 45%, rgba(8, 22, 52, 0.45) 100%);
+}
+
+.course-card:hover .course-photo {
+  transform: scale(1.04);
+}
+
+.course-credit {
+  position: absolute;
+  right: var(--sp-2);
+  bottom: 6px;
+  z-index: 2;
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .course-card:hover .course-photo {
+    transform: none;
+  }
 }
 
 .course-glyph {

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { initials } from "../lib/profile";
 import { useApp } from "../state/AppContext";
-import { LogoMark, MonumentArt } from "./Art";
+import { LogoMark } from "./Art";
 import { Icon, type IconName } from "./Icon";
 
 type NavItem = { to: string; label: string; icon: IconName };
@@ -61,7 +61,10 @@ function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }
       <div className="side-promo">
         <p className="side-promo-title">L’anglais académique, une clé pour votre rayonnement international</p>
         <p className="side-promo-text">Ensemble pour une université algérienne plus connectée.</p>
-        <MonumentArt className="side-promo-art" />
+        <img className="side-promo-photo" src="/static/img/maqam-echahid.jpg" alt="Le Maqam Echahid, à Alger" loading="lazy" decoding="async" />
+        <a className="side-promo-credit" href="https://commons.wikimedia.org/wiki/File:Maqam_Echahid_Algiers.jpg" target="_blank" rel="noreferrer">
+          Photo : Magharebia · CC BY 2.0
+        </a>
       </div>
     </aside>
   );
