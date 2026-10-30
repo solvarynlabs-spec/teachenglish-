@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TeachInEnglish — design tokens (thème clair « campus »)
+   TeachInEnglish — design tokens v2 « Ink & Ivory »
    Source de vérité : design-system/teachinenglishagentspro/MASTER.md
    Contrastes vérifiés WCAG 2.2 AA (voir MASTER.md §3).
    ========================================================================== */
@@ -8,32 +8,34 @@
   color-scheme: light;
 
   /* ---------- Fonds et surfaces ---------- */
-  --bg: #f5f7fb;
+  --bg: #f7f6f2;
   --surface: #ffffff;
-  --surface-raised: #f1f5fb;
-  --surface-selected: #eaf0fe;
-  --line: #dde3ee;
-  --line-strong: #c5cedd;
-  --line-input: #7a879d; /* bordures de contrôles : ≥ 3:1 */
+  --surface-raised: #faf9f6;
+  --surface-sunken: #f0eee8;
+  --surface-selected: #eef1fd;
+  --line: #e7e4dc;
+  --line-strong: #d6d2c7;
+  --line-input: #7e8494; /* bordures de contrôles : ≥ 3:1 */
 
   /* ---------- Texte ---------- */
-  --text: #0f172a;
-  --text-soft: #334155;
-  --text-muted: #556277;
-  --text-faint: #8a96ab; /* non-texte uniquement (icônes décoratives, désactivé) */
+  --text: #0e1a33;
+  --text-soft: #2e3a52;
+  --text-muted: #5a6478;
+  --text-faint: #9a9fab; /* non-texte uniquement (icônes décoratives, désactivé) */
 
   /* ---------- Marque ---------- */
-  --brand-navy: #12284f;
-  --brand-navy-900: #0b1a36;
-  --on-navy: #c9d4f1;
-  --primary: #1d4ed8;
-  --primary-hover: #1e40af;
-  --primary-soft: #eaf0fe;
-  --primary-100: #d5e1fd;
+  --ink: #0e1a33;
+  --ink-800: #16244a;
+  --on-ink: #b7c3e0;
+  --primary: #2f4bd8;
+  --primary-hover: #253cb0;
+  --primary-soft: #eef1fd;
+  --primary-100: #dce2fb;
   --on-primary: #ffffff;
-  --focus-ring: #1d4ed8;
-  --academic-gold: #f5b83d;
-  --academic-gold-text: #8a5a00;
+  --focus-ring: #2f4bd8;
+  --gold: #c9a24a;
+  --gold-text: #7a5b14;
+  --gold-soft: #f7f0de;
 
   /* ---------- Retours ---------- */
   --success: #15803d;
@@ -51,10 +53,10 @@
   /* ---------- Identité IA (réservée aux contenus générés par les agents) ---------- */
   --ai: #6d28d9;
   --ai-soft: #f3eeff;
-  --ai-line: #d9ccfb;
+  --ai-line: #dccffb;
 
   /* ---------- Compétences (≥ 5:1 sur blanc, utilisables comme texte) ---------- */
-  --skill-lecture: #1d4ed8;
+  --skill-lecture: #2f4bd8;
   --skill-vocab: #7c3aed;
   --skill-interaction: #0f7a5a;
   --skill-research: #b45309;
@@ -62,27 +64,31 @@
   --skill-listening: #0e7490;
 
   /* ---------- Niveaux CECRL (texte --text sur A1–B1, blanc sur B2–C2) ---------- */
-  --cefr-a1: #dbe6ff;
-  --cefr-a2: #b4cbff;
-  --cefr-b1: #7fa3f5;
-  --cefr-b2: #3d6be0;
-  --cefr-c1: #1d4ed8;
-  --cefr-c2: #12284f;
+  --cefr-a1: #dce2fb;
+  --cefr-a2: #b9c6f6;
+  --cefr-b1: #8fa4f0;
+  --cefr-b2: #4a63e0;
+  --cefr-c1: #2f4bd8;
+  --cefr-c2: #0e1a33;
 
   /* ---------- Typographie ---------- */
-  --font-heading: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Crimson Pro", Georgia, serif;
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: var(--font-body);
   --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
   --fs-xs: 0.75rem;
   --fs-sm: 0.875rem;
   --fs-md: 1rem;
-  --fs-body-lg: 1.125rem;
   --fs-lg: 1.0625rem;
+  --fs-body-lg: 1.125rem;
   --fs-xl: 1.25rem;
   --fs-2xl: 1.5rem;
-  --fs-h1: 2rem;
+  --fs-h3: 1.125rem;
+  --fs-h2: 1.625rem;
+  --fs-h1: 2.25rem;
+  --fs-kpi: 2.5rem;
   --fs-3xl: clamp(2rem, 4vw, 3rem);
+  --fs-display: clamp(2.75rem, 4.5vw, 4rem);
   --measure: 68ch;
 
   /* ---------- Espacements (échelle de 4 px) ---------- */
@@ -96,16 +102,17 @@
   --sp-10: 40px;
   --sp-12: 48px;
   --sp-16: 64px;
+  --sp-24: 96px;
 
   /* ---------- Rayons, élévation ---------- */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
   --radius-pill: 999px;
-  --shadow-1: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.06);
-  --shadow-2: 0 16px 48px rgba(15, 23, 42, 0.18);
-  --scrim: rgba(11, 18, 32, 0.55);
+  --shadow-1: 0 1px 2px rgba(14, 26, 51, 0.04), 0 8px 24px -8px rgba(14, 26, 51, 0.1);
+  --shadow-2: 0 24px 64px -16px rgba(14, 26, 51, 0.28);
+  --scrim: rgba(14, 26, 51, 0.55);
 
   /* ---------- Icônes ---------- */
   --icon-sm: 16px;
@@ -114,17 +121,19 @@
   --icon-xl: 32px;
 
   /* ---------- Mouvement ---------- */
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --dur-1: 120ms;
   --dur-2: 200ms;
   --dur-3: 320ms;
+  --dur-4: 600ms;
 
   /* ---------- Mise en page, plans ---------- */
-  --content-max: 1200px;
+  --content-max: 1280px;
   --nav-h: 64px;
-  --sidebar-w: 248px;
-  --sidebar-rail-w: 72px;
+  --sidebar-w: 264px;
+  --sidebar-rail-w: 76px;
+  --bento-gap: 20px;
   --z-sticky: 10;
   --z-sidebar: 20;
   --z-dropdown: 40;
@@ -136,28 +145,33 @@
      Alias historiques — composants existants. À supprimer après migration.
      ========================================================================== */
   --bg-0: var(--bg);
-  --bg-1: #eef2f9;
-  --bg-2: #e6ecf6;
+  --bg-1: #f3f1ec;
+  --bg-2: var(--surface-sunken);
   --surface-strong: var(--surface);
   --surface-hover: var(--surface-selected);
   --muted: var(--text-muted);
   --faint: var(--text-faint);
   --primary-600: var(--primary-hover);
   --primary-50: var(--primary-soft);
-  --navy: var(--brand-navy);
-  --navy-2: var(--brand-navy-900);
-  --navy-text: var(--on-navy);
+  --brand-navy: var(--ink);
+  --brand-navy-900: var(--ink);
+  --on-navy: var(--on-ink);
+  --navy: var(--ink-800);
+  --navy-2: var(--ink);
+  --navy-text: var(--on-ink);
+  --academic-gold: var(--gold);
+  --academic-gold-text: var(--gold-text);
   --cyan: var(--skill-listening);
   --purple: var(--skill-vocab);
   --green: var(--skill-interaction);
   --orange: var(--skill-research);
   --accent: var(--primary);
   --accent-2: var(--primary);
-  --accent-3: #3d6be0;
-  --accent-soft: rgba(29, 78, 216, 0.08);
+  --accent-3: #4a63e0;
+  --accent-soft: rgba(47, 75, 216, 0.08);
   --accent-ring: var(--focus-ring);
-  --gradient-brand: linear-gradient(135deg, #1d4ed8 0%, #3d6be0 100%);
-  --shadow-glow: 0 8px 20px rgba(29, 78, 216, 0.22);
+  --gradient-brand: linear-gradient(135deg, #2f4bd8 0%, #4a63e0 100%);
+  --shadow-glow: 0 8px 20px rgba(47, 75, 216, 0.22);
   --blur: none;
   --skill-amphi: var(--skill-lecture);
   --skill-recherche: var(--skill-research);
@@ -169,23 +183,27 @@
    blancs codés en dur à migrer d'abord. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0b1220;
-  --surface: #131c30;
-  --surface-raised: #1a2540;
-  --surface-selected: #1f2d4f;
-  --line: #2a3754;
-  --line-strong: #344263;
+  --bg: #0b1120;
+  --surface: #141b2e;
+  --surface-raised: #1a2338;
+  --surface-sunken: #0f1626;
+  --surface-selected: #1d2a4f;
+  --line: #263252;
+  --line-strong: #34426a;
   --line-input: #5b6b89;
-  --text: #e6ebf5;
-  --text-soft: #c7d0e0;
-  --text-muted: #9aa8c1;
+  --text: #e8eaf0;
+  --text-soft: #c9cfdc;
+  --text-muted: #a1aabe;
   --text-faint: #5b6b89;
-  --primary: #7aa2ff;
-  --primary-hover: #9bb9ff;
-  --primary-soft: #1c2a4d;
-  --primary-100: #253866;
+  --primary: #8ea2ff;
+  --primary-hover: #aab9ff;
+  --primary-soft: #1c2850;
+  --primary-100: #26366a;
   --on-primary: #0b1220;
-  --focus-ring: #7aa2ff;
+  --focus-ring: #8ea2ff;
+  --gold: #d9b866;
+  --gold-text: #d9b866;
+  --gold-soft: #2c2512;
   --ai: #b39dff;
   --ai-soft: #231c43;
   --ai-line: #3d3270;
@@ -195,8 +213,7 @@
   --warning-soft: #33260b;
   --danger: #f87171;
   --danger-soft: #3a1717;
-  --bg-1: #101a2c;
-  --bg-2: #15203a;
+  --bg-1: #101828;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -204,5 +221,6 @@
     --dur-1: 0ms;
     --dur-2: 0ms;
     --dur-3: 0ms;
+    --dur-4: 0ms;
   }
 }

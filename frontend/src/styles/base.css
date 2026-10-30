@@ -36,6 +36,14 @@ h4 {
   text-wrap: balance;
 }
 
+/* Titres éditoriaux (serif) : titres de page et .display, jamais sous 24 px. */
+h1:not(.diag-prompt),
+.display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
 p {
   margin: 0;
 }

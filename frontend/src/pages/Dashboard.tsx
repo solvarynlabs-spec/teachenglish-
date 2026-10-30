@@ -4,7 +4,7 @@ import { formatDate } from "../components/AccountDialog";
 import { NetworkArt } from "../components/Art";
 import { AppShell } from "../components/AppShell";
 import { Icon, type IconName } from "../components/Icon";
-import { AGENT_ICONS } from "../data/agents";
+import { agentIcon } from "../data/agents";
 import { api } from "../lib/api";
 import { initials } from "../lib/profile";
 import { useApp } from "../state/AppContext";
@@ -166,7 +166,7 @@ export function DashboardPage() {
         <div className="dash-main">
           <section className="dash-hero">
             <div className="dash-hero-copy">
-              <p className="dash-hello">Bonjour {firstName} 👋</p>
+              <p className="dash-hello">Bonjour {firstName}</p>
               <p className="dash-sub">Ravi de vous revoir sur TeachInEnglish.</p>
               <h1>
                 Votre parcours en <span>anglais académique</span>
@@ -270,7 +270,7 @@ export function DashboardPage() {
                     <div className={`module-cover cover-${i % 4}`}>
                       <span className="badge badge-accent">Étape {i + 1}</span>
                       <span className="module-glyph" aria-hidden="true">
-                        {AGENT_ICONS[module.agent] ?? "✦"}
+                        <Icon name={agentIcon(module.agent)} />
                       </span>
                     </div>
                     <strong>{module.title}</strong>
@@ -409,7 +409,9 @@ export function DashboardPage() {
                 {favorites.map(({ agent, count }) => (
                   <li key={agent!.id}>
                     <button type="button" onClick={() => openTool(agent!.id)}>
-                      <span className="fav-icon">{AGENT_ICONS[agent!.id] ?? "✦"}</span>
+                      <span className="fav-icon" aria-hidden="true">
+                        <Icon name={agentIcon(agent!.id)} />
+                      </span>
                       <span>
                         <strong>{agent!.name}</strong>
                         <small>{count} message(s)</small>
