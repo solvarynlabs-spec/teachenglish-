@@ -228,9 +228,14 @@ function UserMenu() {
   );
 }
 
-function Breadcrumbs() {
+/** `titles` remplace les libellés génériques de fin de fil (« Cours », « Leçon ») par les vrais titres. */
+function Breadcrumbs({ titles }: { titles?: string[] }) {
   const { pathname } = useLocation();
   const crumbs = breadcrumbs(pathname);
+  titles?.forEach((title, i) => {
+    const at = crumbs.length - titles.length + i;
+    if (at >= 0 && title) crumbs[at] = { ...crumbs[at], label: title };
+  });
   return (
     <nav className="crumbs" aria-label="Fil d’Ariane">
       <ol>
@@ -252,13 +257,13 @@ function Breadcrumbs() {
   );
 }
 
-function Topbar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void }) {
+function Topbar({ onMenu, onSearch, titles }: { onMenu: () => void; onSearch: () => void; titles?: string[] }) {
   return (
     <header className="app-topbar">
       <button type="button" className="icon-btn menu-toggle" onClick={onMenu} aria-label="Ouvrir le menu">
         <Icon name="menu" />
       </button>
-      <Breadcrumbs />
+      <Breadcrumbs titles={titles} />
       <button
         type="button"
         className="search-trigger"
@@ -282,11 +287,28 @@ function Topbar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void
 /** Après la toute première page, chaque navigation place le focus sur le contenu (lecteurs d'écran). */
 let hasNavigated = false;
 
-/** Coque des pages de l'application : barre latérale + barre supérieure. */
-export function AppShell({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
+/**
+ * Coque des pages de l'application : barre latérale + barre supérieure.
+ * `focus` replie le menu en rail pour la page (leçons) sans changer la préférence enregistrée ;
+ * `crumbs` fournit les titres réels des derniers éléments du fil d'Ariane.
+ */
+export function AppShell({
+  children,
+  wide = false,
+  focus = false,
+  crumbs,
+}: {
+  children: ReactNode;
+  wide?: boolean;
+  focus?: boolean;
+  crumbs?: string[];
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  // En mode focus, le bouton déplie le menu pour la page seulement.
+  const [peek, setPeek] = useState(false);
+  const railed = focus ? !peek : collapsed;
   const mainRef = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
 
@@ -318,18 +340,18 @@ export function AppShell({ children, wide = false }: { children: ReactNode; wide
   }, []);
 
   return (
-    <div className={`app-shell${collapsed ? " is-collapsed" : ""}`}>
+    <div className={`app-shell${railed ? " is-collapsed" : ""}`}>
       <Sidebar
         open={menuOpen}
-        collapsed={collapsed}
+        collapsed={railed}
         onNavigate={() => setMenuOpen(false)}
-        onToggleCollapsed={toggleCollapsed}
+        onToggleCollapsed={focus ? () => setPeek((v) => !v) : toggleCollapsed}
       />
       {menuOpen && (
         <button type="button" className="shell-backdrop" aria-label="Fermer le menu" onClick={() => setMenuOpen(false)} />
       )}
       <div className="app-main">
-        <Topbar onMenu={() => setMenuOpen(true)} onSearch={() => setPaletteOpen(true)} />
+        <Topbar onMenu={() => setMenuOpen(true)} onSearch={() => setPaletteOpen(true)} titles={crumbs} />
         <main id="main" ref={mainRef} tabIndex={-1} className={`app-content${wide ? " is-wide" : ""}`}>
           <PageTransition id={pathname}>{children}</PageTransition>
         </main>
