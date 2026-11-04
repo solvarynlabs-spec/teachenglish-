@@ -158,18 +158,6 @@ const UPCOMING: Record<string, { icon: IconName; title: string; text: string; po
     text: "Examens finaux d’anglais académique et certificats vérifiables en ligne.",
     points: ["Préparation à l’examen", "Évaluation certifiée B2 → C1", "Certificat numérique avec code de vérification"],
   },
-  messagerie: {
-    icon: "mail",
-    title: "Messagerie",
-    text: "Échangez avec vos formateurs, vos collègues et l’équipe de support.",
-    points: ["Conversations avec les membres de votre université", "Messages du support", "Notifications"],
-  },
-  calendrier: {
-    icon: "calendar",
-    title: "Calendrier",
-    text: "Vos séances, échéances et examens au même endroit.",
-    points: ["Séances individuelles", "Dates d’examen", "Export vers votre agenda"],
-  },
 };
 
 export function UpcomingPage({ id }: { id: keyof typeof UPCOMING }) {

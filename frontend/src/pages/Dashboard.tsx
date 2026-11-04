@@ -1,6 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { formatDate } from "../components/AccountDialog";
 import { AppShell } from "../components/AppShell";
 import { Icon, type IconName } from "../components/Icon";
 import { AGENT_ICONS } from "../data/agents";
@@ -8,9 +7,7 @@ import { api } from "../lib/api";
 import { MODULE_LABEL, SKILLS, SKILL_META, cefrForBand, formatBand, skillFromAgent, useIeltsLevel } from "../lib/ielts";
 import { initials } from "../lib/profile";
 import { useApp } from "../state/AppContext";
-import type { CalendarEvent, Organization, Progress, Usage } from "../types";
-import { KIND_LABEL } from "./Calendar";
-import { locale } from "../i18n";
+import type { Progress, Usage } from "../types";
 
 const LEVELS = ["A2", "B1", "B2", "C1", "C2"];
 
@@ -90,15 +87,11 @@ export function DashboardPage() {
   const level = useIeltsLevel();
   const [progress, setProgress] = useState<Progress | null>(null);
   const [usage, setUsage] = useState<Usage | null>(null);
-  const [org, setOrg] = useState<Organization | null>(null);
-  const [events, setEvents] = useState<CalendarEvent[]>([]);
 
   useEffect(() => {
     if (!user) return;
     api.progress().then(setProgress, () => undefined);
     api.usage().then(setUsage, () => undefined);
-    api.org().then(setOrg, () => undefined);
-    api.upcomingEvents(3).then(setEvents, () => undefined);
   }, [user]);
 
   const name = user?.display_name || profile?.name || "";
@@ -293,7 +286,6 @@ export function DashboardPage() {
               <div>
                 <strong>{name || "Invité"}</strong>
                 <p className="muted">{audienceLabel(profile?.audience) || "Profil à compléter"}</p>
-                {org && <p className="muted">{org.name}</p>}
               </div>
             </div>
             {level.overall != null && (
@@ -323,7 +315,7 @@ export function DashboardPage() {
           <section className="panel-card">
             <div className="panel-card-head">
               <h2>Mes outils favoris</h2>
-              <Link to="/outils-ia" className="link-more">
+              <Link to="/ielts" className="link-more">
                 Voir tout <Icon name="arrowRight" className="icon icon-sm" />
               </Link>
             </div>
@@ -347,69 +339,6 @@ export function DashboardPage() {
             )}
           </section>
 
-          <section className="panel-card">
-            <div className="panel-card-head">
-              <h2>Prochaines échéances</h2>
-              <Link to="/calendrier" className="link-more">
-                Voir tout <Icon name="arrowRight" className="icon icon-sm" />
-              </Link>
-            </div>
-            {events.length ? (
-              <ul className="cal-upcoming">
-                {events.map((e) => {
-                  const date = new Date(e.starts_at);
-                  return (
-                    <li key={e.id}>
-                      <Link to="/calendrier" className="dash-event">
-                        <span className={`cal-date kind-${e.kind}`}>
-                          <strong>{date.getDate()}</strong>
-                          <small>{date.toLocaleDateString(locale(), { month: "short" })}</small>
-                        </span>
-                        <span className="cal-upcoming-copy">
-                          <strong>{e.title}</strong>
-                          <small>
-                            {KIND_LABEL[e.kind]} · {date.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })}
-                          </small>
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p className="empty-note">
-                {user ? "Aucune échéance à venir. Ajoutez vos séances et examens dans le calendrier." : "Connectez-vous pour retrouver vos échéances."}
-              </p>
-            )}
-          </section>
-
-          <section className="panel-card uni-card">
-            <h2>Votre université</h2>
-            {org ? (
-              <>
-                <div className="uni-row">
-                  <Icon name="building" />
-                  <div>
-                    <strong>{org.name}</strong>
-                    <small>
-                      Plan {org.plan_label} · {org.members} / {org.seats} membres
-                    </small>
-                  </div>
-                </div>
-                <Link to="/mon-universite" className="btn btn-primary btn-sm">
-                  Voir l’espace
-                </Link>
-              </>
-            ) : (
-              <>
-                <p className="muted">Créez l’espace de votre établissement ou rejoignez-le avec un lien d’invitation.</p>
-                <Link to="/mon-universite" className="btn btn-primary btn-sm">
-                  {user ? "Créer ou rejoindre" : "Découvrir"}
-                </Link>
-              </>
-            )}
-            {progress?.last_activity && <small className="muted">Dernière activité : {formatDate(progress.last_activity)}</small>}
-          </section>
         </aside>
       </div>
     </AppShell>

@@ -225,11 +225,9 @@ function MemberPanel() {
   const { user, signOut, setAccountOpen, forgetLocalSession } = useApp();
   const navigate = useNavigate();
   const [usage, setUsage] = useState<Usage | null>(null);
-  const [orgName, setOrgName] = useState<string | null | undefined>(undefined);
 
   useEffect(() => {
     api.usage().then(setUsage, () => setUsage(null));
-    api.org().then((org) => setOrgName(org?.name ?? null), () => setOrgName(null));
   }, []);
 
   if (!user) return null;
@@ -248,9 +246,6 @@ function MemberPanel() {
       {usage && <UsageMeter usage={usage} />}
 
       <div className="account-links">
-        <Link to="/mon-universite" className="btn btn-ghost btn-sm" onClick={() => setAccountOpen(false)}>
-          {orgName ? `Établissement : ${orgName}` : "Créer ou rejoindre un établissement"}
-        </Link>
         {user.is_admin && (
           <Link to="/admin" className="btn btn-ghost btn-sm" onClick={() => setAccountOpen(false)}>
             Administration
@@ -277,7 +272,7 @@ function MemberPanel() {
   );
 }
 
-const STAY_ON = ["/rejoindre/", "/admin", "/formation", "/tableau-de-bord", "/mon-universite", "/parametres", "/outils-ia", "/bibliotheque", "/test-de-niveau", "/ielts"];
+const STAY_ON = ["/admin", "/formation", "/tableau-de-bord", "/parametres", "/outils-ia", "/bibliotheque", "/test-de-niveau", "/ielts"];
 
 function GuestPanel({ onError }: { onError: (message: string) => void }) {
   const { signIn, signUp, setAccountOpen, accountTab } = useApp();
