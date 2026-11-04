@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { BrandLink } from "../components/AppShell";
 import { Icon, type IconName } from "../components/Icon";
 import { LangSwitch } from "../components/LangSwitch";
+import { DemoVideoDialog } from "../components/DemoVideo";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 
@@ -168,6 +169,7 @@ function ContactSection({ topic, setTopic }: { topic: string; setTopic: (t: stri
 export function LandingPage() {
   const { user, openAccount } = useApp();
   const [topic, setTopic] = useState("premium");
+  const [demoOpen, setDemoOpen] = useState(false);
 
   function choose(plan: Plan) {
     if (plan.action === "register") {
@@ -214,6 +216,7 @@ export function LandingPage() {
         </div>
       </header>
 
+      <DemoVideoDialog open={demoOpen} onClose={() => setDemoOpen(false)} />
       <main id="main">
         <section className="mk-hero" id="top">
           <div className="mk-hero-copy">
@@ -244,9 +247,9 @@ export function LandingPage() {
               <Link to="/ielts/test" className="btn btn-primary btn-lg">
                 Tester mon niveau gratuitement <Icon name="arrowRight" className="icon icon-sm" />
               </Link>
-              <a href="#outils" className="btn btn-outline btn-lg">
+              <button type="button" className="btn btn-outline btn-lg" onClick={() => setDemoOpen(true)}>
                 <Icon name="play" className="icon icon-sm" /> Découvrir la plateforme
-              </a>
+              </button>
             </div>
           </div>
           <div className="mk-hero-visual" aria-hidden="true">
