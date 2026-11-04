@@ -7,17 +7,17 @@ import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
-  { icon: "grad", title: "Parcours par discipline", text: "8 spécialités universitaires" },
-  { icon: "sparkle", title: "12 agents IA", text: "explication, traduction, quiz…" },
-  { icon: "target", title: "Test adaptatif", text: "niveau CECRL indicatif" },
-  { icon: "building", title: "Espaces universités", text: "membres, glossaire, suivi" },
+  { icon: "target", title: "Agent de positionnement", text: "votre band dans les 4 compétences" },
+  { icon: "sparkle", title: "4 agents IA", text: "Listening, Reading, Writing, Speaking" },
+  { icon: "mic", title: "Voix et micro", text: "écoutes lues, oral transcrit" },
+  { icon: "globe", title: "Academic & General", text: "les deux modules IELTS" },
 ];
 
-const SPECIALTIES: { icon: IconName; title: string; text: string; domain: string; tone: string; photo: string }[] = [
-  { icon: "stetho", title: "Médecine & Santé", text: "Terminologie médicale, communication avec les patients, publications scientifiques…", domain: "medecine", tone: "blue", photo: "/static/img/cours/medical-english.jpg" },
-  { icon: "cog", title: "Ingénierie & Technologie", text: "Vocabulaire technique, présentations, informatique, recherche et innovation…", domain: "genie", tone: "green", photo: "/static/img/cours/engineering-computing-english.jpg" },
-  { icon: "flask", title: "Sciences & Recherche", text: "Physique, biologie, rédaction académique, conférences internationales…", domain: "physique", tone: "purple", photo: "/static/img/cours/teaching-science.jpg" },
-  { icon: "book", title: "Sciences sociales & Humanités", text: "Économie, pédagogie, communication, rédaction et publications…", domain: "economie", tone: "orange", photo: "/static/img/cours/economics-social-sciences.jpg" },
+const SPECIALTIES: { icon: IconName; title: string; text: string; skill: string; tone: string; photo: string }[] = [
+  { icon: "volume", title: "Agent Listening", text: "Des enregistrements lus à voix haute, Sections 1 à 4, et une correction qui cite le script.", skill: "listening", tone: "blue", photo: "/static/img/campus/amphi-medea.jpg" },
+  { icon: "book", title: "Agent Reading", text: "Des textes à votre niveau, True / False / Not Given, matching headings et complétion.", skill: "reading", tone: "purple", photo: "/static/img/campus/universite-alger.jpg" },
+  { icon: "pen", title: "Agent Writing", text: "Task 1 et Task 2 notées sur les 4 critères officiels, avec corrections et réécriture.", skill: "writing", tone: "orange", photo: "/static/img/campus/usthb.jpg" },
+  { icon: "mic", title: "Agent Speaking", text: "Un examinateur vocal pour les Parts 1, 2 et 3, avec un conseil après chaque réponse.", skill: "speaking", tone: "green", photo: "/static/img/campus/etudiants-djemila.jpg" },
 ];
 
 type Plan = {
@@ -39,7 +39,7 @@ const PLANS: Plan[] = [
     tag: "Découverte",
     price: "0 DZD",
     unit: "/ mois",
-    features: ["Test de niveau adaptatif", "Glossaires par discipline", "12 agents IA — 30 messages / jour"],
+    features: ["Test de niveau IELTS par l’agent", "Les 4 agents IELTS — 30 messages / jour", "Modules Academic et General"],
     cta: "Commencer gratuitement",
     action: "register",
   },
@@ -48,7 +48,7 @@ const PLANS: Plan[] = [
     tag: "Le plus populaire",
     price: "3 500 DZD",
     unit: "/ mois",
-    features: ["Tous les parcours spécialisés", "Agents IA — 300 messages / jour", "Suivi de progression détaillé", "Bibliothèque terminologique complète"],
+    features: ["Agents IELTS — 300 messages / jour", "Tests de niveau illimités", "Suivi des bands dans le temps", "Corrections Writing détaillées"],
     cta: "Choisir Premium",
     action: "contact",
     topic: "premium",
@@ -58,7 +58,7 @@ const PLANS: Plan[] = [
     name: "Certification",
     tag: "Examen final",
     price: "8 000 – 15 000 DZD",
-    features: ["Préparation à l’examen", "Évaluation certifiée", "Badge numérique + certificat"],
+    features: ["Examen blanc complet chronométré", "Rapport détaillé par critère", "Plan de révision avant l’examen"],
     cta: "En savoir plus",
     action: "contact",
     topic: "certification",
@@ -68,8 +68,8 @@ const PLANS: Plan[] = [
     name: "Contrats universités",
     tag: "Licences en volume",
     price: "100 / 200 / 500",
-    unit: "professeurs",
-    features: ["Espace établissement dédié", "Tarifs préférentiels", "Glossaire propre à l’université", "Suivi des membres"],
+    unit: "étudiants",
+    features: ["Espace établissement dédié", "Tarifs préférentiels", "Suivi des bands des étudiants", "Messagerie et calendrier"],
     cta: "Demander un devis",
     action: "contact",
     topic: "universite",
@@ -79,7 +79,7 @@ const PLANS: Plan[] = [
     tag: "Séances individuelles",
     price: "5 000 DZD",
     unit: "/ session",
-    features: ["Séance 1-to-1 avec un expert", "Simulation de cours ou de soutenance", "Feedback personnalisé"],
+    features: ["Séance 1-to-1 avec un formateur IELTS", "Simulation de l’épreuve orale", "Feedback personnalisé"],
     cta: "Réserver une session",
     action: "contact",
     topic: "seance",
@@ -87,10 +87,10 @@ const PLANS: Plan[] = [
 ];
 
 const WHY: { icon: IconName; title: string; text: string }[] = [
-  { icon: "sparkle", title: "IA au service de votre réussite", text: "Des agents spécialisés pour expliquer, traduire, corriger et vous entraîner à l’oral." },
-  { icon: "users", title: "Spécialisation par domaine", text: "Vocabulaire, exemples et exercices adaptés à votre discipline universitaire." },
-  { icon: "shield", title: "Une solution locale", text: "Pensée pour les enseignants algériens ; l’IA tourne sur nos serveurs, sans fournisseur tiers." },
-  { icon: "rocket", title: "Un accompagnement continu", text: "Test de positionnement, feuille de route et progression suivie dans le temps." },
+  { icon: "target", title: "Un vrai niveau de départ", text: "L’agent de positionnement mesure vos 4 compétences avant tout entraînement." },
+  { icon: "sparkle", title: "Des agents à votre band", text: "Chaque exercice est calibré juste au-dessus de votre niveau, compétence par compétence." },
+  { icon: "shield", title: "Une solution locale", text: "Pensée pour les étudiants et diplômés algériens ; l’IA tourne sur nos serveurs, sans fournisseur tiers." },
+  { icon: "rocket", title: "Un suivi jusqu’au jour J", text: "Objectif de band, tests réguliers et progression suivie dans le temps." },
 ];
 
 function ContactSection({ topic, setTopic }: { topic: string; setTopic: (t: string) => void }) {
@@ -188,8 +188,8 @@ export function LandingPage() {
             <a href="#top" className="is-current">
               Accueil
             </a>
-            <a href="#specialisations">Formations</a>
-            <a href="#outils">Outils IA</a>
+            <a href="#specialisations">Les agents</a>
+            <a href="#outils">Comment ça marche</a>
             <a href="#tarifs">Tarifs</a>
             <a href="#pourquoi">À propos</a>
             <a href="#contact">Contact</a>
@@ -218,16 +218,16 @@ export function LandingPage() {
         <section className="mk-hero" id="top">
           <div className="mk-hero-copy">
             <p className="mk-pill">
-              <Icon name="grad" className="icon icon-sm" /> La plateforme d’anglais académique pour les professeurs universitaires
+              <Icon name="grad" className="icon icon-sm" /> La préparation IELTS avec des agents IA
             </p>
             <h1>
-              Maîtrisez l’anglais académique,
+              Atteignez votre band IELTS,
               <br />
-              <span>boostez votre carrière</span>
+              <span>avec 5 agents IA</span>
             </h1>
             <p className="mk-lead">
-              Une plateforme complète, conçue pour les enseignants universitaires algériens qui veulent enseigner, publier et
-              collaborer à l’international.
+              Un agent détecte votre niveau, puis quatre agents vous entraînent en Listening, Reading, Writing et Speaking,
+              chacun à votre band. Pour étudier, travailler ou partir à l’international.
             </p>
             <ul className="mk-features">
               {FEATURES.map((f) => (
@@ -241,8 +241,8 @@ export function LandingPage() {
               ))}
             </ul>
             <div className="cta-row">
-              <Link to={user ? "/tableau-de-bord" : "/profil"} className="btn btn-primary btn-lg">
-                Commencer maintenant <Icon name="arrowRight" className="icon icon-sm" />
+              <Link to="/ielts/test" className="btn btn-primary btn-lg">
+                Tester mon niveau gratuitement <Icon name="arrowRight" className="icon icon-sm" />
               </Link>
               <a href="#outils" className="btn btn-outline btn-lg">
                 <Icon name="play" className="icon icon-sm" /> Découvrir la plateforme
@@ -252,15 +252,15 @@ export function LandingPage() {
           <div className="mk-hero-visual" aria-hidden="true">
             <img className="mk-hero-photo" src="/static/img/campus/universite-alger.jpg" alt="" decoding="async" />
             <p className="mk-script">
-              From French System
+              Your band,
               <br />
-              to Global Opportunities
+              your future
             </p>
             <div className="mk-hero-card">
               <span className="flag-dz" />
               <div>
                 <strong>Une solution locale pour un défi national</strong>
-                <small>Pensée pour et avec les universités algériennes.</small>
+                <small>Pensée pour les étudiants et diplômés algériens.</small>
               </div>
             </div>
             <span className="mk-hero-credit">Université d’Alger · Photo : Cherif Meriam, CC BY-SA 4.0</span>
@@ -270,13 +270,13 @@ export function LandingPage() {
         <section className="mk-section" id="specialisations" aria-labelledby="spec-title">
           <div className="mk-section-head">
             <div>
-              <h2 id="spec-title">Nos spécialisations</h2>
-              <p className="muted">Choisissez votre domaine et accédez à un parcours sur mesure.</p>
+              <h2 id="spec-title">Quatre agents, quatre compétences</h2>
+              <p className="muted">Chaque agent s’adapte au band mesuré dans sa compétence.</p>
             </div>
           </div>
           <div className="mk-spec-grid">
             {SPECIALTIES.map((s) => (
-              <Link key={s.title} to={`/profil?domain=${s.domain}`} className={`mk-spec tone-${s.tone}`}>
+              <Link key={s.title} to={`/ielts/${s.skill}`} className={`mk-spec tone-${s.tone}`}>
                 <span className="mk-spec-photo">
                   <img src={s.photo} alt="" loading="lazy" decoding="async" />
                 </span>
@@ -294,16 +294,16 @@ export function LandingPage() {
         <section className="mk-section mk-tools" id="outils" aria-labelledby="tools-title">
           <div className="mk-section-head">
             <div>
-              <h2 id="tools-title">Des outils IA pour enseigner en anglais</h2>
-              <p className="muted">Un coach oral 3D et des agents spécialisés, utilisables dès aujourd’hui.</p>
+              <h2 id="tools-title">Comment ça marche</h2>
+              <p className="muted">De votre niveau actuel à votre band cible, en quatre étapes.</p>
             </div>
           </div>
           <div className="mk-tools-grid">
             {[
-              { icon: "mic" as IconName, title: "Speaking 3D", text: "Entraînement oral avec dictée vocale et voix du coach." },
-              { icon: "pen" as IconName, title: "Recherche & publication", text: "Abstracts, soutenance, réponses aux relecteurs." },
-              { icon: "quiz" as IconName, title: "Quiz", text: "Exercices de vocabulaire et de signposting, avec correction." },
-              { icon: "layers" as IconName, title: "Séance amphi", text: "Plan de cours, transitions, mini-évaluations." },
+              { icon: "target" as IconName, title: "1. Test de niveau", text: "20 minutes : écoutes, textes, un écrit et une minute d’oral." },
+              { icon: "chart" as IconName, title: "2. Votre band", text: "Un band par compétence, un overall band et un plan d’entraînement." },
+              { icon: "sparkle" as IconName, title: "3. Entraînement", text: "Les 4 agents travaillent juste au-dessus de votre niveau." },
+              { icon: "refresh" as IconName, title: "4. Progression", text: "Repassez le test : les agents suivent votre nouveau niveau." },
             ].map((t) => (
               <div key={t.title} className="mk-tool">
                 <span className="mk-tool-icon">
@@ -387,19 +387,19 @@ export function LandingPage() {
         <div className="mk-footer-inner">
           <div>
             <BrandLink dark />
-            <p className="mk-footer-text">L’anglais académique pour les universités algériennes.</p>
+            <p className="mk-footer-text">La préparation IELTS avec des agents IA, pensée en Algérie.</p>
           </div>
           <div>
             <strong>Liens rapides</strong>
             <a href="#top">Accueil</a>
-            <a href="#specialisations">Formations</a>
-            <a href="#outils">Outils IA</a>
+            <a href="#specialisations">Les agents</a>
+            <a href="#outils">Comment ça marche</a>
             <a href="#tarifs">Tarifs</a>
           </div>
           <div>
             <strong>Plateforme</strong>
-            <Link to="/profil">Test de niveau</Link>
-            <Link to="/bibliotheque">Bibliothèque terminologique</Link>
+            <Link to="/ielts/test">Test de niveau IELTS</Link>
+            <Link to="/ielts">Espace IELTS</Link>
             <a href="#contact">Contact</a>
           </div>
         </div>

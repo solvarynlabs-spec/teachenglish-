@@ -15,6 +15,9 @@ import type {
   ChatMeta,
   DiagnosticResult,
   Health,
+  IeltsAttempt,
+  IeltsMe,
+  IeltsModule,
   InvitationPreview,
   Option,
   OrgInvitation,
@@ -72,6 +75,15 @@ async function request<T>(path: string, { method = "GET", body }: { method?: str
 }
 
 export const api = {
+  ieltsStart: (module: IeltsModule) => request<IeltsAttempt>("/api/ielts/attempts", { method: "POST", body: { module } }),
+  ieltsAttempt: (id: string) => request<IeltsAttempt>(`/api/ielts/attempts/${id}`),
+  ieltsAnswer: (id: string, question_id: string, choice_id: string) =>
+    request<IeltsAttempt>(`/api/ielts/attempts/${id}/answer`, { method: "POST", body: { question_id, choice_id } }),
+  ieltsProduction: (id: string, skill: "writing" | "speaking", text: string) =>
+    request<IeltsAttempt>(`/api/ielts/attempts/${id}/production`, { method: "POST", body: { skill, text } }),
+  ieltsMe: () => request<IeltsMe>("/api/ielts/me"),
+  ieltsUpdateMe: (fields: { module?: IeltsModule; target_band?: number | null }) =>
+    request<IeltsMe>("/api/ielts/me", { method: "PUT", body: fields }),
   agents: () => request<Agent[]>("/api/agents"),
   domains: () => request<Option[]>("/api/domains"),
   audiences: () => request<Option[]>("/api/audiences"),
@@ -199,6 +211,10 @@ export type ChatPayload = {
   domain: string;
   audience: string;
   model: string;
+  band?: number | null;
+  ielts_module?: string | null;
+  target_band?: number | null;
+  lang?: string;
 };
 
 /** POST /api/chat/stream ; appelle onDelta avec le texte cumulé. Renvoie l'événement final. */

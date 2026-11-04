@@ -6,6 +6,9 @@ import { AdminPage } from "./pages/Admin";
 import { CourseDetailPage, CoursesPage, LessonPage } from "./pages/Courses";
 import { DashboardPage } from "./pages/Dashboard";
 import { DiagnosticPage } from "./pages/Diagnostic";
+import { IeltsHubPage } from "./pages/Ielts";
+import { IeltsAgentPage } from "./pages/IeltsAgent";
+import { IeltsTestPage } from "./pages/IeltsTest";
 import { CalendarPage } from "./pages/Calendar";
 import { LibraryPage, ToolsPage, UpcomingPage } from "./pages/Hub";
 import { LandingPage } from "./pages/Landing";
@@ -20,7 +23,13 @@ import { tr, useLang } from "./i18n";
 import { useApp } from "./state/AppContext";
 
 const TITLES: Record<string, string> = {
-  "/": "Anglais pédagogique universitaire",
+  "/": "Préparation IELTS avec agents IA",
+  "/ielts": "Mon espace IELTS",
+  "/ielts/test": "Test de niveau IELTS",
+  "/ielts/listening": "Agent Listening",
+  "/ielts/reading": "Agent Reading",
+  "/ielts/writing": "Agent Writing",
+  "/ielts/speaking": "Agent Speaking",
   "/tableau-de-bord": "Tableau de bord",
   "/cours": "Mes cours",
   "/outils-ia": "Outils IA",
@@ -41,12 +50,6 @@ const TITLES: Record<string, string> = {
   "/reinitialiser-mot-de-passe": "Nouveau mot de passe",
 };
 
-/** « Test de niveau » : la feuille de route si un diagnostic existe, sinon le test. */
-function LevelTestRoute() {
-  const { profile } = useApp();
-  return <Navigate to={profile?.diagnostic ? "/feuille-de-route" : profile?.domain ? "/diagnostic" : "/profil"} replace />;
-}
-
 export function App() {
   const { catalogError } = useApp();
   const { pathname } = useLocation();
@@ -54,7 +57,7 @@ export function App() {
   const lang = useLang();
 
   useEffect(() => {
-    const title = TITLES[pathname] ?? (pathname.startsWith("/cours/") ? "Mes cours" : "Anglais pédagogique");
+    const title = TITLES[pathname] ?? (pathname.startsWith("/cours/") ? "Mes cours" : "Préparation IELTS");
     document.title = `TeachInEnglish — ${tr(title)}`;
   }, [pathname, lang]);
 
@@ -79,7 +82,10 @@ export function App() {
         <Route path="/cours/:courseId" element={<CourseDetailPage />} />
         <Route path="/cours/:courseId/:lessonId" element={<LessonPage />} />
         <Route path="/outils-ia" element={<ToolsPage />} />
-        <Route path="/test-de-niveau" element={<LevelTestRoute />} />
+        <Route path="/ielts" element={<IeltsHubPage />} />
+        <Route path="/ielts/test" element={<IeltsTestPage />} />
+        <Route path="/ielts/:skill" element={<IeltsAgentPage />} />
+        <Route path="/test-de-niveau" element={<Navigate to="/ielts/test" replace />} />
         <Route path="/bibliotheque" element={<LibraryPage />} />
         <Route path="/certifications" element={<UpcomingPage id="certifications" />} />
         <Route path="/messagerie" element={<MessagesPage />} />

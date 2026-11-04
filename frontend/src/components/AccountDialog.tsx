@@ -277,7 +277,7 @@ function MemberPanel() {
   );
 }
 
-const STAY_ON = ["/rejoindre/", "/admin", "/formation", "/tableau-de-bord", "/mon-universite", "/parametres", "/outils-ia", "/bibliotheque", "/test-de-niveau"];
+const STAY_ON = ["/rejoindre/", "/admin", "/formation", "/tableau-de-bord", "/mon-universite", "/parametres", "/outils-ia", "/bibliotheque", "/test-de-niveau", "/ielts"];
 
 function GuestPanel({ onError }: { onError: (message: string) => void }) {
   const { signIn, signUp, setAccountOpen, accountTab } = useApp();

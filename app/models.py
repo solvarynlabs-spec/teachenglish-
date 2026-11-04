@@ -1,7 +1,7 @@
 """SQLAlchemy models (SQLite in development, PostgreSQL-ready)."""
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, func
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -49,6 +49,8 @@ class Profile(Base):
     domain: Mapped[str | None] = mapped_column(String(32))
     journey_step: Mapped[str | None] = mapped_column(String(32))
     preferred_agent: Mapped[str | None] = mapped_column(String(32))
+    ielts_module: Mapped[str | None] = mapped_column(String(16))  # academic | general
+    target_band: Mapped[float | None] = mapped_column(Float)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
     user: Mapped[User] = relationship(back_populates="profile")
@@ -216,3 +218,32 @@ class Message(Base):
     content: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime | None] = mapped_column(DateTime, server_default=func.current_timestamp())
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+
+
+class IeltsAttempt(Base):
+    """An IELTS level check in progress (guests included); answers are graded server-side."""
+
+    __tablename__ = "ielts_attempts"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    module: Mapped[str] = mapped_column(String(16))
+    state: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    result_id: Mapped[int | None] = mapped_column(ForeignKey("ielts_results.id", ondelete="SET NULL"))
+
+
+class IeltsResult(Base):
+    """Band scores of a completed IELTS level check; the latest one sets the level of the 4 skill agents."""
+
+    __tablename__ = "ielts_results"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    module: Mapped[str] = mapped_column(String(16))
+    overall: Mapped[float] = mapped_column(Float)
+    bands: Mapped[dict] = mapped_column(JSON)  # {listening, reading, writing, speaking}
+    estimated: Mapped[list] = mapped_column(JSON)
+    feedback: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

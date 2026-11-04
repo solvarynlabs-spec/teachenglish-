@@ -289,3 +289,74 @@ export type CalendarEventInput = {
   ends_at?: string | null;
   scope: "personal" | "organization";
 };
+
+/* ---------- IELTS ---------- */
+
+export type IeltsModule = "academic" | "general";
+export type IeltsSkill = "listening" | "reading" | "writing" | "speaking";
+export type IeltsBands = Record<IeltsSkill, number>;
+
+export type IeltsQuestion = {
+  id: string;
+  skill: "listening" | "reading";
+  passage: string | null;
+  script: string | null;
+  prompt: string;
+  choices: { id: string; text: string }[];
+  index: number;
+  total: number;
+};
+
+export type IeltsProductionFeedback = {
+  criteria: Record<string, number>;
+  feedback: string;
+  tips: string[];
+  words: number;
+};
+
+export type IeltsPlacementResult = {
+  module: IeltsModule;
+  overall: number;
+  bands: IeltsBands;
+  estimated: IeltsSkill[];
+  weakest: IeltsSkill;
+  focus: { skill: IeltsSkill; band: number; advice: string }[];
+  feedback: Partial<Record<"writing" | "speaking", IeltsProductionFeedback>>;
+  review: {
+    skill: "listening" | "reading";
+    band: number;
+    prompt: string;
+    correct: boolean;
+    your_answer: string;
+    correct_answer: string;
+    explanation: string;
+    script: string | null;
+  }[];
+  saved_id?: number;
+};
+
+export type IeltsAttempt = {
+  attempt_id: string;
+  module: IeltsModule;
+  phase: "questions" | "writing" | "speaking" | "done";
+  question: IeltsQuestion | null;
+  task: { skill: "writing" | "speaking"; prompt: string; min_words: number } | null;
+  result: IeltsPlacementResult | null;
+};
+
+export type IeltsSavedResult = {
+  id: number;
+  module: IeltsModule;
+  overall: number;
+  bands: IeltsBands;
+  estimated: IeltsSkill[];
+  feedback: IeltsPlacementResult["feedback"];
+  created_at: string;
+};
+
+export type IeltsMe = {
+  module: IeltsModule | null;
+  target_band: number | null;
+  latest: IeltsSavedResult | null;
+  history: { id: number; overall: number; bands: IeltsBands; module: IeltsModule; created_at: string }[];
+};
