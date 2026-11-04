@@ -1,14 +1,15 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { formatDate } from "../components/AccountDialog";
-import { NetworkArt } from "../components/Art";
 import { AppShell } from "../components/AppShell";
 import { Icon, type IconName } from "../components/Icon";
 import { AGENT_ICONS } from "../data/agents";
 import { api } from "../lib/api";
 import { initials } from "../lib/profile";
 import { useApp } from "../state/AppContext";
-import type { CourseSummary, DiagnosticResult, Organization, Progress, Usage } from "../types";
+import type { CalendarEvent, CourseSummary, DiagnosticResult, Organization, Progress, Usage } from "../types";
+import { KIND_LABEL } from "./Calendar";
+import { locale } from "../i18n";
 
 const LEVELS = ["A2", "B1", "B2", "C1", "C2"];
 
@@ -108,11 +109,11 @@ function StatCard({
   );
 }
 
-const TOOLS: { agent: string; title: string; text: string; points: string[]; tone: string; icon: IconName; cta: string }[] = [
-  { agent: "recherche", title: "Recherche & publication", text: "Thèse, abstract, conférence", points: ["Structurer un abstract", "Répondre aux relecteurs", "Préparer la soutenance"], tone: "purple", icon: "pen", cta: "Accéder" },
-  { agent: "enseignant", title: "Séance amphi", text: "Concevoir un cours en anglais", points: ["Plan de 20–30 min", "Formules de transition", "Mini-évaluation"], tone: "blue", icon: "layers", cta: "Utiliser" },
-  { agent: "speaking", title: "Speaking 3D", text: "Coach oral avec dictée", points: ["Ouvrir un cours", "Questions d’étudiants", "Voix du coach"], tone: "green", icon: "mic", cta: "Utiliser" },
-  { agent: "quiz", title: "Quiz", text: "Exercices corrigés", points: ["Vocabulaire de discipline", "Signposting", "Feedback immédiat"], tone: "orange", icon: "quiz", cta: "Créer" },
+const TOOLS: { agent: string; title: string; text: string; points: string[]; tone: string; icon: IconName; cta: string; photo: string }[] = [
+  { agent: "recherche", title: "Recherche & publication", text: "Thèse, abstract, conférence", points: ["Structurer un abstract", "Répondre aux relecteurs", "Préparer la soutenance"], tone: "purple", icon: "pen", cta: "Accéder", photo: "/static/img/cours/research-and-publications.jpg" },
+  { agent: "enseignant", title: "Séance amphi", text: "Concevoir un cours en anglais", points: ["Plan de 20–30 min", "Formules de transition", "Mini-évaluation"], tone: "blue", icon: "layers", cta: "Utiliser", photo: "/static/img/cours/lecturing-in-english.jpg" },
+  { agent: "speaking", title: "Speaking 3D", text: "Coach oral avec dictée", points: ["Ouvrir un cours", "Questions d’étudiants", "Voix du coach"], tone: "green", icon: "mic", cta: "Utiliser", photo: "/static/img/cours/classroom-interaction.jpg" },
+  { agent: "quiz", title: "Quiz", text: "Exercices corrigés", points: ["Vocabulaire de discipline", "Signposting", "Feedback immédiat"], tone: "orange", icon: "quiz", cta: "Créer", photo: "/static/img/cours/economics-social-sciences.jpg" },
 ];
 
 export function DashboardPage() {
@@ -123,6 +124,7 @@ export function DashboardPage() {
   const [usage, setUsage] = useState<Usage | null>(null);
   const [org, setOrg] = useState<Organization | null>(null);
   const [courses, setCourses] = useState<CourseSummary[] | null>(null);
+  const [events, setEvents] = useState<CalendarEvent[]>([]);
 
   useEffect(() => {
     api.courses().then((res) => setCourses(res.courses), () => undefined);
@@ -140,6 +142,7 @@ export function DashboardPage() {
     api.diagnostics().then(setHistory, () => undefined);
     api.usage().then(setUsage, () => undefined);
     api.org().then(setOrg, () => undefined);
+    api.upcomingEvents(3).then(setEvents, () => undefined);
   }, [user]);
 
   const diag = profile?.diagnostic;
@@ -184,7 +187,7 @@ export function DashboardPage() {
               </div>
             </div>
             <div className="dash-hero-art" aria-hidden="true">
-              <NetworkArt className="dash-net" />
+              <img className="dash-photo" src="/static/img/campus/amphi-medea.jpg" alt="" decoding="async" />
               <p className="dash-quote">
                 “Better English,
                 <br />
@@ -301,7 +304,10 @@ export function DashboardPage() {
             </div>
             <div className="tool-grid">
               {TOOLS.map((tool) => (
-                <article key={tool.agent} className={`tool-card tone-${tool.tone}`}>
+                <article key={tool.agent} className="tool-card has-photo">
+                  <span className="tool-photo">
+                    <img src={tool.photo} alt="" loading="lazy" decoding="async" />
+                  </span>
                   <div className="tool-card-head">
                     <span className="tool-icon">
                       <Icon name={tool.icon} />
@@ -318,7 +324,7 @@ export function DashboardPage() {
                       </li>
                     ))}
                   </ul>
-                  <button type="button" className="btn btn-sm btn-block tool-cta" onClick={() => openTool(tool.agent)}>
+                  <button type="button" className="btn btn-primary btn-sm btn-block" onClick={() => openTool(tool.agent)}>
                     {tool.cta} <Icon name="arrowRight" className="icon icon-sm" />
                   </button>
                 </article>
@@ -431,7 +437,33 @@ export function DashboardPage() {
                 Voir tout <Icon name="arrowRight" className="icon icon-sm" />
               </Link>
             </div>
-            <p className="empty-note">Aucune échéance pour l’instant. Le calendrier arrive bientôt.</p>
+            {events.length ? (
+              <ul className="cal-upcoming">
+                {events.map((e) => {
+                  const date = new Date(e.starts_at);
+                  return (
+                    <li key={e.id}>
+                      <Link to="/calendrier" className="dash-event">
+                        <span className={`cal-date kind-${e.kind}`}>
+                          <strong>{date.getDate()}</strong>
+                          <small>{date.toLocaleDateString(locale(), { month: "short" })}</small>
+                        </span>
+                        <span className="cal-upcoming-copy">
+                          <strong>{e.title}</strong>
+                          <small>
+                            {KIND_LABEL[e.kind]} · {date.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })}
+                          </small>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="empty-note">
+                {user ? "Aucune échéance à venir. Ajoutez vos séances et examens dans le calendrier." : "Connectez-vous pour retrouver vos échéances."}
+              </p>
+            )}
           </section>
 
           <section className="panel-card uni-card">

@@ -1,23 +1,26 @@
 /** Visuels vectoriels de la marque (aucune image externe nécessaire). */
 
-export function LogoMark({ size = 36 }: { size?: number }) {
+/** Symbole du logo (toque + bulle) ; `light` pour les fonds bleu nuit. */
+export function LogoMark({ size = 40, light = false }: { size?: number; light?: boolean }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
-      <defs>
-        <linearGradient id="logo-top" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#4c8dff" />
-          <stop offset="1" stopColor="#1d5bff" />
-        </linearGradient>
-        <linearGradient id="logo-side" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1d5bff" />
-          <stop offset="1" stopColor="#0f3fbf" />
-        </linearGradient>
-      </defs>
-      <path d="M24 6 3 16l21 10 21-10L24 6Z" fill="url(#logo-top)" />
-      <path d="M11 21.5v9.5c0 3 6 6.5 13 6.5s13-3.5 13-6.5v-9.5L24 28l-13-6.5Z" fill="url(#logo-side)" />
-      <path d="M42 17.5v10" stroke="#19b8e0" strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="42" cy="29.5" r="2.4" fill="#19b8e0" />
-    </svg>
+    <img
+      className="logo-mark"
+      src={light ? "/static/img/brand/logo-mark-light.png" : "/static/img/brand/logo-mark.png"}
+      width={size}
+      height={size}
+      alt=""
+      aria-hidden="true"
+      decoding="async"
+    />
+  );
+}
+
+/** Nom de marque, avec « In » en bleu comme sur le logo. */
+export function Wordmark() {
+  return (
+    <>
+      Teach<span className="wordmark-in">In</span>English
+    </>
   );
 }
 

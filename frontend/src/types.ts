@@ -256,3 +256,36 @@ export type LessonResult = {
     explanation: string;
   }[];
 };
+
+export type DirectMessage = { id: number; body: string; created_at: string; from_me: boolean; read: boolean };
+
+export type Contact = {
+  user_id: number;
+  display_name: string;
+  email: string;
+  role: "admin" | "member";
+  unread: number;
+  last_message: DirectMessage | null;
+};
+
+export type EventKind = "cours" | "examen" | "seance" | "echeance" | "autre";
+
+export type CalendarEvent = {
+  id: number;
+  title: string;
+  description: string;
+  kind: EventKind;
+  starts_at: string;
+  ends_at: string | null;
+  scope: "personal" | "organization";
+  can_edit: boolean;
+};
+
+export type CalendarEventInput = {
+  title: string;
+  description?: string;
+  kind: EventKind;
+  starts_at: string;
+  ends_at?: string | null;
+  scope: "personal" | "organization";
+};

@@ -1,0 +1,819 @@
+/* ==========================================================================
+   Messagerie, calendrier, bannières photo (universités algériennes)
+   et en-têtes de « Mon université » / « Paramètres ».
+   ========================================================================== */
+
+/* ---------- Bannières photo ---------- */
+
+.photo-banner {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  min-height: 220px;
+  border-radius: var(--radius-lg);
+  background: var(--navy);
+  color: #fff;
+  isolation: isolate;
+}
+
+.photo-banner > img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(8, 22, 52, 0.92) 0%, rgba(8, 22, 52, 0.7) 45%, rgba(8, 22, 52, 0.15) 100%);
+}
+
+.photo-banner-copy {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-3);
+  max-width: 560px;
+  padding: var(--sp-8);
+}
+
+.photo-banner-copy h1,
+.photo-banner-copy h2 {
+  color: #fff;
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+}
+
+.photo-banner-copy p {
+  color: rgba(255, 255, 255, 0.86);
+  font-size: var(--fs-sm);
+}
+
+.photo-banner-tall {
+  min-height: 360px;
+}
+
+.photo-banner-small {
+  min-height: 170px;
+}
+
+.photo-banner-small::before {
+  background: linear-gradient(180deg, rgba(8, 22, 52, 0.1) 0%, rgba(8, 22, 52, 0.88) 70%);
+}
+
+.photo-banner-small .photo-banner-copy {
+  gap: var(--sp-1);
+  padding: var(--sp-4);
+}
+
+.photo-banner-small strong {
+  font-size: var(--fs-sm);
+}
+
+.photo-banner-small p {
+  font-size: var(--fs-xs);
+}
+
+.photo-credit {
+  position: absolute;
+  right: var(--sp-3);
+  bottom: var(--sp-2);
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.78);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* Pastille de non-lus dans la barre latérale */
+.side-badge {
+  min-width: 20px;
+  height: 20px;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: #ef4444;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* ---------- Messagerie ---------- */
+
+.dm-layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  min-height: 560px;
+  height: calc(100vh - var(--nav-h) - 190px);
+  padding: 0;
+  overflow: hidden;
+}
+
+.dm-contacts {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  background: var(--surface-raised);
+}
+
+.dm-search {
+  margin: var(--sp-4);
+}
+
+.dm-list {
+  flex: 1;
+  margin: 0;
+  padding: 0 var(--sp-2) var(--sp-3);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.dm-contact {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-2) var(--ease);
+}
+
+.dm-contact:hover {
+  background: var(--surface-hover);
+}
+
+.dm-contact[aria-current="true"] {
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
+.dm-avatar {
+  width: 40px;
+  height: 40px;
+  color: #fff;
+  font-size: 13px;
+}
+
+.dm-contact-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.dm-contact-top {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.dm-contact-top strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+}
+
+.dm-contact-top time {
+  flex: none;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.dm-preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.dm-unread {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+
+.dm-empty,
+.dm-start {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-6) var(--sp-4);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.dm-hint {
+  padding: var(--sp-4);
+  font-size: var(--fs-sm);
+}
+
+.dm-main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.dm-back {
+  display: none;
+}
+
+.dm-thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.dm-thread-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.dm-thread-head div {
+  display: grid;
+}
+
+.dm-thread-head small {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.dm-log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-height: 0;
+  padding: var(--sp-5);
+  overflow-y: auto;
+  background: linear-gradient(180deg, var(--bg-0), var(--surface) 30%);
+}
+
+.dm-row {
+  display: grid;
+}
+
+.dm-day {
+  justify-self: center;
+  margin: var(--sp-3) 0 var(--sp-2);
+  padding: 2px var(--sp-3);
+  border-radius: var(--radius-pill);
+  background: var(--bg-1);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.dm-bubble {
+  justify-self: start;
+  max-width: min(75%, 560px);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: 14px 14px 14px 4px;
+  background: var(--bg-1);
+  color: var(--text);
+}
+
+.dm-bubble p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-sm);
+}
+
+.dm-bubble time {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.dm-bubble.is-mine {
+  justify-self: end;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--primary);
+  color: #fff;
+}
+
+.dm-bubble.is-mine time {
+  color: rgba(255, 255, 255, 0.8);
+  text-align: right;
+}
+
+.dm-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4) var(--sp-1);
+  border-top: 1px solid var(--line);
+}
+
+.dm-composer .textarea {
+  min-height: 44px;
+  max-height: 140px;
+  resize: none;
+}
+
+.dm-send {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  flex: none;
+}
+
+.dm-help {
+  padding: 0 var(--sp-4) var(--sp-3);
+  font-size: 11px;
+}
+
+.dm-thread .form-error {
+  padding: 0 var(--sp-4) var(--sp-3);
+}
+
+.dm-placeholder {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  text-align: center;
+}
+
+.dm-placeholder img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.18;
+  filter: grayscale(0.4);
+}
+
+.dm-placeholder::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at center, var(--surface) 30%, rgba(255, 255, 255, 0.6) 100%);
+}
+
+.dm-placeholder h2 {
+  font-size: var(--fs-xl);
+}
+
+/* ---------- Calendrier ---------- */
+
+.cal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--sp-5);
+  align-items: start;
+}
+
+.cal-month {
+  padding: var(--sp-5);
+}
+
+.cal-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.cal-title {
+  font-size: var(--fs-xl);
+  text-transform: capitalize;
+}
+
+.cal-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cal-weekday {
+  padding: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.cal-day {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  min-height: 92px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-2) var(--ease),
+    background var(--dur-2) var(--ease);
+}
+
+.cal-day:hover {
+  border-color: var(--primary-100);
+  background: var(--surface-hover);
+}
+
+.cal-day.is-outside {
+  background: var(--surface-raised);
+  opacity: 0.55;
+}
+
+.cal-day-number {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.cal-day.is-today .cal-day-number {
+  background: var(--primary);
+  color: #fff;
+}
+
+.cal-day.is-selected {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.cal-chip {
+  overflow: hidden;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-more {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Couleurs par type d'événement (texte + fond pâle ; le libellé reste toujours écrit). */
+.kind-cours { --kind: #1d5bff; --kind-soft: #e8efff; }
+.kind-examen { --kind: #d92d39; --kind-soft: #fdeced; }
+.kind-seance { --kind: #0f8a5f; --kind-soft: #e6f6ef; }
+.kind-echeance { --kind: #c2410c; --kind-soft: #fff1e6; }
+.kind-autre { --kind: #475569; --kind-soft: #eef1f6; }
+
+.cal-chip {
+  background: var(--kind-soft);
+  color: var(--kind);
+}
+
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-xs);
+  color: var(--text-soft);
+}
+
+.cal-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cal-legend span {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--kind);
+}
+
+.cal-side {
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.cal-side .panel-card-head h2 {
+  text-transform: capitalize;
+}
+
+.cal-events,
+.cal-upcoming {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cal-event {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border-left: 3px solid var(--kind);
+  border-radius: var(--radius-sm);
+  background: var(--kind-soft);
+}
+
+.cal-event-time {
+  display: grid;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--kind);
+}
+
+.cal-event-time small {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.cal-event-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cal-event-copy strong {
+  font-size: var(--fs-sm);
+}
+
+.cal-event-copy small {
+  font-size: var(--fs-xs);
+  color: var(--text-soft);
+}
+
+.cal-event-desc {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.cal-delete {
+  width: 30px;
+  height: 30px;
+  background: transparent;
+  border-color: transparent;
+}
+
+.cal-upcoming button {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cal-upcoming button:hover {
+  background: var(--surface-hover);
+}
+
+.cal-date {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: var(--radius-md);
+  background: var(--kind-soft);
+  color: var(--kind);
+  line-height: 1;
+}
+
+.cal-date strong {
+  font-size: var(--fs-lg);
+}
+
+.cal-date small {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.cal-upcoming-copy {
+  display: grid;
+  min-width: 0;
+}
+
+.cal-upcoming-copy strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+}
+
+.cal-upcoming-copy small {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.cal-form h3 {
+  font-size: var(--fs-lg);
+}
+
+.cal-check {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+/* ---------- En-têtes « Mon université » et « Paramètres » ---------- */
+
+.page-hero {
+  margin-bottom: var(--sp-6);
+}
+
+.page-hero .photo-banner-copy {
+  padding: var(--sp-8) var(--sp-8) var(--sp-6);
+}
+
+.page-hero .photo-banner-copy h1 {
+  font-size: var(--fs-3xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.hero-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.12);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: #fff;
+  backdrop-filter: blur(4px);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1100px) {
+  .cal-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .dm-layout {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .dm-layout.has-thread .dm-contacts,
+  .dm-layout:not(.has-thread) .dm-placeholder {
+    display: none;
+  }
+
+  .dm-back {
+    display: inline-flex;
+    margin: var(--sp-2) var(--sp-3) 0;
+  }
+
+  .dm-log {
+    max-height: 60vh;
+  }
+
+  .cal-day {
+    min-height: 64px;
+  }
+
+  .cal-chip {
+    display: none;
+  }
+
+  .cal-day:has(.cal-chip)::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--primary);
+  }
+
+  .photo-banner-copy {
+    padding: var(--sp-5);
+  }
+}
+
+/* ---------- Mon université : création et en-tête ---------- */
+
+.hero-btn {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.hero-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.org-hero,
+.org-create-hero,
+.settings-hero {
+  min-height: 260px;
+}
+
+.org-benefits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.org-benefits li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  font-size: var(--fs-sm);
+  color: var(--text-soft);
+}
+
+.org-benefits li .icon {
+  flex: none;
+  color: var(--primary);
+}
+
+.org-benefits span {
+  display: grid;
+}
+
+.org-benefits strong {
+  color: var(--text);
+}
+
+/* Le panneau de création reprend toute la largeur pour la bannière. */
+.panel:has(.org-create-hero) {
+  width: min(880px, 100%);
+}
+
+@media (max-width: 640px) {
+  .org-benefits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Pas d'espace réservé pour un message d'erreur vide sous la bannière. */
+.panel > .form-error:empty {
+  display: none;
+}

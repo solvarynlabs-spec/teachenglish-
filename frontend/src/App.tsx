@@ -6,14 +6,17 @@ import { AdminPage } from "./pages/Admin";
 import { CourseDetailPage, CoursesPage, LessonPage } from "./pages/Courses";
 import { DashboardPage } from "./pages/Dashboard";
 import { DiagnosticPage } from "./pages/Diagnostic";
+import { CalendarPage } from "./pages/Calendar";
 import { LibraryPage, ToolsPage, UpcomingPage } from "./pages/Hub";
 import { LandingPage } from "./pages/Landing";
+import { MessagesPage } from "./pages/Messages";
 import { OnboardingPage } from "./pages/Onboarding";
 import { OrganizationPage } from "./pages/Organization";
 import { PrivacyPage } from "./pages/Privacy";
 import { RoadmapPage } from "./pages/Roadmap";
 import { SettingsPage } from "./pages/Settings";
 import { TrainingPage } from "./pages/Training";
+import { tr, useLang } from "./i18n";
 import { useApp } from "./state/AppContext";
 
 const TITLES: Record<string, string> = {
@@ -48,9 +51,14 @@ export function App() {
   const { catalogError } = useApp();
   const { pathname } = useLocation();
 
+  const lang = useLang();
+
   useEffect(() => {
     const title = TITLES[pathname] ?? (pathname.startsWith("/cours/") ? "Mes cours" : "Anglais pédagogique");
-    document.title = `TeachInEnglish — ${title}`;
+    document.title = `TeachInEnglish — ${tr(title)}`;
+  }, [pathname, lang]);
+
+  useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [pathname]);
 
@@ -74,8 +82,8 @@ export function App() {
         <Route path="/test-de-niveau" element={<LevelTestRoute />} />
         <Route path="/bibliotheque" element={<LibraryPage />} />
         <Route path="/certifications" element={<UpcomingPage id="certifications" />} />
-        <Route path="/messagerie" element={<UpcomingPage id="messagerie" />} />
-        <Route path="/calendrier" element={<UpcomingPage id="calendrier" />} />
+        <Route path="/messagerie" element={<MessagesPage />} />
+        <Route path="/calendrier" element={<CalendarPage />} />
         <Route path="/mon-universite" element={<OrganizationPage />} />
         <Route path="/etablissement" element={<Navigate to="/mon-universite" replace />} />
         <Route path="/parametres" element={<SettingsPage />} />

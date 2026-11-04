@@ -1,15 +1,17 @@
 import { Link } from "react-router-dom";
 import { initials } from "../lib/profile";
 import { useApp } from "../state/AppContext";
+import { LogoMark, Wordmark } from "./Art";
+import { LangSwitch } from "./LangSwitch";
 
 export function Brand({ subtitle = "Algérie · Enseignement supérieur" }: { subtitle?: string }) {
   return (
     <Link to="/" className="brand" aria-label="TeachInEnglish — accueil">
-      <span className="brand-mark" aria-hidden="true">
-        TI
-      </span>
+      <LogoMark />
       <span className="brand-copy">
-        <strong>TeachInEnglish</strong>
+        <strong>
+          <Wordmark />
+        </strong>
         <small>{subtitle}</small>
       </span>
     </Link>
@@ -49,6 +51,7 @@ export function SiteNav() {
         <Link to="/formation" className="btn btn-text">
           Espace formation
         </Link>
+        <LangSwitch />
         <AccountButton />
       </nav>
     </header>

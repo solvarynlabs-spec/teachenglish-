@@ -4,6 +4,7 @@ import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 import type { Progress, Usage } from "../types";
 import { Icon } from "./Icon";
+import { locale } from "../i18n";
 
 type Tab = "login" | "register" | "forgot";
 
@@ -11,7 +12,7 @@ export function formatDate(value: string | null | undefined) {
   if (!value) return "—";
   // Les dates SQLite arrivent sans fuseau : elles sont en UTC.
   const iso = /[zZ]|[+-]\d\d:?\d\d$/.test(value) ? value : `${value}Z`;
-  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  return new Date(iso).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" });
 }
 
 export function UsageMeter({ usage }: { usage: Usage }) {
