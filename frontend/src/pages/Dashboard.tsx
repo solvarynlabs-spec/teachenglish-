@@ -5,9 +5,10 @@ import { AppShell } from "../components/AppShell";
 import { Icon, type IconName } from "../components/Icon";
 import { AGENT_ICONS } from "../data/agents";
 import { api } from "../lib/api";
+import { MODULE_LABEL, SKILLS, SKILL_META, cefrForBand, formatBand, skillFromAgent, useIeltsLevel } from "../lib/ielts";
 import { initials } from "../lib/profile";
 import { useApp } from "../state/AppContext";
-import type { CalendarEvent, CourseSummary, DiagnosticResult, Organization, Progress, Usage } from "../types";
+import type { CalendarEvent, Organization, Progress, Usage } from "../types";
 import { KIND_LABEL } from "./Calendar";
 import { locale } from "../i18n";
 
@@ -50,32 +51,6 @@ export function Ring({ value, label, size = 112 }: { value: number; label?: stri
   );
 }
 
-/** Courbe de l'évolution des scores aux tests de positionnement. */
-function ScoreChart({ history }: { history: DiagnosticResult[] }) {
-  if (history.length < 2) {
-    return <p className="empty-note">Passez le test plusieurs fois pour voir l’évolution de votre niveau.</p>;
-  }
-  const points = [...history].reverse().slice(-8);
-  const w = 280;
-  const h = 90;
-  const x = (i: number) => 14 + (i * (w - 28)) / (points.length - 1);
-  const y = (score: number) => h - 14 - (score / 100) * (h - 28);
-  const path = points.map((p, i) => `${i ? "L" : "M"}${x(i)},${y(p.score)}`).join(" ");
-  return (
-    <svg className="score-chart" viewBox={`0 0 ${w} ${h + 18}`} role="img" aria-label="Évolution des scores">
-      <path d={path} fill="none" stroke="var(--primary)" strokeWidth="2.5" strokeLinejoin="round" />
-      {points.map((p, i) => (
-        <g key={i}>
-          <circle cx={x(i)} cy={y(p.score)} r="3.5" fill="#fff" stroke="var(--primary)" strokeWidth="2" />
-          <text x={x(i)} y={h + 12} textAnchor="middle" className="chart-label">
-            {p.cefr}
-          </text>
-        </g>
-      ))}
-    </svg>
-  );
-}
-
 function StatCard({
   icon,
   title,
@@ -109,47 +84,27 @@ function StatCard({
   );
 }
 
-const TOOLS: { agent: string; title: string; text: string; points: string[]; tone: string; icon: IconName; cta: string; photo: string }[] = [
-  { agent: "recherche", title: "Recherche & publication", text: "Thèse, abstract, conférence", points: ["Structurer un abstract", "Répondre aux relecteurs", "Préparer la soutenance"], tone: "purple", icon: "pen", cta: "Accéder", photo: "/static/img/cours/research-and-publications.jpg" },
-  { agent: "enseignant", title: "Séance amphi", text: "Concevoir un cours en anglais", points: ["Plan de 20–30 min", "Formules de transition", "Mini-évaluation"], tone: "blue", icon: "layers", cta: "Utiliser", photo: "/static/img/cours/lecturing-in-english.jpg" },
-  { agent: "speaking", title: "Speaking 3D", text: "Coach oral avec dictée", points: ["Ouvrir un cours", "Questions d’étudiants", "Voix du coach"], tone: "green", icon: "mic", cta: "Utiliser", photo: "/static/img/cours/classroom-interaction.jpg" },
-  { agent: "quiz", title: "Quiz", text: "Exercices corrigés", points: ["Vocabulaire de discipline", "Signposting", "Feedback immédiat"], tone: "orange", icon: "quiz", cta: "Créer", photo: "/static/img/cours/economics-social-sciences.jpg" },
-];
-
 export function DashboardPage() {
-  const { user, profile, catalog, domainLabel, audienceLabel, openAccount, updateProfile } = useApp();
+  const { user, profile, catalog, audienceLabel, openAccount, updateProfile } = useApp();
   const navigate = useNavigate();
+  const level = useIeltsLevel();
   const [progress, setProgress] = useState<Progress | null>(null);
-  const [history, setHistory] = useState<DiagnosticResult[]>([]);
   const [usage, setUsage] = useState<Usage | null>(null);
   const [org, setOrg] = useState<Organization | null>(null);
-  const [courses, setCourses] = useState<CourseSummary[] | null>(null);
   const [events, setEvents] = useState<CalendarEvent[]>([]);
-
-  useEffect(() => {
-    api.courses().then((res) => setCourses(res.courses), () => undefined);
-  }, [user]);
-
-  const courseStats = courses && {
-    done: courses.reduce((n, c) => n + c.completed, 0),
-    total: courses.reduce((n, c) => n + c.lessons_count, 0),
-    started: courses.filter((c) => c.status !== "not_started").length,
-  };
 
   useEffect(() => {
     if (!user) return;
     api.progress().then(setProgress, () => undefined);
-    api.diagnostics().then(setHistory, () => undefined);
     api.usage().then(setUsage, () => undefined);
     api.org().then(setOrg, () => undefined);
     api.upcomingEvents(3).then(setEvents, () => undefined);
   }, [user]);
 
-  const diag = profile?.diagnostic;
   const name = user?.display_name || profile?.name || "";
   const firstName = name ? name : "et bienvenue";
-  const discipline = domainLabel(profile?.domain) || "votre discipline";
-  const target = nextLevel(diag?.cefr);
+  const measured = level.overall != null;
+  const weakest = level.bands ? [...SKILLS].sort((a, b) => level.bands![a] - level.bands![b])[0] : null;
   const favorites = progress
     ? Object.entries(progress.messages_by_agent)
         .sort((a, b) => b[1] - a[1])
@@ -159,6 +114,11 @@ export function DashboardPage() {
     : [];
 
   function openTool(agent: string) {
+    const skill = skillFromAgent(agent);
+    if (skill) {
+      navigate(`/ielts/${skill}`);
+      return;
+    }
     updateProfile({ preferredAgent: agent, journeyStep: "train" });
     navigate(`/formation?agent=${agent}`);
   }
@@ -172,68 +132,60 @@ export function DashboardPage() {
               <p className="dash-hello">Bonjour {firstName} 👋</p>
               <p className="dash-sub">Ravi de vous revoir sur TeachInEnglish.</p>
               <h1>
-                Votre parcours en <span>anglais académique</span>
+                <span>IELTS</span> : votre préparation
                 <br />
-                pour la <span className="cyan">{discipline.toLowerCase()}</span> continue ici.
+                avec <span className="cyan">5 agents IA</span> à votre niveau.
               </h1>
-              <p className="dash-lead">Apprenez, progressez, publiez… et ouvrez-vous sur le monde.</p>
+              <p className="dash-lead">
+                Un agent mesure votre band, quatre agents vous entraînent en Listening, Reading, Writing et Speaking.
+              </p>
               <div className="cta-row">
-                <span className="btn btn-primary btn-sm dash-tag">
-                  <Icon name="grad" className="icon icon-sm" /> {discipline}
-                </span>
-                <Link to="/profil" className="btn btn-sm dash-outline">
-                  Changer de spécialité
+                <Link to={measured ? `/ielts/${weakest}` : "/ielts/test"} className="btn btn-primary btn-sm">
+                  <Icon name={measured ? "rocket" : "target"} className="icon icon-sm" />{" "}
+                  {measured ? "Continuer l’entraînement" : "Passer le test de niveau"}
+                </Link>
+                <Link to="/ielts" className="btn btn-sm dash-outline">
+                  {MODULE_LABEL[level.module]}
                 </Link>
               </div>
             </div>
             <div className="dash-hero-art" aria-hidden="true">
               <img className="dash-photo" src="/static/img/campus/amphi-medea.jpg" alt="" decoding="async" />
               <p className="dash-quote">
-                “Better English,
+                “Listen, read,
                 <br />
-                more opportunities,
+                write and speak
                 <br />
-                for a stronger
+                your way to
                 <br />
-                Algerian academia.”
+                your target band.”
               </p>
             </div>
           </section>
 
           <section className="stat-grid" aria-label="Résumé">
-            <StatCard icon="chart" title="Mon niveau" to="/test-de-niveau">
-              {diag ? (
-                <>
-                  <p className="stat-big">
-                    {diag.cefr} {target && <><Icon name="arrowRight" className="icon icon-sm" /> {target}</>}
-                    <span className="badge badge-success">Indicatif</span>
-                  </p>
-                  <div className="meter meter-success">
-                    <span style={{ width: `${diag.score}%` }} />
-                  </div>
-                  <small className="stat-foot">Score {diag.score} %</small>
-                </>
-              ) : (
-                <>
-                  <p className="stat-big">—</p>
-                  <small className="stat-foot">Passez le test de positionnement</small>
-                </>
-              )}
+            <StatCard icon="chart" title="Overall band" to="/ielts/test">
+              <p className="stat-big">
+                {formatBand(level.overall)}
+                {measured && <span className="badge badge-success">CECRL {cefrForBand(level.overall!)}</span>}
+              </p>
+              <div className="meter meter-success">
+                <span style={{ width: `${((level.overall ?? 0) / 9) * 100}%` }} />
+              </div>
+              <small className="stat-foot">{measured ? "Estimé par l’agent de positionnement" : "Passez le test de niveau"}</small>
             </StatCard>
-            <StatCard icon="book" title="Mes cours" tone="purple" to="/cours">
-              {courseStats ? (
-                <>
-                  <p className="stat-big">
-                    {courseStats.done} <small>/ {courseStats.total} leçons</small>
-                  </p>
-                  <div className="meter">
-                    <span style={{ width: `${courseStats.total ? (courseStats.done / courseStats.total) * 100 : 0}%` }} />
-                  </div>
-                  <small className="stat-foot">{courseStats.started} cours commencé(s)</small>
-                </>
-              ) : (
-                <p className="stat-big">—</p>
-              )}
+            <StatCard icon="target" title="Band visé" tone="purple" to="/ielts">
+              <p className="stat-big">{formatBand(level.target)}</p>
+              <div className="meter">
+                <span style={{ width: `${((level.target ?? 0) / 9) * 100}%` }} />
+              </div>
+              <small className="stat-foot">
+                {level.target != null && measured
+                  ? level.target > level.overall!
+                    ? <>Encore +{(level.target - level.overall!).toFixed(1)}</>
+                    : "Objectif atteint 🎉"
+                  : "Fixez votre objectif"}
+              </small>
             </StatCard>
             <StatCard icon="clock" title="Quota du jour" tone="green">
               {usage ? (
@@ -253,117 +205,82 @@ export function DashboardPage() {
                 </>
               )}
             </StatCard>
-            <StatCard icon="award" title="Certifications" tone="orange" to="/certifications">
-              <p className="stat-big">—</p>
-              <small className="stat-foot">Examens bientôt disponibles</small>
+            <StatCard icon="award" title="Tests passés" tone="orange" to="/ielts">
+              <p className="stat-big">{user ? level.history.length : measured ? 1 : 0}</p>
+              <small className="stat-foot">Tests de niveau IELTS</small>
             </StatCard>
           </section>
 
           <section className="panel-card">
             <div className="panel-card-head">
-              <h2>Mon parcours recommandé</h2>
-              <Link to="/test-de-niveau" className="link-more">
-                Voir ma feuille de route <Icon name="arrowRight" className="icon icon-sm" />
-              </Link>
-            </div>
-            {diag?.roadmap?.length ? (
-              <div className="module-row">
-                {diag.roadmap.map((module, i) => (
-                  <article key={module.agent} className="module-tile">
-                    <div className={`module-cover cover-${i % 4}`}>
-                      <span className="badge badge-accent">Étape {i + 1}</span>
-                      <span className="module-glyph" aria-hidden="true">
-                        {AGENT_ICONS[module.agent] ?? "✦"}
-                      </span>
-                    </div>
-                    <strong>{module.title}</strong>
-                    <p className="muted">{module.minutes} min · module court</p>
-                    <button type="button" className="btn btn-primary btn-sm btn-block" onClick={() => openTool(module.agent)}>
-                      Commencer <Icon name="arrowRight" className="icon icon-sm" />
-                    </button>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <div className="empty-note">
-                Passez le test de positionnement pour obtenir un parcours adapté.{" "}
-                <Link to={profile?.domain ? "/diagnostic" : "/profil"}>Commencer le test</Link>
-              </div>
-            )}
-          </section>
-
-          <section className="panel-card">
-            <div className="panel-card-head">
               <div>
-                <h2>Outils IA</h2>
-                <p className="muted">Boostez votre enseignement avec des agents spécialisés.</p>
+                <h2>Mes 4 agents IELTS</h2>
+                <p className="muted">Chaque agent s’adapte à votre band dans sa compétence.</p>
               </div>
-              <Link to="/outils-ia" className="link-more">
-                Tous les outils <Icon name="arrowRight" className="icon icon-sm" />
+              <Link to="/ielts" className="link-more">
+                Mon espace IELTS <Icon name="arrowRight" className="icon icon-sm" />
               </Link>
             </div>
             <div className="tool-grid">
-              {TOOLS.map((tool) => (
-                <article key={tool.agent} className="tool-card has-photo">
-                  <span className="tool-photo">
-                    <img src={tool.photo} alt="" loading="lazy" decoding="async" />
-                  </span>
-                  <div className="tool-card-head">
-                    <span className="tool-icon">
-                      <Icon name={tool.icon} />
+              {SKILLS.map((skill) => {
+                const meta = SKILL_META[skill];
+                return (
+                  <article key={skill} className="tool-card has-photo">
+                    <span className="tool-photo">
+                      <img src={meta.photo} alt="" loading="lazy" decoding="async" />
                     </span>
-                    <div>
-                      <strong>{tool.title}</strong>
-                      <small>{tool.text}</small>
+                    <div className="tool-card-head">
+                      <span className="tool-icon">
+                        <Icon name={meta.icon} />
+                      </span>
+                      <div>
+                        <strong>{meta.agentName}</strong>
+                        <small>Band {formatBand(level.bands?.[skill])}</small>
+                      </div>
                     </div>
-                  </div>
-                  <ul>
-                    {tool.points.map((p) => (
-                      <li key={p}>
-                        <Icon name="check" className="icon icon-sm" /> {p}
-                      </li>
-                    ))}
-                  </ul>
-                  <button type="button" className="btn btn-primary btn-sm btn-block" onClick={() => openTool(tool.agent)}>
-                    {tool.cta} <Icon name="arrowRight" className="icon icon-sm" />
-                  </button>
-                </article>
-              ))}
+                    <p className="muted small">{meta.pitch}</p>
+                    <Link to={`/ielts/${skill}`} className="btn btn-primary btn-sm btn-block">
+                      S’entraîner <Icon name="arrowRight" className="icon icon-sm" />
+                    </Link>
+                  </article>
+                );
+              })}
             </div>
           </section>
 
           <section className="panel-card">
             <div className="panel-card-head">
               <h2>Ma progression</h2>
+              <Link to="/ielts/test" className="link-more">
+                {measured ? "Repasser le test" : "Passer le test"} <Icon name="arrowRight" className="icon icon-sm" />
+              </Link>
             </div>
-            <div className="progress-row">
-              <div className="progress-ring-block">
-                <Ring value={diag?.score ?? 0} label="Score du dernier test" />
-                <div>
-                  <span className="muted">Niveau actuel</span>
-                  <p className="stat-big">
-                    {diag?.cefr ?? "—"} {target && <><Icon name="arrowRight" className="icon icon-sm" /> {target}</>}
-                  </p>
-                </div>
-              </div>
-              <div className="progress-chart">
-                <span className="muted">Évolution de mon niveau</span>
-                <ScoreChart history={history} />
-              </div>
-              <div className="progress-mini">
-                {[
-                  { icon: "mail" as IconName, label: "Conversations", value: progress?.conversations ?? "—" },
-                  { icon: "calendar" as IconName, label: "Jours actifs", value: progress?.active_days ?? "—" },
-                  { icon: "target" as IconName, label: "Tests passés", value: user ? progress?.diagnostics_count ?? "—" : diag ? 1 : 0 },
-                ].map((s) => (
-                  <div key={s.label} className="mini-stat">
-                    <Icon name={s.icon} className="icon icon-sm" />
-                    <span>{s.label}</span>
-                    <strong>{s.value}</strong>
+            {level.bands ? (
+              <div className="band-bars">
+                {SKILLS.map((skill) => (
+                  <div key={skill} className={`band-bar-row skill-${skill}`}>
+                    <span>
+                      <Icon name={SKILL_META[skill].icon} className="icon icon-sm" /> {SKILL_META[skill].label}
+                    </span>
+                    <span className="band-bar" aria-hidden="true">
+                      <i style={{ width: `${(level.bands![skill] / 9) * 100}%` }} />
+                      {level.target != null && <b style={{ left: `${(level.target / 9) * 100}%` }} title="Objectif" />}
+                    </span>
+                    <strong>{formatBand(level.bands![skill])}</strong>
                   </div>
                 ))}
+                {level.history.length > 1 && (
+                  <p className="muted small">
+                    Historique : {level.history.map((h) => formatBand(h.overall)).join(" → ")}
+                  </p>
+                )}
               </div>
-            </div>
+            ) : (
+              <div className="empty-note">
+                L’agent de positionnement mesure vos 4 compétences en 20 minutes.{" "}
+                <Link to="/ielts/test">Commencer le test</Link>
+              </div>
+            )}
           </section>
         </div>
 
@@ -379,16 +296,16 @@ export function DashboardPage() {
                 {org && <p className="muted">{org.name}</p>}
               </div>
             </div>
-            {diag && (
+            {level.overall != null && (
               <>
                 <div className="profile-level">
                   <span>
-                    Niveau {diag.cefr} {target && `→ ${target}`}
+                    Band {formatBand(level.overall)} {level.target != null && `→ ${formatBand(level.target)}`}
                   </span>
-                  <strong>{diag.score} %</strong>
+                  <strong>{MODULE_LABEL[level.module].replace("IELTS ", "")}</strong>
                 </div>
                 <div className="meter meter-success">
-                  <span style={{ width: `${diag.score}%` }} />
+                  <span style={{ width: `${(level.overall / 9) * 100}%` }} />
                 </div>
               </>
             )}

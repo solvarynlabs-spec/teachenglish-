@@ -11,11 +11,12 @@ type NavItem = { to: string; label: string; icon: IconName };
 
 export const NAV_ITEMS: NavItem[] = [
   { to: "/tableau-de-bord", label: "Tableau de bord", icon: "home" },
-  { to: "/cours", label: "Mes cours", icon: "book" },
-  { to: "/outils-ia", label: "Outils IA", icon: "sparkle" },
-  { to: "/test-de-niveau", label: "Test de niveau", icon: "target" },
-  { to: "/bibliotheque", label: "Bibliothèque terminologique", icon: "library" },
-  { to: "/certifications", label: "Mes certifications", icon: "award" },
+  { to: "/ielts", label: "Espace IELTS", icon: "grad" },
+  { to: "/ielts/test", label: "Test de niveau", icon: "target" },
+  { to: "/ielts/listening", label: "Agent Listening", icon: "volume" },
+  { to: "/ielts/reading", label: "Agent Reading", icon: "book" },
+  { to: "/ielts/writing", label: "Agent Writing", icon: "pen" },
+  { to: "/ielts/speaking", label: "Agent Speaking", icon: "mic" },
   { to: "/messagerie", label: "Messagerie", icon: "mail" },
   { to: "/calendrier", label: "Calendrier", icon: "calendar" },
   { to: "/mon-universite", label: "Mon université", icon: "building" },
@@ -38,8 +39,7 @@ export function BrandLink({ to = "/", dark = false }: { to?: string; dark?: bool
 
 /** Pages rattachées à une entrée du menu (pour la mettre en évidence). */
 const NAV_ALIASES: Record<string, string[]> = {
-  "/test-de-niveau": ["/profil", "/diagnostic", "/feuille-de-route"],
-  "/outils-ia": ["/formation"],
+  "/ielts/test": ["/test-de-niveau", "/profil", "/diagnostic", "/feuille-de-route"],
 };
 
 export const UNREAD_EVENT = "tie:unread-changed";
@@ -78,6 +78,7 @@ function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }
           <NavLink
             key={item.to}
             to={item.to}
+            end={item.to === "/ielts" || item.to === "/tableau-de-bord"}
             className={({ isActive }) =>
               `side-link${isActive || NAV_ALIASES[item.to]?.includes(pathname) ? " active" : ""}`
             }
@@ -94,8 +95,8 @@ function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }
         ))}
       </nav>
       <div className="side-promo">
-        <p className="side-promo-title">L’anglais académique, une clé pour votre rayonnement international</p>
-        <p className="side-promo-text">Ensemble pour une université algérienne plus connectée.</p>
+        <p className="side-promo-title">L’IELTS, votre passeport pour étudier et travailler à l’international</p>
+        <p className="side-promo-text">Ensemble pour une jeunesse algérienne ouverte sur le monde.</p>
         <img className="side-promo-photo" src="/static/img/maqam-echahid.jpg" alt="Le Maqam Echahid, à Alger" loading="lazy" decoding="async" />
         <a className="side-promo-credit" href="https://commons.wikimedia.org/wiki/File:Maqam_Echahid_Algiers.jpg" target="_blank" rel="noreferrer">
           Photo : Magharebia · CC BY 2.0

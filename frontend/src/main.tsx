@@ -15,6 +15,7 @@ import "./styles/marketing.css";
 import "./styles/pages.css";
 import "./styles/courses.css";
 import "./styles/campus.css";
+import "./styles/ielts.css";
 
 /** Réaffiche toute l'application quand la langue change (l'état des pages est conservé). */
 function LocalizedApp() {

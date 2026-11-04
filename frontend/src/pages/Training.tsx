@@ -100,7 +100,7 @@ function TermsRail({ domain, onUse }: { domain: string; onUse: (term: Term) => v
 
 export function TrainingPage() {
   const { catalog, profile, updateProfile, user, setAccountOpen } = useApp();
-  const agents = catalog.agents;
+  const agents = useMemo(() => catalog.agents.filter((a) => !a.id.startsWith("ielts_")), [catalog.agents]);
   const [usage, setUsage] = useState<Usage | null>(null);
   const [quotaReached, setQuotaReached] = useState(false);
 
