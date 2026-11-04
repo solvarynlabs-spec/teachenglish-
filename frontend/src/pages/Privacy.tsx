@@ -42,6 +42,11 @@ export function PrivacyPage() {
             activité — jamais le contenu de vos conversations.
           </li>
           <li>
+            <strong>Messagerie et calendrier</strong> : messages échangés avec les membres de votre établissement (date de
+            lecture comprise) et événements que vous créez — pour les afficher à vous et à vos destinataires. Les événements
+            publiés par un administrateur sont visibles de tous les membres de l’établissement.
+          </li>
+          <li>
             <strong>Journaux techniques</strong> : méthode, adresse et code de réponse des requêtes, durée, identifiant de
             requête — pour la sécurité et le diagnostic des pannes. Ils ne contiennent ni mot de passe ni contenu de message.
           </li>
@@ -56,7 +61,7 @@ export function PrivacyPage() {
 
         <h2>Durées de conservation</h2>
         <ul>
-          <li>Compte, profil, diagnostics et conversations : tant que le compte existe, puis suppression immédiate à sa clôture.</li>
+          <li>Compte, profil, diagnostics, conversations, messages et événements : tant que le compte existe, puis suppression immédiate à sa clôture.</li>
           <li>Conversations en mode invité (sans compte) : 30 jours.</li>
           <li>Tests de positionnement en cours ou terminés : 30 jours (le résultat final reste dans votre historique).</li>
           <li>Sessions de connexion : 30 jours ; liens envoyés par e-mail : 48 h (confirmation) et 1 h (mot de passe).</li>

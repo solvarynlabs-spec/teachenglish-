@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChangePassword, MyData, UsageMeter, VerifyBanner, formatDate } from "../components/AccountDialog";
-import { AppShell, PageHeader } from "../components/AppShell";
+import { AppShell } from "../components/AppShell";
 import { api } from "../lib/api";
 import { initials } from "../lib/profile";
 import { useApp } from "../state/AppContext";
@@ -45,7 +45,15 @@ export function SettingsPage() {
 
   return (
     <AppShell>
-      <PageHeader icon="settings" title="Mon profil" subtitle="Gérez vos informations personnelles, votre sécurité et vos données." />
+      <section className="photo-banner page-hero settings-hero">
+        <img src="/static/img/campus/usthb.jpg" alt="Campus de l’USTHB, à Bab Ezzouar" decoding="async" />
+        <div className="photo-banner-copy">
+          <span className="badge badge-accent">Paramètres</span>
+          <h1>Mon profil</h1>
+          <p>Gérez vos informations personnelles, votre abonnement, votre sécurité et vos données.</p>
+        </div>
+        <span className="photo-credit">Photo : K1saïd2005 · CC BY-SA 3.0</span>
+      </section>
       <div className="settings-grid">
         <section className="panel-card settings-identity">
           <span className="avatar-initials avatar-xl" aria-hidden="true">

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { AppShell, PageHeader } from "../components/AppShell";
 import { Icon } from "../components/Icon";
+import { getLang, tr } from "../i18n";
 import { COVER_PHOTOS } from "../data/coverPhotos";
 import { api } from "../lib/api";
 import { useSpeechSynthesis } from "../lib/speech";
@@ -97,7 +98,7 @@ export function CoursesPage() {
                 <h2>
                   <Link to={`/cours/${course.id}`}>{course.title}</Link>
                 </h2>
-                <p className="muted course-fr">{course.title_fr}</p>
+                {getLang() === "fr" && <p className="muted course-fr">{course.title_fr}</p>}
                 <p className="course-summary">{course.summary}</p>
                 <div className="course-progress">
                   <span>
@@ -208,7 +209,7 @@ export function CourseDetailPage() {
       <PageHeader
         back={{ to: "/cours", label: "Mes cours" }}
         title={course.title}
-        subtitle={`${course.title_fr} · ${course.group_label} · ${course.level}`}
+        subtitle={getLang() === "fr" ? `${course.title_fr} · ${course.group_label} · ${course.level}` : `${tr(course.group_label)} · ${course.level}`}
         actions={
           next && (
             <Link to={`/cours/${course.id}/${next}`} className="btn btn-primary">

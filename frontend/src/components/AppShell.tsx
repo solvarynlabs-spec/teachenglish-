@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { initials } from "../lib/profile";
+import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
-import { LogoMark } from "./Art";
+import { LogoMark, Wordmark } from "./Art";
 import { Icon, type IconName } from "./Icon";
+import { LangSwitch } from "./LangSwitch";
 
 type NavItem = { to: string; label: string; icon: IconName };
 
@@ -23,9 +25,11 @@ export const NAV_ITEMS: NavItem[] = [
 export function BrandLink({ to = "/", dark = false }: { to?: string; dark?: boolean }) {
   return (
     <Link to={to} className={`brand${dark ? " brand-dark" : ""}`} aria-label="TeachInEnglish — accueil">
-      <LogoMark />
+      <LogoMark light={dark} />
       <span className="brand-copy">
-        <strong>TeachInEnglish</strong>
+        <strong>
+          <Wordmark />
+        </strong>
         <small>Learn · Teach · Excel</small>
       </span>
     </Link>
@@ -38,8 +42,34 @@ const NAV_ALIASES: Record<string, string[]> = {
   "/outils-ia": ["/formation"],
 };
 
+export const UNREAD_EVENT = "tie:unread-changed";
+
+/** Nombre de messages non lus (connecté seulement), rafraîchi toutes les minutes et à chaque page. */
+function useUnreadMessages() {
+  const { user } = useApp();
+  const { pathname } = useLocation();
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!user) {
+      setCount(0);
+      return;
+    }
+    const load = () => api.unreadMessages().then((r) => setCount(r.count), () => undefined);
+    load();
+    const timer = window.setInterval(load, 60000);
+    // La messagerie signale quand une conversation vient d'être lue.
+    window.addEventListener(UNREAD_EVENT, load);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener(UNREAD_EVENT, load);
+    };
+  }, [user, pathname]);
+  return count;
+}
+
 function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }) {
   const { pathname } = useLocation();
+  const unread = useUnreadMessages();
   return (
     <aside className={`sidebar-nav${open ? " is-open" : ""}`} aria-label="Navigation de l’application">
       <BrandLink to="/tableau-de-bord" dark />
@@ -55,6 +85,11 @@ function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }
           >
             <Icon name={item.icon} />
             <span>{item.label}</span>
+            {item.to === "/messagerie" && unread > 0 && (
+              <span className="side-badge" aria-label={`${unread} message(s) non lu(s)`}>
+                {unread}
+              </span>
+            )}
           </NavLink>
         ))}
       </nav>
@@ -166,9 +201,7 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
         />
       </form>
       <div className="top-right">
-        <span className="lang-pill" title="Interface en français">
-          <span className="flag-fr" aria-hidden="true" /> FR
-        </span>
+        <LangSwitch />
         <UserMenu />
       </div>
     </header>

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { formatDate } from "../components/AccountDialog";
 import { Icon } from "../components/Icon";
+import { tr } from "../i18n";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 import type { OrgInvitation, OrgMember, OrgTerm, Organization } from "../types";
@@ -31,12 +33,33 @@ function CreateOrg({ onCreated }: { onCreated: (org: Organization) => void }) {
   }
   return (
     <>
-      <p className="eyebrow">Établissement</p>
-      <h1>Créer l’espace de votre établissement</h1>
-      <p className="muted">
-        Invitez vos collègues et doctorants, suivez leur progression et ajoutez le vocabulaire propre à votre université.
-        Pour rejoindre un espace existant, ouvrez le lien d’invitation reçu de son administrateur.
-      </p>
+      <section className="photo-banner page-hero org-create-hero">
+        <img src="/static/img/campus/universite-alger.jpg" alt="Bâtiment principal de l’Université d’Alger" decoding="async" />
+        <div className="photo-banner-copy">
+          <span className="badge badge-accent">Établissement</span>
+          <h1>Créez l’espace de votre université</h1>
+          <p>
+            Invitez vos collègues et doctorants, échangez par messagerie, publiez le calendrier des examens et ajoutez le
+            vocabulaire propre à votre établissement.
+          </p>
+        </div>
+        <span className="photo-credit">Photo : Cherif Meriam · CC BY-SA 4.0</span>
+      </section>
+      <ul className="org-benefits">
+        <li>
+          <Icon name="users" /> <span><strong>Membres</strong> Invitez par lien, gérez les rôles.</span>
+        </li>
+        <li>
+          <Icon name="mail" /> <span><strong>Messagerie</strong> Échangez entre collègues.</span>
+        </li>
+        <li>
+          <Icon name="calendar" /> <span><strong>Calendrier</strong> Examens et séances pour tous.</span>
+        </li>
+        <li>
+          <Icon name="library" /> <span><strong>Glossaire</strong> Le vocabulaire de votre université.</span>
+        </li>
+      </ul>
+      <p className="muted">Pour rejoindre un espace existant, ouvrez le lien d’invitation reçu de son administrateur.</p>
       <form className="form" onSubmit={submit}>
         <label className="field">
           Nom de l’établissement
@@ -117,7 +140,7 @@ function Members({ me }: { me: number }) {
                       type="button"
                       className="btn btn-text btn-sm"
                       onClick={() => {
-                        if (window.confirm(`Retirer ${m.email} de l’établissement ?`)) act(() => api.removeMember(m.user_id));
+                        if (window.confirm(tr(`Retirer ${m.email} de l’établissement ?`))) act(() => api.removeMember(m.user_id));
                       }}
                     >
                       Retirer
@@ -346,7 +369,7 @@ function Glossary({ canEdit }: { canEdit: boolean }) {
                 <button
                   type="button"
                   className="btn btn-text btn-sm"
-                  onClick={() => window.confirm(`Supprimer « ${t.fr} » ?`) && api.deleteOrgTerm(t.id).then(load)}
+                  onClick={() => window.confirm(tr(`Supprimer « ${t.fr} » ?`)) && api.deleteOrgTerm(t.id).then(load)}
                 >
                   Supprimer
                 </button>
@@ -412,7 +435,7 @@ export function OrganizationPage() {
   }, [user, load]);
 
   async function leave() {
-    if (!window.confirm("Quitter l’établissement ? Son plan et son glossaire ne s’appliqueront plus à votre compte.")) return;
+    if (!window.confirm(tr("Quitter l’établissement ? Son plan et son glossaire ne s’appliqueront plus à votre compte."))) return;
     setError("");
     try {
       await api.leaveOrg();
@@ -450,18 +473,36 @@ export function OrganizationPage() {
 
   return (
     <PanelPage wide shell>
-      <div className="org-head">
-        <div>
-          <p className="eyebrow">Établissement</p>
+      <section className="photo-banner page-hero org-hero">
+        <img src="/static/img/campus/universite-tlemcen.jpg" alt="Portail de l’Université de Tlemcen" decoding="async" />
+        <div className="photo-banner-copy">
+          <span className="badge badge-accent">Établissement</span>
           <h1>{org.name}</h1>
-          <p className="muted">
-            Plan {org.plan_label} · {org.members} / {org.seats} places · vous êtes {isAdmin ? "administrateur" : "membre"}
-          </p>
+          <div className="hero-meta">
+            <span className="hero-chip">
+              <Icon name="award" className="icon icon-sm" /> Plan {org.plan_label}
+            </span>
+            <span className="hero-chip">
+              <Icon name="users" className="icon icon-sm" /> {org.members} / {org.seats} places
+            </span>
+            <span className="hero-chip">
+              <Icon name="shield" className="icon icon-sm" /> {isAdmin ? "Administrateur" : "Membre"}
+            </span>
+          </div>
+          <div className="cta-row">
+            <Link to="/messagerie" className="btn btn-primary btn-sm">
+              <Icon name="mail" className="icon icon-sm" /> Écrire aux membres
+            </Link>
+            <Link to="/calendrier" className="btn btn-sm hero-btn">
+              <Icon name="calendar" className="icon icon-sm" /> Calendrier
+            </Link>
+            <button type="button" className="btn btn-sm hero-btn" onClick={leave}>
+              Quitter
+            </button>
+          </div>
         </div>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={leave}>
-          Quitter
-        </button>
-      </div>
+        <span className="photo-credit">Photo : Riad Salih · CC BY 4.0</span>
+      </section>
       <p className="form-error" role="alert">
         {error}
       </p>

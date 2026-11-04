@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { NetworkArt } from "../components/Art";
 import { BrandLink } from "../components/AppShell";
 import { Icon, type IconName } from "../components/Icon";
+import { LangSwitch } from "../components/LangSwitch";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 
@@ -13,11 +13,11 @@ const FEATURES: { icon: IconName; title: string; text: string }[] = [
   { icon: "building", title: "Espaces universités", text: "membres, glossaire, suivi" },
 ];
 
-const SPECIALTIES: { icon: IconName; title: string; text: string; domain: string; tone: string }[] = [
-  { icon: "stetho", title: "Médecine & Santé", text: "Terminologie médicale, communication avec les patients, publications scientifiques…", domain: "medecine", tone: "blue" },
-  { icon: "cog", title: "Ingénierie & Technologie", text: "Vocabulaire technique, présentations, informatique, recherche et innovation…", domain: "genie", tone: "green" },
-  { icon: "flask", title: "Sciences & Recherche", text: "Physique, biologie, rédaction académique, conférences internationales…", domain: "physique", tone: "purple" },
-  { icon: "book", title: "Sciences sociales & Humanités", text: "Économie, pédagogie, communication, rédaction et publications…", domain: "economie", tone: "orange" },
+const SPECIALTIES: { icon: IconName; title: string; text: string; domain: string; tone: string; photo: string }[] = [
+  { icon: "stetho", title: "Médecine & Santé", text: "Terminologie médicale, communication avec les patients, publications scientifiques…", domain: "medecine", tone: "blue", photo: "/static/img/cours/medical-english.jpg" },
+  { icon: "cog", title: "Ingénierie & Technologie", text: "Vocabulaire technique, présentations, informatique, recherche et innovation…", domain: "genie", tone: "green", photo: "/static/img/cours/engineering-computing-english.jpg" },
+  { icon: "flask", title: "Sciences & Recherche", text: "Physique, biologie, rédaction académique, conférences internationales…", domain: "physique", tone: "purple", photo: "/static/img/cours/teaching-science.jpg" },
+  { icon: "book", title: "Sciences sociales & Humanités", text: "Économie, pédagogie, communication, rédaction et publications…", domain: "economie", tone: "orange", photo: "/static/img/cours/economics-social-sciences.jpg" },
 ];
 
 type Plan = {
@@ -195,6 +195,7 @@ export function LandingPage() {
             <a href="#contact">Contact</a>
           </nav>
           <div className="mk-actions">
+            <LangSwitch dark />
             {user ? (
               <Link to="/tableau-de-bord" className="btn btn-primary btn-sm">
                 Mon tableau de bord
@@ -249,7 +250,7 @@ export function LandingPage() {
             </div>
           </div>
           <div className="mk-hero-visual" aria-hidden="true">
-            <NetworkArt className="mk-hero-art" />
+            <img className="mk-hero-photo" src="/static/img/campus/universite-alger.jpg" alt="" decoding="async" />
             <p className="mk-script">
               From French System
               <br />
@@ -262,6 +263,7 @@ export function LandingPage() {
                 <small>Pensée pour et avec les universités algériennes.</small>
               </div>
             </div>
+            <span className="mk-hero-credit">Université d’Alger · Photo : Cherif Meriam, CC BY-SA 4.0</span>
           </div>
         </section>
 
@@ -275,6 +277,9 @@ export function LandingPage() {
           <div className="mk-spec-grid">
             {SPECIALTIES.map((s) => (
               <Link key={s.title} to={`/profil?domain=${s.domain}`} className={`mk-spec tone-${s.tone}`}>
+                <span className="mk-spec-photo">
+                  <img src={s.photo} alt="" loading="lazy" decoding="async" />
+                </span>
                 <span className="mk-spec-icon">
                   <Icon name={s.icon} />
                 </span>
@@ -357,6 +362,10 @@ export function LandingPage() {
           <div className="mk-why-intro">
             <h2 id="why-title">Pourquoi choisir TeachInEnglish ?</h2>
             <p className="muted">Une approche innovante et adaptée à vos besoins.</p>
+            <figure className="mk-why-photo">
+              <img src="/static/img/campus/amphi-medea.jpg" alt="Amphithéâtre de l’Université de Médéa" loading="lazy" decoding="async" />
+              <figcaption>Amphithéâtre de l’Université de Médéa · Photo : Vikoula5, CC BY-SA 3.0</figcaption>
+            </figure>
           </div>
           {WHY.map((w) => (
             <div key={w.title} className="mk-why-item">

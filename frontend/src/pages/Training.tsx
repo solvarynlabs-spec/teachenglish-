@@ -7,6 +7,7 @@ import { ApiError, api, streamChat } from "../lib/api";
 import { initAvatar } from "../lib/avatar";
 import { renderMarkdown, stripMarkdown } from "../lib/markdown";
 import { useDictation, useSpeechSynthesis } from "../lib/speech";
+import { tr } from "../i18n";
 import { useApp } from "../state/AppContext";
 import type { Agent, Option, Term, Usage } from "../types";
 
@@ -63,7 +64,7 @@ function TermsRail({ domain, onUse }: { domain: string; onUse: (term: Term) => v
     <aside className="rail glass" aria-label="Glossaire de la discipline">
       <div className="rail-head">
         <h2>Glossaire</h2>
-        <span className="muted">{data ? `${data.label} · ${data.terms.length} termes` : "…"}</span>
+        <span className="muted">{data ? `${tr(data.label)} · ${data.terms.length} termes` : "…"}</span>
       </div>
       <label className="search">
         <Icon name="search" className="icon icon-sm" />
@@ -435,7 +436,7 @@ export function TrainingPage() {
                 <p className="muted">Choisissez une suggestion, un terme du glossaire, ou écrivez votre message.</p>
                 <div className="suggestions">
                   {(SUGGESTIONS[agent?.id ?? ""] ?? []).map((s) => (
-                    <button key={s} type="button" className="chip" onClick={() => fillInput(s)}>
+                    <button key={s} type="button" className="chip" onClick={() => fillInput(tr(s))}>
                       {s}
                     </button>
                   ))}

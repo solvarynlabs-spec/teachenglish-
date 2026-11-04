@@ -7,7 +7,17 @@ from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.models import DiagnosticAttempt, DiagnosticResult, EmailToken, LessonProgress, Message, User, UserSession
+from app.models import (
+    CalendarEvent,
+    DiagnosticAttempt,
+    DiagnosticResult,
+    DirectMessage,
+    EmailToken,
+    LessonProgress,
+    Message,
+    User,
+    UserSession,
+)
 from app.services.organizations import OrgError, remove_member
 
 
@@ -22,6 +32,12 @@ def export_user_data(db: Session, user: User) -> dict:
     lessons = db.scalars(
         select(LessonProgress).where(LessonProgress.user_id == user.id).order_by(LessonProgress.id)
     ).all()
+    direct = db.scalars(
+        select(DirectMessage)
+        .where(or_(DirectMessage.sender_id == user.id, DirectMessage.recipient_id == user.id))
+        .order_by(DirectMessage.id)
+    ).all()
+    events = db.scalars(select(CalendarEvent).where(CalendarEvent.user_id == user.id).order_by(CalendarEvent.starts_at)).all()
     return {
         "export_format": "teachinenglish-export-v1",
         "exported_at": datetime.now(timezone.utc).isoformat(),
@@ -68,6 +84,20 @@ def export_user_data(db: Session, user: User) -> dict:
             }
             for lp in lessons
         ],
+        "direct_messages": [
+            {
+                "direction": "sent" if m.sender_id == user.id else "received",
+                "with_user_id": m.recipient_id if m.sender_id == user.id else m.sender_id,
+                "body": m.body,
+                "created_at": m.created_at,
+                "read_at": m.read_at,
+            }
+            for m in direct
+        ],
+        "calendar_events": [
+            {"title": e.title, "description": e.description, "kind": e.kind, "starts_at": e.starts_at, "ends_at": e.ends_at}
+            for e in events
+        ],
         "messages": [
             {
                 "conversation_id": m.conversation_id,
@@ -90,8 +120,9 @@ def delete_account(db: Session, user: User) -> None:
         remove_member(db, user.membership.organization, user.membership)
         db.expire(user, ["membership"])  # already deleted: do not cascade it a second time
     # Explicit deletes so the result does not depend on the database enforcing ON DELETE CASCADE.
-    for model in (Message, DiagnosticResult, DiagnosticAttempt, EmailToken, UserSession, LessonProgress):
+    for model in (Message, DiagnosticResult, DiagnosticAttempt, EmailToken, UserSession, LessonProgress, CalendarEvent):
         db.execute(delete(model).where(model.user_id == user.id))
+    db.execute(delete(DirectMessage).where(or_(DirectMessage.sender_id == user.id, DirectMessage.recipient_id == user.id)))
     db.delete(user)
     db.flush()
 

@@ -1,5 +1,9 @@
 import type {
   AdminOrganization,
+  CalendarEvent,
+  CalendarEventInput,
+  Contact,
+  DirectMessage,
   CourseDetail,
   CourseSummary,
   Lesson,
@@ -152,6 +156,19 @@ export const api = {
   adminOrganizations: () => request<AdminOrganization[]>("/api/admin/organizations"),
   adminUpdateOrganization: (id: number, fields: { plan?: string; seats?: number }) =>
     request<unknown>(`/api/admin/organizations/${id}`, { method: "PATCH", body: fields }),
+
+  messageContacts: () => request<{ organization: string | null; contacts: Contact[] }>("/api/messages/contacts"),
+  unreadMessages: () => request<{ count: number }>("/api/messages/unread"),
+  messageThread: (userId: number) =>
+    request<{ contact: { user_id: number; display_name: string; email: string }; messages: DirectMessage[] }>(`/api/messages/with/${userId}`),
+  sendMessage: (userId: number, body: string) =>
+    request<DirectMessage>(`/api/messages/with/${userId}`, { method: "POST", body: { body } }),
+
+  calendarEvents: (start: Date, end: Date) =>
+    request<CalendarEvent[]>(`/api/calendar/events?${new URLSearchParams({ start: start.toISOString(), end: end.toISOString() })}`),
+  upcomingEvents: (limit = 5) => request<CalendarEvent[]>(`/api/calendar/upcoming?limit=${limit}`),
+  createEvent: (event: CalendarEventInput) => request<CalendarEvent>("/api/calendar/events", { method: "POST", body: event }),
+  deleteEvent: (id: number) => request<null>(`/api/calendar/events/${id}`, { method: "DELETE" }),
 
   courses: () => request<{ groups: Option[]; courses: CourseSummary[] }>("/api/courses"),
   course: (id: string) => request<CourseDetail>(`/api/courses/${encodeURIComponent(id)}`),
