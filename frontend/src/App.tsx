@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AccountDialog } from "./components/AccountDialog";
-import { JoinPage, ResetPasswordPage, VerifyEmailPage } from "./pages/AccountPages";
+import { ResetPasswordPage, VerifyEmailPage } from "./pages/AccountPages";
 import { AdminPage } from "./pages/Admin";
 import { CourseDetailPage, CoursesPage, LessonPage } from "./pages/Courses";
 import { DashboardPage } from "./pages/Dashboard";
@@ -9,12 +9,9 @@ import { DiagnosticPage } from "./pages/Diagnostic";
 import { IeltsHubPage } from "./pages/Ielts";
 import { IeltsAgentPage } from "./pages/IeltsAgent";
 import { IeltsTestPage } from "./pages/IeltsTest";
-import { CalendarPage } from "./pages/Calendar";
 import { LibraryPage, ToolsPage, UpcomingPage } from "./pages/Hub";
 import { LandingPage } from "./pages/Landing";
-import { MessagesPage } from "./pages/Messages";
 import { OnboardingPage } from "./pages/Onboarding";
-import { OrganizationPage } from "./pages/Organization";
 import { PrivacyPage } from "./pages/Privacy";
 import { RoadmapPage } from "./pages/Roadmap";
 import { SettingsPage } from "./pages/Settings";
@@ -36,9 +33,6 @@ const TITLES: Record<string, string> = {
   "/test-de-niveau": "Test de niveau",
   "/bibliotheque": "Bibliothèque terminologique",
   "/certifications": "Mes certifications",
-  "/messagerie": "Messagerie",
-  "/calendrier": "Calendrier",
-  "/mon-universite": "Mon université",
   "/parametres": "Paramètres",
   "/profil": "Votre profil",
   "/diagnostic": "Test de positionnement",
@@ -88,10 +82,7 @@ export function App() {
         <Route path="/test-de-niveau" element={<Navigate to="/ielts/test" replace />} />
         <Route path="/bibliotheque" element={<LibraryPage />} />
         <Route path="/certifications" element={<UpcomingPage id="certifications" />} />
-        <Route path="/messagerie" element={<MessagesPage />} />
-        <Route path="/calendrier" element={<CalendarPage />} />
-        <Route path="/mon-universite" element={<OrganizationPage />} />
-        <Route path="/etablissement" element={<Navigate to="/mon-universite" replace />} />
+
         <Route path="/parametres" element={<SettingsPage />} />
         <Route path="/profil" element={<OnboardingPage />} />
         <Route path="/diagnostic" element={<DiagnosticPage />} />
@@ -101,7 +92,6 @@ export function App() {
         <Route path="/confidentialite" element={<PrivacyPage />} />
         <Route path="/verifier-email" element={<VerifyEmailPage />} />
         <Route path="/reinitialiser-mot-de-passe" element={<ResetPasswordPage />} />
-        <Route path="/rejoindre/:token" element={<JoinPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <AccountDialog />

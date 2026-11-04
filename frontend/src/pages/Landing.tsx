@@ -69,7 +69,7 @@ const PLANS: Plan[] = [
     tag: "Licences en volume",
     price: "100 / 200 / 500",
     unit: "étudiants",
-    features: ["Espace établissement dédié", "Tarifs préférentiels", "Suivi des bands des étudiants", "Messagerie et calendrier"],
+    features: ["Licences pour vos étudiants", "Tarifs préférentiels", "Suivi des bands des étudiants"],
     cta: "Demander un devis",
     action: "contact",
     topic: "universite",
