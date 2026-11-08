@@ -17,6 +17,7 @@ class RegisterRequest(BaseModel):
     email: str = Field(..., max_length=254)
     password: str = Field(..., min_length=8, max_length=128)
     display_name: str = Field(default="", max_length=80)
+    accept_terms: bool = Field(..., description="Acceptation des conditions d'utilisation et de la politique de confidentialité")
 
     _email = field_validator("email")(_normalize_email)
 
@@ -59,4 +60,5 @@ class UserOut(BaseModel):
     created_at: datetime
     email_verified: bool
     is_admin: bool
+    role: str
     plan: str

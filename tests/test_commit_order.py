@@ -11,7 +11,7 @@ from app.core.config import get_settings
 
 
 def test_session_is_committed_when_response_starts(client, app):
-    body = json.dumps({"email": "race@univ.dz", "password": "motdepasse123"}).encode()
+    body = json.dumps({"email": "race@univ.dz", "password": "motdepasse123", "accept_terms": True}).encode()
     scope = {
         "type": "http",
         "asgi": {"version": "3.0"},

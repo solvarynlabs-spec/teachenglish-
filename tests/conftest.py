@@ -84,7 +84,7 @@ def other_client(app, client):
 
 def register(test_client, email="prof@univ.dz", password="motdepasse123", display_name="Dr. Benali"):
     response = test_client.post(
-        "/api/auth/register", json={"email": email, "password": password, "display_name": display_name}
+        "/api/auth/register", json={"email": email, "password": password, "display_name": display_name, "accept_terms": True}
     )
     assert response.status_code == 201, response.text
     return response.json()

@@ -48,6 +48,9 @@ def export_user_data(db: Session, user: User) -> dict:
             "email_verified_at": user.email_verified_at,
             "plan": user.plan,
             "is_platform_admin": bool(user.is_admin),
+            "role": user.role,
+            "status": user.status,
+            "terms_accepted_at": user.terms_accepted_at,
         },
         "profile": None
         if profile is None
@@ -56,6 +59,11 @@ def export_user_data(db: Session, user: User) -> dict:
             "domain": profile.domain,
             "journey_step": profile.journey_step,
             "preferred_agent": profile.preferred_agent,
+            "institution": profile.institution,
+            "faculty": profile.faculty,
+            "objectives": profile.objectives or [],
+            "learning_format": profile.learning_format,
+            "self_level": profile.self_level,
             "updated_at": profile.updated_at,
         },
         "organization": None

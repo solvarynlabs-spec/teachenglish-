@@ -29,6 +29,11 @@ export function PrivacyPage() {
             hachage), date d’inscription et de confirmation de l’adresse — pour vous identifier et sécuriser l’accès.
           </li>
           <li>
+            <strong>Profil académique</strong> : catégorie (professeur, doctorant, étudiant…), discipline, établissement,
+            faculté, objectifs d’apprentissage, format préféré et niveau déclaré — pour personnaliser votre parcours. La date
+            d’acceptation des conditions d’utilisation et votre rôle sur la plateforme sont aussi enregistrés.
+          </li>
+          <li>
             <strong>Profil pédagogique</strong> : statut (professeur, chercheur, doctorant), discipline, résultats du test de
             positionnement — pour personnaliser les exercices et la feuille de route.
           </li>

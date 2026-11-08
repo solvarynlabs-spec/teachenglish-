@@ -264,3 +264,65 @@
     grid-row: auto;
   }
 }
+
+/* ---------- Profil académique (onboarding, paramètres) ---------- */
+
+.objective-set {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.objective-set legend {
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.objective-set legend small {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.objective-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--sp-2);
+}
+
+.objective-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.objective-chip.is-checked {
+  border-color: var(--primary);
+  background: var(--primary-50);
+}
+
+.objective-chip:has(input:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.terms-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text-soft);
+}
+
+.terms-check input {
+  margin-top: 3px;
+}

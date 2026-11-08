@@ -39,6 +39,11 @@ export function toServerFields(patch: Partial<LocalProfile>): Partial<Omit<Serve
   if ("domain" in patch) fields.domain = patch.domain ?? null;
   if ("journeyStep" in patch) fields.journey_step = patch.journeyStep ?? null;
   if ("preferredAgent" in patch) fields.preferred_agent = patch.preferredAgent ?? null;
+  if ("institution" in patch) fields.institution = patch.institution || null;
+  if ("faculty" in patch) fields.faculty = patch.faculty || null;
+  if ("objectives" in patch) fields.objectives = patch.objectives ?? [];
+  if ("learningFormat" in patch) fields.learning_format = patch.learningFormat || null;
+  if ("selfLevel" in patch) fields.self_level = patch.selfLevel || null;
   return fields;
 }
 
@@ -53,6 +58,11 @@ export function fromServer(
     domain: server.domain ?? undefined,
     journeyStep: (server.journey_step ?? (diagnostics.length ? "roadmap" : "onboarding")) as JourneyStep,
     preferredAgent: server.preferred_agent,
+    institution: server.institution ?? undefined,
+    faculty: server.faculty ?? undefined,
+    objectives: server.objectives ?? [],
+    learningFormat: server.learning_format ?? undefined,
+    selfLevel: server.self_level ?? undefined,
     diagnostic: normalizeDiagnostic(diagnostics[0]),
     updatedAt: server.updated_at ?? undefined,
   };

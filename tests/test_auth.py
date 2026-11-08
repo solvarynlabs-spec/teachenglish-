@@ -18,7 +18,7 @@ def test_password_hashing_roundtrip():
 def test_register_sets_httponly_session_cookie(client):
     response = client.post(
         "/api/auth/register",
-        json={"email": " Prof@Univ.DZ ", "password": "motdepasse123", "display_name": " Dr. Benali "},
+        json={"email": " Prof@Univ.DZ ", "password": "motdepasse123", "display_name": " Dr. Benali ", "accept_terms": True},
     )
     assert response.status_code == 201
     assert response.json()["email"] == "prof@univ.dz"
@@ -42,8 +42,9 @@ def test_password_and_token_are_not_stored_in_clear(client):
 
 def test_register_validation(client):
     bad = [
-        {"email": "pas-un-email", "password": "motdepasse123"},
-        {"email": "a@b.dz", "password": "court"},
+        {"email": "pas-un-email", "password": "motdepasse123", "accept_terms": True},
+        {"email": "a@b.dz", "password": "motdepasse123"},
+        {"email": "a@b.dz", "password": "court", "accept_terms": True},
     ]
     for payload in bad:
         assert client.post("/api/auth/register", json=payload).status_code == 422
@@ -52,7 +53,7 @@ def test_register_validation(client):
 def test_register_duplicate_email(client, other_client):
     register(client)
     response = other_client.post(
-        "/api/auth/register", json={"email": "PROF@univ.dz", "password": "motdepasse456"}
+        "/api/auth/register", json={"email": "PROF@univ.dz", "password": "motdepasse456", "accept_terms": True}
     )
     assert response.status_code == 409
 

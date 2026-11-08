@@ -2,6 +2,7 @@ import type { FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { AppShell } from "../components/AppShell";
+import { AcademicProfileFields, readAcademicFields } from "../components/AcademicProfileFields";
 import { useApp } from "../state/AppContext";
 
 export function OnboardingPage() {
@@ -14,9 +15,8 @@ export function OnboardingPage() {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     updateProfile({
+      ...readAcademicFields(event.currentTarget),
       name: String(data.get("name") || "").trim() || user?.display_name || "Enseignant·e",
-      audience: String(data.get("audience")),
-      domain: String(data.get("domain")),
       journeyStep: "diagnostic",
     });
     navigate("/diagnostic");
@@ -33,7 +33,9 @@ export function OnboardingPage() {
           </Link>
           <p className="eyebrow">Étape 1 sur 4</p>
           <h1 id="onboarding-title">Votre profil académique</h1>
-          <p className="muted">Il personnalise les exemples de cours, de TD et de publication.</p>
+          <p className="muted">
+            Il personnalise votre parcours, les exemples de cours, de TD et de publication, et les exercices proposés.
+          </p>
 
           {/* key : remonte le formulaire quand les listes arrivent, pour appliquer les valeurs par défaut */}
           <form className="form onboarding-form" onSubmit={submit} key={`${catalog.domains.length}-${domainParam ?? profile?.domain}`}>
@@ -48,28 +50,7 @@ export function OnboardingPage() {
                 defaultValue={defaultName}
               />
             </label>
-            <div className="field-row">
-              <label className="field">
-                Profil
-                <select className="select" name="audience" required defaultValue={profile?.audience ?? "professeur"}>
-                  {catalog.audiences.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="field">
-                Discipline
-                <select className="select" name="domain" required defaultValue={domainParam ?? profile?.domain ?? "pedagogie"}>
-                  {catalog.domains.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
+            <AcademicProfileFields profile={profile} domainDefault={domainParam} />
             <button type="submit" className="btn btn-primary btn-lg" disabled={!catalog.domains.length}>
               Passer le test de positionnement <Icon name="arrowRight" />
             </button>

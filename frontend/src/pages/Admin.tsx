@@ -1,12 +1,29 @@
 import { useCallback, useEffect, useState } from "react";
 import { formatDate } from "../components/AccountDialog";
 import { Icon } from "../components/Icon";
+import { locale, tr } from "../i18n";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
-import type { AdminOrganization, AdminUser, Plan } from "../types";
+import type { AdminOrganization, AdminUser, AuditEntry, Plan, Role } from "../types";
+import { ROLE_LABEL } from "./Settings";
 import { PanelPage, SignInRequired } from "./AccountPages";
 
 type Stats = Awaited<ReturnType<typeof api.adminStats>>;
+
+const ACTION_LABEL: Record<string, string> = {
+  "user.role": "Rôle modifié",
+  "user.status": "Statut modifié",
+  "user.plan": "Plan modifié",
+  "organization.plan": "Plan d’établissement modifié",
+  "organization.seats": "Places modifiées",
+};
+
+const STATUS_LABEL: Record<string, string> = { active: "Actif", suspended: "Suspendu" };
+
+function describe(value: unknown) {
+  const text = String(value ?? "—");
+  return ROLE_LABEL[text] ?? STATUS_LABEL[text] ?? text;
+}
 
 function errorText(e: unknown) {
   return e instanceof Error ? e.message : "Action impossible.";
@@ -14,7 +31,8 @@ function errorText(e: unknown) {
 
 export function AdminPage() {
   const { user, ready } = useApp();
-  const [tab, setTab] = useState<"users" | "orgs">("users");
+  const [tab, setTab] = useState<"users" | "orgs" | "audit">("users");
+  const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -23,6 +41,7 @@ export function AdminPage() {
   const [error, setError] = useState("");
 
   const loadUsers = useCallback((q: string) => api.adminUsers(q).then(setUsers, (e) => setError(errorText(e))), []);
+  const loadAudit = useCallback(() => api.adminAudit().then(setAudit, (e) => setError(errorText(e))), []);
   const loadOrgs = useCallback(() => api.adminOrganizations().then(setOrgs, (e) => setError(errorText(e))), []);
 
   useEffect(() => {
@@ -31,6 +50,10 @@ export function AdminPage() {
     api.adminPlans().then(setPlans, () => undefined);
     loadOrgs();
   }, [user, loadOrgs]);
+
+  useEffect(() => {
+    if (user?.is_admin && tab === "audit") loadAudit();
+  }, [user, tab, loadAudit]);
 
   useEffect(() => {
     if (!user?.is_admin) return;
@@ -43,6 +66,7 @@ export function AdminPage() {
     try {
       await action();
       await reload();
+      api.adminStats().then(setStats, () => undefined);
     } catch (e) {
       setError(errorText(e));
     }
@@ -79,6 +103,7 @@ export function AdminPage() {
             [
               [stats.users, "comptes"],
               [stats.verified_users, "e-mails confirmés"],
+              [stats.suspended_users, "comptes suspendus"],
               [stats.organizations, "établissements"],
               [stats.messages_today, "messages aujourd’hui"],
               [stats.messages_total, "messages au total"],
@@ -98,6 +123,9 @@ export function AdminPage() {
         </button>
         <button type="button" role="tab" className="tab" aria-selected={tab === "orgs"} onClick={() => setTab("orgs")}>
           Établissements
+        </button>
+        <button type="button" role="tab" className="tab" aria-selected={tab === "audit"} onClick={() => setTab("audit")}>
+          Journal d’audit
         </button>
       </div>
       <p className="form-error" role="alert">
@@ -119,7 +147,8 @@ export function AdminPage() {
                   <th>Plan</th>
                   <th>Établissement</th>
                   <th>Inscription</th>
-                  <th>Admin</th>
+                  <th>Rôle</th>
+                  <th>Statut</th>
                 </tr>
               </thead>
               <tbody>
@@ -144,13 +173,38 @@ export function AdminPage() {
                     <td>{u.organization ?? "—"}</td>
                     <td>{formatDate(u.created_at)}</td>
                     <td>
-                      <input
-                        type="checkbox"
-                        checked={u.is_admin}
-                        aria-label={`Administrateur : ${u.email}`}
+                      <select
+                        className="select select-sm"
+                        value={u.role}
+                        aria-label={`Rôle de ${u.email}`}
                         disabled={u.id === user.id}
-                        onChange={(e) => act(() => api.adminUpdateUser(u.id, { is_admin: e.target.checked }), () => loadUsers(query))}
-                      />
+                        onChange={(e) => act(() => api.adminUpdateUser(u.id, { role: e.target.value as Role }), () => loadUsers(query))}
+                      >
+                        {Object.entries(ROLE_LABEL).map(([id, label]) => (
+                          <option key={id} value={id}>
+                            {label}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td>
+                      <span className={`badge ${u.status === "suspended" ? "badge-warning" : "badge-success"}`}>
+                        {STATUS_LABEL[u.status] ?? u.status}
+                      </span>
+                      {u.id !== user.id && (
+                        <button
+                          type="button"
+                          className="btn btn-text btn-sm"
+                          onClick={() => {
+                            const next = u.status === "suspended" ? "active" : "suspended";
+                            if (next === "suspended" && !window.confirm(tr(`Suspendre le compte ${u.email} ? Il sera déconnecté de tous ses appareils.`)))
+                              return;
+                            act(() => api.adminUpdateUser(u.id, { status: next }), () => loadUsers(query));
+                          }}
+                        >
+                          {u.status === "suspended" ? "Réactiver" : "Suspendre"}
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -158,6 +212,40 @@ export function AdminPage() {
             </table>
           </div>
         </>
+      ) : tab === "audit" ? (
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Action</th>
+                <th>Par</th>
+                <th>Concerne</th>
+                <th>Changement</th>
+              </tr>
+            </thead>
+            <tbody>
+              {audit.map((entry) => (
+                <tr key={entry.id}>
+                  <td>{new Date(entry.created_at).toLocaleString(locale())}</td>
+                  <td>{ACTION_LABEL[entry.action] ?? entry.action}</td>
+                  <td>{entry.actor ?? "—"}</td>
+                  <td>{entry.target ?? (entry.target_id != null ? `#${entry.target_id}` : "—")}</td>
+                  <td>
+                    {describe(entry.details.before)} → {describe(entry.details.after)}
+                  </td>
+                </tr>
+              ))}
+              {!audit.length && (
+                <tr>
+                  <td colSpan={5} className="muted">
+                    Aucune action enregistrée.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       ) : (
         <div className="table-wrap">
           <table className="table">

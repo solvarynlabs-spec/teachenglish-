@@ -17,6 +17,8 @@ AUDIENCES = {
     "professeur": "Professeur·e d’université",
     "chercheur": "Enseignant·e-chercheur·e",
     "doctorant": "Doctorant·e",
+    "master": "Étudiant·e en master",
+    "licence": "Étudiant·e en licence",
 }
 
 MISSION = """
