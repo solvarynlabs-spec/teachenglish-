@@ -595,3 +595,219 @@ a.stat-card:hover {
 .dash-event:hover {
   background: var(--surface-hover);
 }
+
+/* ---------- Tableau de bord : indicateurs, exercices, historique, badges (cahier des charges §4.11) ---------- */
+
+.dash-skills {
+  display: grid;
+  gap: var(--sp-3);
+  margin-top: var(--sp-5);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--line);
+}
+
+.dash-skills h3,
+.recent-grid h3 {
+  font-size: var(--fs-md);
+}
+
+.skill-indicators {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-indicators li {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) 2fr auto;
+  gap: var(--sp-3);
+  align-items: center;
+  font-size: var(--fs-sm);
+}
+
+.skill-indicator-value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 120px;
+  justify-content: flex-end;
+  font-weight: 700;
+}
+
+.skill-change {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.skill-change.up {
+  color: var(--success);
+}
+
+.skill-change.down {
+  color: var(--danger);
+}
+
+.recent-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-5);
+}
+
+.recent-grid > div {
+  display: grid;
+  gap: var(--sp-3);
+  align-content: start;
+}
+
+.recent-list {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recent-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.recent-list li > span:last-child {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.recent-list small {
+  font-size: var(--fs-xs);
+}
+
+.recent-score {
+  flex: none;
+  min-width: 52px;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  text-align: center;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+
+.recent-score.ok {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.recent-score.ko {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.activity {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.activity-chart {
+  display: grid;
+  grid-template-columns: repeat(28, 1fr);
+  align-items: end;
+  gap: 3px;
+  height: 90px;
+  padding: var(--sp-2);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+.activity-bar {
+  display: block;
+  border-radius: 3px 3px 0 0;
+  background: var(--primary);
+}
+
+.activity-bar.is-empty {
+  background: var(--line);
+}
+
+.timeline {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.timeline li > span {
+  display: grid;
+  gap: 1px;
+}
+
+.timeline .icon {
+  color: var(--primary);
+}
+
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-2);
+  padding: 0;
+  list-style: none;
+}
+
+.badge-grid li {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-2);
+  border-radius: var(--radius-md);
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+.badge-grid li.is-earned {
+  color: var(--text);
+  opacity: 1;
+  filter: none;
+}
+
+.badge-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.badge-grid li.is-earned .badge-icon {
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  .recent-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .skill-indicators li {
+    grid-template-columns: 1fr auto;
+  }
+
+  .skill-indicators .meter {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

@@ -15,6 +15,7 @@ from app.models import DiagnosticResult, Message, Profile, User
 from app.schemas.me import DiagnosticIn, DiagnosticOut, ProfileIn, ProfileOut, ProgressOut
 from app.services.agents import AGENTS, AUDIENCES, DOMAINS
 from app.services.auth import SESSION_COOKIE
+from app.services.dashboard import build_dashboard
 from app.services.plans import user_usage
 from app.services.privacy import OrgError, delete_account, export_user_data
 
@@ -74,6 +75,7 @@ def profile_out(user: User) -> ProfileOut:
         objectives=(profile.objectives or []) if profile else [],
         learning_format=profile.learning_format if profile else None,
         self_level=profile.self_level if profile else None,
+        show_achievements=(profile.show_achievements is not False) if profile else True,
         updated_at=profile.updated_at if profile else None,
     )
 
@@ -152,6 +154,12 @@ def list_diagnostics(user: User = Depends(get_current_user), db: Session = Depen
         .limit(DIAGNOSTIC_HISTORY_LIMIT)
     ).all()
     return [diagnostic_out(r) for r in results]
+
+
+@router.get("/dashboard")
+def dashboard(user: User = Depends(get_current_user), db: Session = Depends(get_db, scope="function")):
+    """Learner dashboard (SRS §4.11): path, lessons, assessments, skills, recent exercises, history, badges."""
+    return build_dashboard(db, user)
 
 
 @router.get("/progress", response_model=ProgressOut)

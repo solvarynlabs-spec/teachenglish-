@@ -59,6 +59,7 @@ class Profile(Base):
     objectives: Mapped[list | None] = mapped_column(JSON)
     learning_format: Mapped[str | None] = mapped_column(String(16))
     self_level: Mapped[str | None] = mapped_column(String(8))
+    show_achievements: Mapped[bool | None] = mapped_column(Boolean)  # badges du tableau de bord (activés par défaut)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
     user: Mapped[User] = relationship(back_populates="profile")
@@ -256,4 +257,18 @@ class AIInteraction(Base):
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     kind: Mapped[str] = mapped_column(String(32))
     meta: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class LessonAttempt(Base):
+    """One graded submission of a lesson's exercises (recent exercises and activity history, SRS §4.11)."""
+
+    __tablename__ = "lesson_attempts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    course_id: Mapped[str] = mapped_column(String(64))
+    lesson_id: Mapped[str] = mapped_column(String(64))
+    score: Mapped[int] = mapped_column(Integer)
+    passed: Mapped[bool] = mapped_column(Boolean)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)

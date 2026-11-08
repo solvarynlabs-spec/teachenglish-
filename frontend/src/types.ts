@@ -211,6 +211,7 @@ export type LocalProfile = {
   objectives?: string[];
   learningFormat?: string;
   selfLevel?: string;
+  showAchievements?: boolean;
   diagnostic?: DiagnosticResult;
   updatedAt?: string;
 };
@@ -226,6 +227,7 @@ export type ServerProfile = {
   objectives: string[];
   learning_format: string | null;
   self_level: string | null;
+  show_achievements?: boolean;
   updated_at: string | null;
 };
 
@@ -429,4 +431,29 @@ export type WritingResult = {
   summary: string;
   corrected_text: string;
   ai_generated: boolean;
+};
+
+/* ---------- Tableau de bord de l'apprenant (cahier des charges §4.11) ---------- */
+
+export type DashboardData = {
+  lessons: {
+    completed: number;
+    in_progress: number;
+    total: number;
+    recently_completed: { course_id: string; lesson_id: string; course: string; title: string; best_score: number | null; completed_at: string }[];
+    pending: { course_id: string; lesson_id: string; course: string; title: string; best_score: number | null; attempts: number }[];
+  };
+  assessments: { id: number; cefr: string; score: number; created_at: string }[];
+  skills: { skill: string; score: number; level: string | null; change: number | null }[];
+  recent_exercises: { course_id: string; lesson_id: string; course: string; title: string; score: number; passed: boolean; created_at: string }[];
+  activity: {
+    days: { date: string; lessons: number; messages: number; corrections: number; tests: number; total: number }[];
+    active_days: number;
+    streak: number;
+    events: { kind: string; at: string; title: string; detail: string; passed: boolean }[];
+  };
+  achievements: { id: string; label: string; description: string; earned: boolean }[] | null;
+  current_module: { course_id: string; title: string; category: string; category_label: string; completed: number; total: number } | null;
+  next: { course_id: string; lesson_id: string; title: string; module: string } | null;
+  recommendations: ExtraPractice[];
 };
