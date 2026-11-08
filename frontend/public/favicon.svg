@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f7cff"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><text x="32" y="41" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="24" fill="#fff">TI</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>TeachInEnglish</title>
+  <!-- Fond bleu nuit du cahier des charges (#1b2a41) -->
+  <rect width="64" height="64" rx="14" fill="#1b2a41"/>
+  <!-- Bulle de dialogue (l'anglais parlé) avec un livre ouvert -->
+  <path d="M15 29h34a5 5 0 0 1 5 5v8a10 10 0 0 1-10 10H29l-9 7v-7.4A10 10 0 0 1 10 42v-8a5 5 0 0 1 5-5z" fill="#9fb8e6"/>
+  <path d="M19 37.5c4.5-1.6 9-1 12 1.5v9c-3-2.4-7.5-3-12-1.5z" fill="#1b2a41"/>
+  <path d="M45 37.5c-4.5-1.6-9-1-12 1.5v9c3-2.4 7.5-3 12-1.5z" fill="#1b2a41"/>
+  <!-- Toque universitaire -->
+  <path d="M32 7 58 18.5 32 30 6 18.5z" fill="#ffffff"/>
+  <path d="M18 23.8V29c4 2.6 9.5 3.6 14 3.6S42 31.6 46 29v-5.2L32 30z" fill="#ffffff"/>
+  <!-- Gland (bleu du document #1f5fbf, plus clair pour rester visible) -->
+  <path d="M53 20.5v10" stroke="#9fb8e6" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="53" cy="32" r="2.6" fill="#9fb8e6"/>
+</svg>

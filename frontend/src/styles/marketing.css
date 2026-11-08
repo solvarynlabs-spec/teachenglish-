@@ -80,7 +80,7 @@
   max-width: var(--content-max);
   margin: 0 auto;
   min-height: 460px;
-  background: linear-gradient(180deg, #f4f8ff 0%, #fff 100%);
+  background: linear-gradient(180deg, #f5f7fa 0%, #fff 100%);
 }
 
 .mk-hero-copy {
@@ -154,7 +154,7 @@
   overflow: hidden;
   margin: var(--sp-6) var(--sp-6) var(--sp-6) 0;
   border-radius: 28px 28px 28px 120px;
-  background: radial-gradient(circle at 70% 30%, #2a5bd7 0%, var(--navy) 55%, var(--navy-2) 100%);
+  background: radial-gradient(circle at 70% 30%, #1f5fbf 0%, var(--navy) 55%, var(--navy-2) 100%);
   isolation: isolate;
 }
 
@@ -348,7 +348,7 @@
 .mk-plan.is-highlight {
   border: 2px solid var(--primary);
   transform: translateY(-6px);
-  box-shadow: 0 16px 40px rgba(29, 91, 255, 0.16);
+  box-shadow: 0 16px 40px rgba(31, 95, 191, 0.16);
 }
 
 .mk-plan-head {

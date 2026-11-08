@@ -16,7 +16,6 @@ contact_limiter = LoginRateLimiter(max_failures=5, window_seconds=60 * 60)
 TOPICS = {
     "premium": "Abonnement Premium",
     "universite": "Contrat université (devis)",
-    "certification": "Certification",
     "seance": "Séance individuelle avec un expert",
     "autre": "Autre demande",
 }
@@ -26,7 +25,7 @@ class ContactRequest(BaseModel):
     name: str = Field(..., min_length=2, max_length=120)
     email: str = Field(..., max_length=254)
     organization: str = Field(default="", max_length=160)
-    topic: Literal["premium", "universite", "certification", "seance", "autre"] = "autre"
+    topic: Literal["premium", "universite", "seance", "autre"] = "autre"
     message: str = Field(..., min_length=10, max_length=4000)
 
     _email = field_validator("email")(_normalize_email)

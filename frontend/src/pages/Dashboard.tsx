@@ -29,8 +29,8 @@ export function Ring({ value, label, size = 112 }: { value: number; label?: stri
     <svg className="ring" width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={label ?? `${pct} %`}>
       <defs>
         <linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#1d5bff" />
-          <stop offset="1" stopColor="#19b8e0" />
+          <stop offset="0" stopColor="#1f5fbf" />
+          <stop offset="1" stopColor="#9fb8e6" />
         </linearGradient>
       </defs>
       <circle cx="50" cy="50" r={r} fill="none" stroke="var(--bg-2)" strokeWidth="9" />

@@ -225,7 +225,7 @@ export function CourseDetailPage() {
           <p>{course.summary}</p>
           <CourseProgressHead course={course} />
           {course.status === "completed" && (
-            <p className="notice notice-ok">Bravo, vous avez terminé ce cours ! Les certifications arrivent bientôt.</p>
+            <p className="notice notice-ok">Bravo, vous avez terminé ce cours !</p>
           )}
         </section>
         <aside className="panel-card">

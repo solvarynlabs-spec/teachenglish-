@@ -493,7 +493,7 @@
 }
 
 /* Couleurs par type d'événement (texte + fond pâle ; le libellé reste toujours écrit). */
-.kind-cours { --kind: #1d5bff; --kind-soft: #e8efff; }
+.kind-cours { --kind: #1f5fbf; --kind-soft: #e8efff; }
 .kind-examen { --kind: #d92d39; --kind-soft: #fdeced; }
 .kind-seance { --kind: #0f8a5f; --kind-soft: #e6f6ef; }
 .kind-echeance { --kind: #c2410c; --kind-soft: #fff1e6; }

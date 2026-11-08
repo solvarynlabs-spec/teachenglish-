@@ -30,7 +30,6 @@ type Plan = {
   action: "register" | "contact";
   topic?: string;
   highlight?: boolean;
-  soon?: boolean;
 };
 
 const PLANS: Plan[] = [
@@ -53,16 +52,6 @@ const PLANS: Plan[] = [
     action: "contact",
     topic: "premium",
     highlight: true,
-  },
-  {
-    name: "Certification",
-    tag: "Examen final",
-    price: "8 000 – 15 000 DZD",
-    features: ["Préparation à l’examen", "Évaluation certifiée", "Badge numérique + certificat"],
-    cta: "En savoir plus",
-    action: "contact",
-    topic: "certification",
-    soon: true,
   },
   {
     name: "Contrats universités",
@@ -146,7 +135,6 @@ function ContactSection({ topic, setTopic }: { topic: string; setTopic: (t: stri
             <select className="select" name="topic" value={topic} onChange={(e) => setTopic(e.target.value)}>
               <option value="premium">Abonnement Premium</option>
               <option value="universite">Contrat université (devis)</option>
-              <option value="certification">Certification</option>
               <option value="seance">Séance individuelle</option>
               <option value="autre">Autre demande</option>
             </select>
@@ -341,7 +329,6 @@ export function LandingPage() {
                       </li>
                     ))}
                   </ul>
-                  {plan.soon && <p className="mk-soon">Ouverture des examens prochainement</p>}
                   <button
                     type="button"
                     className={`btn btn-sm btn-block ${plan.highlight ? "btn-primary" : "btn-outline"}`}

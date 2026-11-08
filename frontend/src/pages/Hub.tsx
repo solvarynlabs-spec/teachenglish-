@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { AppShell, PageHeader } from "../components/AppShell";
-import { Icon, type IconName } from "../components/Icon";
+import { Icon } from "../components/Icon";
 import { AGENT_ICONS, promptForTerm } from "../data/agents";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
@@ -145,58 +145,6 @@ export function LibraryPage() {
           </ul>
         </section>
       </div>
-    </AppShell>
-  );
-}
-
-/* ---------- Modules en construction ---------- */
-
-const UPCOMING: Record<string, { icon: IconName; title: string; text: string; points: string[] }> = {
-  certifications: {
-    icon: "award",
-    title: "Mes certifications",
-    text: "Examens finaux d’anglais académique et certificats vérifiables en ligne.",
-    points: ["Préparation à l’examen", "Évaluation certifiée B2 → C1", "Certificat numérique avec code de vérification"],
-  },
-  messagerie: {
-    icon: "mail",
-    title: "Messagerie",
-    text: "Échangez avec vos formateurs, vos collègues et l’équipe de support.",
-    points: ["Conversations avec les membres de votre université", "Messages du support", "Notifications"],
-  },
-  calendrier: {
-    icon: "calendar",
-    title: "Calendrier",
-    text: "Vos séances, échéances et examens au même endroit.",
-    points: ["Séances individuelles", "Dates d’examen", "Export vers votre agenda"],
-  },
-};
-
-export function UpcomingPage({ id }: { id: keyof typeof UPCOMING }) {
-  const item = UPCOMING[id];
-  return (
-    <AppShell>
-      <PageHeader icon={item.icon} title={item.title} subtitle={item.text} />
-      <section className="panel-card upcoming">
-        <span className="badge badge-warning">En cours de construction</span>
-        <h2>Ce module arrive bientôt</h2>
-        <p className="muted">Voici ce qu’il contiendra :</p>
-        <ul>
-          {item.points.map((p) => (
-            <li key={p}>
-              <Icon name="check" className="icon icon-sm" /> {p}
-            </li>
-          ))}
-        </ul>
-        <div className="cta-row">
-          <Link to="/outils-ia" className="btn btn-primary">
-            En attendant, utiliser les outils IA
-          </Link>
-          <Link to="/tableau-de-bord" className="btn btn-outline">
-            Tableau de bord
-          </Link>
-        </div>
-      </section>
     </AppShell>
   );
 }
