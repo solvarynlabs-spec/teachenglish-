@@ -1,22 +1,41 @@
-"""Banque de questions du test de positionnement (anglais didactique et académique).
+"""Banque de questions du test de positionnement (anglais académique, cahier des charges §4.4).
 
-4 compétences × 4 niveaux (A2 → C1) × 2 questions. La première option de chaque question
-est la bonne réponse : l'ordre est mélangé à l'affichage et la correction se fait côté serveur.
+Compétences à choix multiples, 4 niveaux (A2 → C1) : grammaire, vocabulaire académique, compréhension
+écrite (court texte), compréhension orale (script lu à voix haute par le navigateur) et expressions
+d'enseignement. L'expression écrite et l'expression orale sont des productions évaluées par l'IA.
+La première option de chaque question est la bonne réponse : l'ordre est mélangé à l'affichage et la
+correction se fait côté serveur.
 """
 
 from __future__ import annotations
 
 LEVELS = ["A2", "B1", "B2", "C1"]
 
+# Compétences évaluées par QCM (dans l'ordre où elles alternent pendant le test).
 SKILLS = {
-    "amphi": "Cours magistral & signposting",
-    "vocab": "Vocabulaire scientifique",
-    "interaction": "Interaction étudiants",
-    "recherche": "Recherche & diffusion",
+    "grammar": "Grammaire et structure",
+    "vocab": "Vocabulaire académique",
+    "reading": "Compréhension écrite",
+    "listening": "Compréhension orale",
+    "amphi": "Expressions d’enseignement",
 }
+
+# Productions évaluées par l'IA (facultatives : une épreuve passée n'est pas notée).
+PRODUCTIONS = {
+    "writing": "Expression écrite",
+    "speaking": "Expression orale",
+}
+
+# Anciennes compétences : leurs questions alimentent les nouvelles (les anciens résultats gardent leurs libellés).
+LEGACY_SKILLS = {"interaction": "amphi", "recherche": "vocab"}
 
 # Modules recommandés quand une compétence est à renforcer.
 MODULE_MAP = {
+    "grammar": {"agent": "quiz", "title": "Grammaire en contexte académique", "minutes": 10},
+    "reading": {"agent": "recherche", "title": "Lire des articles scientifiques", "minutes": 12},
+    "listening": {"agent": "speaking", "title": "Comprendre un cours en anglais", "minutes": 12},
+    "writing": {"agent": "recherche", "title": "Rédaction académique", "minutes": 15},
+    "speaking": {"agent": "speaking", "title": "Expression orale 3D", "minutes": 15},
     "amphi": {"agent": "enseignant", "title": "Séance amphi", "minutes": 12},
     "vocab": {"agent": "expliquer", "title": "Vocabulaire de discipline", "minutes": 10},
     "interaction": {"agent": "speaking", "title": "Q&A orale 3D", "minutes": 15},
@@ -24,11 +43,13 @@ MODULE_MAP = {
 }
 
 
-def _q(qid, skill, level, prompt, correct, wrong, explanation):
+def _q(qid, skill, level, prompt, correct, wrong, explanation, passage=None, script=None):
     return {
         "id": qid,
         "skill": skill,
         "level": level,
+        "passage": passage,
+        "script": script,
         "prompt": prompt,
         "choices": [{"id": "a", "text": correct}] + [
             {"id": chr(ord("b") + i), "text": text} for i, text in enumerate(wrong)
@@ -76,6 +97,112 @@ QUESTIONS: list[dict] = [
        ["You might objecting that this model is oversimplified; let me address that.",
         "You may say this model is too simple, but that is not my problem."],
        "Anticiper l'objection (« You might object that… ») puis la traiter est une stratégie d'amphi efficace."),
+
+    # ---------- Grammaire et structure ----------
+    _q("grammar-a2-1", "grammar", "A2", "Choisissez la phrase correcte :",
+       "She teaches physics at the university.",
+       ["She teach physics at the university.", "She is teach physics at the university."],
+       "À la 3e personne du présent simple, le verbe prend un -s : « she teaches »."),
+    _q("grammar-a2-2", "grammar", "A2", "Complétez : « There ___ thirty students in the lab today. »",
+       "are", ["is", "be"],
+       "« Students » est au pluriel : « there are »."),
+    _q("grammar-b1-1", "grammar", "B1", "Complétez : « The results ___ in a journal last year. »",
+       "were published", ["have published", "was publishing"],
+       "Action terminée à un moment précis du passé, à la voix passive : « were published »."),
+    _q("grammar-b1-2", "grammar", "B1", "Complétez : « If the data are reliable, we ___ the model next week. »",
+       "will validate", ["would validated", "validate will"],
+       "Condition réelle : « if » + présent, puis « will » + base verbale."),
+    _q("grammar-b2-1", "grammar", "B2", "Choisissez la phrase correcte :",
+       "The samples, which were collected in 2022, were analysed in Algiers.",
+       ["The samples, that were collected in 2022, were analysed in Algiers.",
+        "The samples, what were collected in 2022, were analysed in Algiers."],
+       "Une relative explicative (entre virgules) utilise « which », jamais « that »."),
+    _q("grammar-b2-2", "grammar", "B2", "Choisissez la phrase correcte :",
+       "Hardly had the experiment started when the power failed.",
+       ["Hardly the experiment had started when the power failed.",
+        "Hardly had started the experiment when the power failed."],
+       "Après « hardly » en tête de phrase, on inverse l'auxiliaire et le sujet."),
+    _q("grammar-c1-1", "grammar", "C1", "Complétez : « It is essential that each participant ___ the consent form. »",
+       "sign", ["signs", "will sign"],
+       "Après « it is essential that », l'anglais soutenu emploie le subjonctif : base verbale sans -s."),
+    _q("grammar-c1-2", "grammar", "C1", "Complétez : « Not only ___ faster, but it is also more accurate. »",
+       "is the method", ["the method is", "does the method"],
+       "« Not only » en tête de phrase entraîne l'inversion : « not only is the method… »."),
+
+    # ---------- Compréhension écrite ----------
+    _q("reading-a2-1", "reading", "A2", "Que doivent apporter les participants ?",
+       "Their laptop", ["A printed paper", "Their student card"],
+       "Le texte dit : « Please bring your laptop. »",
+       passage="The seminar on climate data starts at 10 a.m. in Room 12. Please bring your laptop. Coffee will be served at the break."),
+    _q("reading-a2-2", "reading", "A2", "Combien de cours magistraux le Dr Haddad donne-t-elle par semaine ?",
+       "Three", ["Two", "Five"],
+       "« She gives three lectures a week. »",
+       passage="Dr Haddad teaches biology at the University of Oran. She gives three lectures a week and supervises two PhD students."),
+    _q("reading-b1-1", "reading", "B1", "Quel est le résultat principal de l'étude ?",
+       "Group work led to better exam results.",
+       ["Traditional lectures led to better exam results.", "Both methods gave the same results."],
+       "Les étudiants en petits groupes « obtained higher exam scores ».",
+       passage="This study compares two teaching methods in first-year chemistry. Students who worked in small groups obtained higher exam scores than those who only attended traditional lectures."),
+    _q("reading-b1-2", "reading", "B1", "Quand le questionnaire a-t-il été rempli ?",
+       "Before and after the course", ["Only at the end of the course", "Every week during the course"],
+       "« once before the course and once after it ».",
+       passage="Participants were asked to complete the same questionnaire twice: once before the course and once after it, so that changes in their attitudes could be measured."),
+    _q("reading-b2-1", "reading", "B2", "Que suggère l'auteur ?",
+       "How often feedback is given matters more than how long it is.",
+       ["Long feedback is always more effective.", "Feedback has no measurable effect."],
+       "« feedback frequency matters more than feedback length ».",
+       passage="Although the sample was small, the findings suggest that feedback frequency matters more than feedback length: short comments given every week were more effective than detailed reports given once a term."),
+    _q("reading-b2-2", "reading", "B2", "Quelle limite les auteurs reconnaissent-ils ?",
+       "Participants may have overstated what they actually do.",
+       ["The survey was too long for participants.", "The questionnaire was not translated."],
+       "Les données déclaratives (« self-reported ») « may overestimate actual practice ».",
+       passage="The authors acknowledge that their survey relied on self-reported data, which may overestimate actual classroom practice. They recommend combining questionnaires with direct observation in future work."),
+    _q("reading-c1-1", "reading", "C1", "Quelle est la position de l'auteur ?",
+       "Cautious: the results do not prove a causal link.",
+       ["Confident: the results prove the hypothesis.", "Critical: the results are worthless."],
+       "« should not be taken as conclusive evidence of a causal link » : prudence scientifique.",
+       passage="These results, while promising, should not be taken as conclusive evidence of a causal link between bilingual instruction and academic performance; several confounding factors remain uncontrolled."),
+    _q("reading-c1-2", "reading", "C1", "Selon l'auteur, que montre l'anomalie observée ?",
+       "It supports the theory.", ["It disproves the theory.", "It is a measurement error."],
+       "« Far from undermining the theory… lends it further support ».",
+       passage="Far from undermining the theory, the anomaly in fact lends it further support, since the model had predicted precisely such deviations under extreme temperature conditions."),
+
+    # ---------- Compréhension orale (script lu à voix haute) ----------
+    _q("listening-a2-1", "listening", "A2", "Quand aura lieu le prochain cours ?",
+       "On Thursday at nine", ["Today at nine", "On Tuesday at ten"],
+       "« We will meet again on Thursday at nine. »",
+       script="Good morning, everyone. Today's class is cancelled. We will meet again on Thursday at nine, in the same room."),
+    _q("listening-a2-2", "listening", "A2", "À quelle page les étudiants doivent-ils ouvrir leur livre ?",
+       "Page 42", ["Page 24", "Page 12"],
+       "« page forty-two ».",
+       script="Please open your books at page forty-two and look at the first diagram."),
+    _q("listening-b1-1", "listening", "B1", "Pour quand les comptes rendus de TP sont-ils à rendre ?",
+       "Next Monday", ["This Friday", "Next Friday"],
+       "L'enseignant corrige : « due next Monday, not Friday ».",
+       script="Before we start, a quick reminder: your lab reports are due next Monday, not Friday as I said last week."),
+    _q("listening-b1-2", "listening", "B1", "De quoi parlera la seconde partie du cours ?",
+       "Possible solutions", ["The causes of the problem", "The exam questions"],
+       "« In the second part, I'll focus on possible solutions. »",
+       script="So far, we've looked at the main causes of the problem. In the second part, I'll focus on possible solutions."),
+    _q("listening-b2-1", "listening", "B2", "Que répond l'enseignant à la question ?",
+       "The model works well in practice above about thirty observations.",
+       ["The model never works with small samples.", "The model only works with exactly thirty observations."],
+       "« Strictly speaking… but in practice it works reasonably well above thirty observations. »",
+       script="That's a good question. Strictly speaking, the model doesn't apply to small samples, but in practice it works reasonably well above thirty observations."),
+    _q("listening-b2-2", "listening", "B2", "Que montre le second graphique ?",
+       "An unexpected decrease in energy use", ["An expected increase in energy use", "No change in energy use"],
+       "« contrary to what you might expect, shows a decrease in energy use ».",
+       script="I'd like to draw your attention to the second graph, which, contrary to what you might expect, shows a decrease in energy use."),
+    _q("listening-c1-1", "listening", "C1", "Que fait l'orateur ?",
+       "He raises a possible objection to the results.",
+       ["He summarises the conclusion.", "He introduces a new topic."],
+       "« play devil's advocate » : il soulève volontairement une objection (biais de sélection).",
+       script="Let me play devil's advocate for a moment: suppose the correlation we observed were entirely due to the way participants were selected."),
+    _q("listening-c1-2", "listening", "C1", "Que veut dire l'orateur ?",
+       "He skips the details: the result follows from the conservation of energy.",
+       ["He will derive the result step by step.", "The result contradicts the conservation of energy."],
+       "« I won't go into the derivation… suffice it to say that… » : il passe les détails.",
+       script="I won't go into the derivation here; suffice it to say that the result follows directly from the conservation of energy."),
 
     # ---------- Vocabulaire scientifique ----------
     _q("vocab-a2-1", "vocab", "A2", "« Une expérience » (au laboratoire) se dit :",
@@ -183,4 +310,21 @@ QUESTIONS: list[dict] = [
        "« Unlike » compare deux éléments ; « take into account » (et non « in account »)."),
 ]
 
+for _question in QUESTIONS:
+    _question["skill"] = LEGACY_SKILLS.get(_question["skill"], _question["skill"])
+
 QUESTIONS_BY_ID = {q["id"]: q for q in QUESTIONS}
+
+# Sujets des productions (expression écrite et orale), en lien avec l'enseignement et la recherche.
+PRODUCTION_TASKS = {
+    "writing": {
+        "prompt": "In English, write 80 to 150 words to introduce your discipline and one topic you teach or study, "
+        "as you would at the start of a lecture or a conference talk.",
+        "min_words": 40,
+    },
+    "speaking": {
+        "prompt": "Explain one key concept of your discipline to first-year students, in English, for about one minute. "
+        "Press the microphone and speak; you can correct the transcript before sending it.",
+        "min_words": 30,
+    },
+}

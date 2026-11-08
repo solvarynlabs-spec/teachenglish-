@@ -732,3 +732,205 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* ---------- Test de positionnement v2 : nouvelles compétences ---------- */
+
+.skill-badge.skill-grammar { color: var(--skill-grammar); }
+.skill-badge.skill-reading { color: var(--skill-reading); }
+.skill-badge.skill-listening { color: var(--skill-listening); }
+.skill-badge.skill-writing { color: var(--skill-writing); }
+.skill-badge.skill-speaking { color: var(--skill-speaking); }
+.skill-meter.skill-grammar > span { background: var(--skill-grammar); }
+.skill-meter.skill-reading > span { background: var(--skill-reading); }
+.skill-meter.skill-listening > span { background: var(--skill-listening); }
+.skill-meter.skill-writing > span { background: var(--skill-writing); }
+.skill-meter.skill-speaking > span { background: var(--skill-speaking); }
+
+.diag-listen,
+.diag-speak {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  padding: var(--sp-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+}
+
+.diag-listen > div,
+.diag-speak > div {
+  display: grid;
+  gap: 2px;
+}
+
+.diag-listen .muted,
+.diag-speak .muted {
+  font-size: var(--fs-xs);
+}
+
+.diag-play,
+.diag-mic {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--skill-listening);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+}
+
+.diag-mic {
+  background: var(--skill-speaking);
+}
+
+.diag-mic.is-on {
+  background: var(--danger);
+  animation: diag-pulse 1.4s ease-in-out infinite;
+}
+
+.diag-play:disabled,
+.diag-mic:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@keyframes diag-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.45); }
+  50% { box-shadow: 0 0 0 12px rgba(229, 72, 77, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diag-mic.is-on { animation: none; }
+}
+
+.diag-passage {
+  margin: 0;
+  padding: var(--sp-4) var(--sp-5);
+  border-left: 4px solid var(--skill-reading);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  font-size: var(--fs-md);
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.diag-task-text {
+  padding: var(--sp-4) var(--sp-5);
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--line-strong);
+  background: var(--surface-raised);
+  line-height: 1.6;
+}
+
+.diag-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.diag-actions .word-count {
+  margin-right: auto;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.diag-actions .word-count.ok {
+  color: var(--success);
+}
+
+.diag-error {
+  margin-top: var(--sp-3);
+}
+
+.estimate-note {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.skill-skipped .skill-row {
+  color: var(--muted);
+}
+
+.reco-list {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0 0 var(--sp-5);
+  padding: 0;
+  list-style: none;
+}
+
+.reco-list li {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: flex-start;
+}
+
+.reco-list li > span {
+  display: grid;
+  gap: 2px;
+  font-size: var(--fs-sm);
+}
+
+.reco-list .icon {
+  margin-top: 3px;
+  color: var(--primary);
+}
+
+.production-card {
+  display: grid;
+  gap: var(--sp-3);
+  align-content: start;
+}
+
+.ai-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.criteria-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.criteria-row .criterion {
+  display: grid;
+  gap: 2px;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+}
+
+.criteria-row .criterion small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.tips-list {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  padding-left: var(--sp-5);
+  color: var(--text-soft);
+  font-size: var(--fs-sm);
+}
+
+.review-script {
+  font-size: var(--fs-sm);
+}

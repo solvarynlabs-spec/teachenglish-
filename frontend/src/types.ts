@@ -120,7 +120,8 @@ export type AdminOrganization = {
 
 export type Plan = { id: string; label: string; daily_messages: number; seats: number };
 
-export type SkillId = "amphi" | "vocab" | "interaction" | "recherche";
+export type SkillId = "grammar" | "vocab" | "reading" | "listening" | "amphi" | "interaction" | "recherche";
+export type ProductionSkill = "writing" | "speaking";
 
 export type RoadmapModule = { agent: string; title: string; minutes: number };
 
@@ -132,6 +133,25 @@ export type ReviewItem = {
   your_answer: string;
   correct_answer: string;
   explanation: string;
+  passage?: string | null;
+  script?: string | null;
+};
+
+export type ProductionFeedback = {
+  level: string;
+  criteria: Record<string, string>;
+  feedback: string;
+  tips: string[];
+  words: number;
+};
+
+/** Rapport détaillé du test (version 2, cahier des charges §4.4). */
+export type DiagnosticDetails = {
+  version?: number;
+  not_assessed?: string[];
+  recommendations?: { skill: string; text: string }[];
+  feedback?: Partial<Record<ProductionSkill, ProductionFeedback>>;
+  skill_levels?: Record<string, string>;
 };
 
 export type DiagnosticResult = {
@@ -142,6 +162,7 @@ export type DiagnosticResult = {
   strengths: string[];
   weaknesses: string[];
   roadmap: RoadmapModule[];
+  details?: DiagnosticDetails | null;
   review?: ReviewItem[];
   saved_id?: number;
   created_at?: string;
@@ -152,14 +173,27 @@ export type DiagnosticQuestion = {
   skill: SkillId;
   skill_label: string;
   prompt: string;
+  passage?: string | null;
+  script?: string | null;
   choices: { id: string; text: string }[];
+  index: number;
+  total: number;
+};
+
+export type DiagnosticTask = {
+  skill: ProductionSkill;
+  skill_label: string;
+  prompt: string;
+  min_words: number;
   index: number;
   total: number;
 };
 
 export type AttemptState = {
   attempt_id: string;
+  phase: "questions" | ProductionSkill | "done";
   question: DiagnosticQuestion | null;
+  task: DiagnosticTask | null;
   result: DiagnosticResult | null;
 };
 

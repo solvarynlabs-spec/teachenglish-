@@ -56,6 +56,11 @@
   --skill-vocab: #7c3aed;
   --skill-interaction: #10b981;
   --skill-recherche: #f59e0b;
+  --skill-grammar: #0ea5e9;
+  --skill-reading: #8b5cf6;
+  --skill-listening: #14b8a6;
+  --skill-writing: #f97316;
+  --skill-speaking: #ec4899;
 
   /* Typographie */
   --font: "Plus Jakarta Sans", "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;

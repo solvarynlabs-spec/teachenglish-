@@ -25,6 +25,7 @@ import type {
   OrgTerm,
   Organization,
   Plan,
+  ProductionSkill,
   Progress,
   ServerProfile,
   Term,
@@ -111,6 +112,7 @@ export const api = {
         strengths: result.strengths,
         weaknesses: result.weaknesses,
         roadmap: result.roadmap,
+        details: result.details ?? null,
       },
     }),
   progress: () => request<Progress>("/api/me/progress"),
@@ -190,6 +192,13 @@ export const api = {
     }),
 
   startDiagnostic: () => request<AttemptState>("/api/diagnostic/attempts", { method: "POST" }),
+  diagnosticAttempt: (attemptId: string) =>
+    request<AttemptState>(`/api/diagnostic/attempts/${encodeURIComponent(attemptId)}`),
+  productionDiagnostic: (attemptId: string, skill: ProductionSkill, text: string) =>
+    request<AttemptState>(`/api/diagnostic/attempts/${encodeURIComponent(attemptId)}/production`, {
+      method: "POST",
+      body: { skill, text },
+    }),
   answerDiagnostic: (attemptId: string, question_id: string, choice_id: string) =>
     request<AttemptState>(`/api/diagnostic/attempts/${encodeURIComponent(attemptId)}/answer`, {
       method: "POST",
