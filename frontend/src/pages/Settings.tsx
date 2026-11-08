@@ -1,12 +1,20 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChangePassword, MyData, UsageMeter, VerifyBanner, formatDate } from "../components/AccountDialog";
+import { AcademicProfileFields, readAcademicFields } from "../components/AcademicProfileFields";
 import { AppShell } from "../components/AppShell";
 import { api } from "../lib/api";
 import { initials } from "../lib/profile";
 import { useApp } from "../state/AppContext";
 import type { Usage } from "../types";
 import { SignInRequired } from "./AccountPages";
+
+export const ROLE_LABEL: Record<string, string> = {
+  learner: "Apprenant·e",
+  instructor: "Formateur·rice / expert·e de contenu",
+  coordinator: "Coordinateur·rice institutionnel·le",
+  admin: "Administrateur·rice",
+};
 
 export function SettingsPage() {
   const { user, ready, profile, catalog, updateProfile, refreshUser, forgetLocalSession } = useApp();
@@ -33,9 +41,8 @@ export function SettingsPage() {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     updateProfile({
+      ...readAcademicFields(event.currentTarget),
       name: String(data.get("name") || "").trim() || user!.display_name,
-      audience: String(data.get("audience")),
-      domain: String(data.get("domain")),
     });
     setSaved(true);
     window.setTimeout(refreshUser, 400); // le nom d'usage est enregistré côté serveur
@@ -64,40 +71,20 @@ export function SettingsPage() {
           <span className={`badge ${user.email_verified ? "badge-success" : "badge-warning"}`}>
             {user.email_verified ? "E-mail confirmé" : "E-mail à confirmer"}
           </span>
+          <span className="badge">{ROLE_LABEL[user.role] ?? user.role}</span>
           <small className="muted">Membre depuis le {formatDate(user.created_at)}</small>
         </section>
 
         <section className="panel-card">
           <div className="panel-card-head">
-            <h2>Informations personnelles</h2>
+            <h2>Profil académique</h2>
           </div>
-          <form className="form" onSubmit={saveProfile} key={`${profile?.domain}-${profile?.audience}-${catalog.domains.length}`}>
+          <form className="form" onSubmit={saveProfile} onChange={() => setSaved(false)} key={`${profile?.updatedAt}-${catalog.domains.length}`}>
             <label className="field">
               Nom d’usage
               <input className="input" name="name" maxLength={80} defaultValue={user.display_name} onChange={() => setSaved(false)} />
             </label>
-            <div className="field-row">
-              <label className="field">
-                Profil
-                <select className="select" name="audience" defaultValue={profile?.audience ?? "professeur"} onChange={() => setSaved(false)}>
-                  {catalog.audiences.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="field">
-                Discipline
-                <select className="select" name="domain" defaultValue={profile?.domain ?? "pedagogie"} onChange={() => setSaved(false)}>
-                  {catalog.domains.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
+            <AcademicProfileFields profile={profile} />
             <div className="cta-row">
               <button type="submit" className="btn btn-primary">
                 Enregistrer

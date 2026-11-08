@@ -24,6 +24,11 @@ class User(Base):
     plan: Mapped[str] = mapped_column(String(32), default="free", server_default="free")
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
     email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # learner | instructor | coordinator | admin (app.data.profile_options.ROLES); is_admin == (role == "admin")
+    role: Mapped[str] = mapped_column(String(16), default="learner", server_default="learner")
+    status: Mapped[str] = mapped_column(String(16), default="active", server_default="active")  # active | suspended
+    suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     profile: Mapped["Profile | None"] = relationship(back_populates="user", cascade="all, delete-orphan")
     membership: Mapped["Membership | None"] = relationship(back_populates="user", cascade="all, delete-orphan")
@@ -49,6 +54,11 @@ class Profile(Base):
     domain: Mapped[str | None] = mapped_column(String(32))
     journey_step: Mapped[str | None] = mapped_column(String(32))
     preferred_agent: Mapped[str | None] = mapped_column(String(32))
+    institution: Mapped[str | None] = mapped_column(String(160))
+    faculty: Mapped[str | None] = mapped_column(String(160))
+    objectives: Mapped[list | None] = mapped_column(JSON)
+    learning_format: Mapped[str | None] = mapped_column(String(16))
+    self_level: Mapped[str | None] = mapped_column(String(8))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
     user: Mapped[User] = relationship(back_populates="profile")
@@ -216,3 +226,17 @@ class Message(Base):
     content: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime | None] = mapped_column(DateTime, server_default=func.current_timestamp())
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+
+
+class AuditLog(Base):
+    """Sensitive administrative actions (SRS §8): who did what, to which record, and when."""
+
+    __tablename__ = "audit_logs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    actor_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    action: Mapped[str] = mapped_column(String(48))
+    target_type: Mapped[str] = mapped_column(String(32))
+    target_id: Mapped[int | None] = mapped_column(Integer)
+    details: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)

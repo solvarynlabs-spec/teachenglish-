@@ -73,7 +73,7 @@ def test_delete_account_removes_everything(client, other_client):
     assert counts == {"users": 1, "sessions": 1, "profiles": 0, "diagnostic_results": 0, "diagnostic_attempts": 0, "email_tokens": 1}
     assert leftover == 0
     # The e-mail address can be used again.
-    assert client.post("/api/auth/register", json={"email": "prof@univ.dz", "password": "motdepasse123"}).status_code == 201
+    assert client.post("/api/auth/register", json={"email": "prof@univ.dz", "password": "motdepasse123", "accept_terms": True}).status_code == 201
 
 
 def test_last_admin_must_hand_over_before_deleting(client, other_client):

@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user
 from app.core.security import verify_password
 from app.db import get_db
+from app.data.profile_options import LEARNING_FORMATS, MAX_OBJECTIVES, OBJECTIVES, SELF_LEVELS
 from app.models import DiagnosticResult, Message, Profile, User
 from app.schemas.me import DiagnosticIn, DiagnosticOut, ProfileIn, ProfileOut, ProgressOut
 from app.services.agents import AGENTS, AUDIENCES, DOMAINS
@@ -68,6 +69,11 @@ def profile_out(user: User) -> ProfileOut:
         domain=profile.domain if profile else None,
         journey_step=profile.journey_step if profile else None,
         preferred_agent=profile.preferred_agent if profile else None,
+        institution=profile.institution if profile else None,
+        faculty=profile.faculty if profile else None,
+        objectives=(profile.objectives or []) if profile else [],
+        learning_format=profile.learning_format if profile else None,
+        self_level=profile.self_level if profile else None,
         updated_at=profile.updated_at if profile else None,
     )
 
@@ -103,6 +109,18 @@ def update_profile(payload: ProfileIn, user: User = Depends(get_current_user), d
     _check(changes.get("domain"), DOMAINS, "Domaine")
     _check(changes.get("preferred_agent"), AGENTS, "Agent")
     _check(changes.get("journey_step"), JOURNEY_STEPS, "Étape")
+    _check(changes.get("learning_format"), LEARNING_FORMATS, "Format")
+    _check(changes.get("self_level"), SELF_LEVELS, "Niveau")
+    if "objectives" in changes:
+        objectives = list(dict.fromkeys(changes["objectives"] or []))
+        for objective in objectives:
+            _check(objective, OBJECTIVES, "Objectif")
+        if len(objectives) > MAX_OBJECTIVES:
+            raise HTTPException(status_code=400, detail=f"Choisissez au plus {MAX_OBJECTIVES} objectifs.")
+        changes["objectives"] = objectives
+    for field in ("institution", "faculty"):
+        if field in changes:
+            changes[field] = (changes[field] or "").strip() or None
 
     if "display_name" in changes:
         user.display_name = (changes.pop("display_name") or "").strip()

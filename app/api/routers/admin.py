@@ -1,4 +1,4 @@
-"""Platform administration (users with is_admin): plans, seats, admins, overview."""
+"""Platform administration (role "admin"): users, roles, suspensions, plans, seats, audit log, overview."""
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import func, or_, select
@@ -6,9 +6,11 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.db import get_db
-from app.models import Membership, Message, Organization, User
+from app.data.profile_options import ACCOUNT_STATUSES, ROLES
+from app.models import AuditLog, Membership, Message, Organization, User
 from app.services.organizations import member_count
 from app.services.plans import PLANS, day_window
+from app.services.roles import audit, reactivate, set_role, suspend
 
 router = APIRouter(prefix="/api/admin")
 
@@ -23,7 +25,9 @@ def require_platform_admin(user: User = Depends(get_current_user)) -> User:
 
 class UserUpdate(BaseModel):
     plan: str | None = None
-    is_admin: bool | None = None
+    is_admin: bool | None = None  # kept for older clients: True = role "admin", False = role "learner"
+    role: str | None = None
+    status: str | None = None
 
 
 class OrgUpdate(BaseModel):
@@ -51,6 +55,7 @@ def stats(_: User = Depends(require_platform_admin), db: Session = Depends(get_d
     learner_messages = select(func.count()).select_from(Message).where(Message.role == "user")
     return {
         "users": _count(db, select(func.count()).select_from(User)),
+        "suspended_users": _count(db, select(func.count()).select_from(User).where(User.status == "suspended")),
         "verified_users": _count(db, select(func.count()).select_from(User).where(User.email_verified_at.is_not(None))),
         "organizations": _count(db, select(func.count()).select_from(Organization)),
         "messages_today": _count(db, learner_messages.where(Message.created_at >= start.replace(tzinfo=None))),
@@ -72,6 +77,8 @@ def list_users(q: str = "", page: int = 1, _: User = Depends(require_platform_ad
             "display_name": u.display_name,
             "plan": u.plan,
             "is_admin": u.is_admin,
+            "role": u.role,
+            "status": u.status,
             "email_verified": u.email_verified_at is not None,
             "organization": u.membership.organization.name if u.membership else None,
             "created_at": u.created_at,
@@ -88,13 +95,51 @@ def update_user(
     if target is None:
         raise HTTPException(status_code=404, detail="Utilisateur introuvable.")
     _check_plan(payload.plan)
-    if payload.is_admin is False and target.id == admin.id:
-        raise HTTPException(status_code=409, detail="Vous ne pouvez pas retirer vos propres droits d'administration.")
-    if payload.plan is not None:
+    role = payload.role
+    if role is None and payload.is_admin is not None:
+        role = "admin" if payload.is_admin else ("learner" if target.role == "admin" else target.role)
+    if role is not None and role not in ROLES:
+        raise HTTPException(status_code=400, detail=f"Rôle inconnu : '{role}'.")
+    if payload.status is not None and payload.status not in ACCOUNT_STATUSES:
+        raise HTTPException(status_code=400, detail=f"Statut inconnu : '{payload.status}'.")
+    if target.id == admin.id and ((role is not None and role != "admin") or payload.status == "suspended"):
+        raise HTTPException(status_code=409, detail="Vous ne pouvez pas retirer vos propres droits ni suspendre votre compte.")
+
+    if payload.plan is not None and payload.plan != target.plan:
+        audit(db, admin, "user.plan", "user", target.id, before=target.plan, after=payload.plan)
         target.plan = payload.plan
-    if payload.is_admin is not None:
-        target.is_admin = payload.is_admin
-    return {"id": target.id, "plan": target.plan, "is_admin": target.is_admin}
+    if role is not None and role != target.role:
+        audit(db, admin, "user.role", "user", target.id, before=target.role, after=role)
+        set_role(target, role)
+    if payload.status is not None and payload.status != target.status:
+        audit(db, admin, "user.status", "user", target.id, before=target.status, after=payload.status)
+        if payload.status == "suspended":
+            suspend(db, target)
+        else:
+            reactivate(target)
+    return {"id": target.id, "plan": target.plan, "is_admin": target.is_admin, "role": target.role, "status": target.status}
+
+
+@router.get("/audit")
+def audit_log(page: int = 1, _: User = Depends(require_platform_admin), db: Session = Depends(get_db, scope="function")):
+    """Sensitive administrative actions, most recent first."""
+    entries = db.scalars(
+        select(AuditLog).order_by(AuditLog.id.desc()).offset((max(page, 1) - 1) * PAGE_SIZE).limit(PAGE_SIZE)
+    ).all()
+    emails = {u.id: u.email for u in db.scalars(select(User).where(User.id.in_({e.actor_id for e in entries} | {e.target_id for e in entries if e.target_type == "user"})))}
+    return [
+        {
+            "id": e.id,
+            "action": e.action,
+            "actor": emails.get(e.actor_id) if e.actor_id else None,
+            "target_type": e.target_type,
+            "target_id": e.target_id,
+            "target": emails.get(e.target_id) if e.target_type == "user" else None,
+            "details": e.details or {},
+            "created_at": e.created_at,
+        }
+        for e in entries
+    ]
 
 
 @router.get("/organizations")
@@ -119,14 +164,16 @@ def list_organizations(_: User = Depends(require_platform_admin), db: Session = 
 
 @router.patch("/organizations/{org_id}")
 def update_organization(
-    org_id: int, payload: OrgUpdate, _: User = Depends(require_platform_admin), db: Session = Depends(get_db, scope="function")
+    org_id: int, payload: OrgUpdate, admin: User = Depends(require_platform_admin), db: Session = Depends(get_db, scope="function")
 ):
     org = db.get(Organization, org_id)
     if org is None:
         raise HTTPException(status_code=404, detail="Établissement introuvable.")
     _check_plan(payload.plan)
-    if payload.plan is not None:
+    if payload.plan is not None and payload.plan != org.plan:
+        audit(db, admin, "organization.plan", "organization", org.id, before=org.plan, after=payload.plan)
         org.plan = payload.plan
-    if payload.seats is not None:
+    if payload.seats is not None and payload.seats != org.seats:
+        audit(db, admin, "organization.seats", "organization", org.id, before=org.seats, after=payload.seats)
         org.seats = payload.seats
     return {"id": org.id, "plan": org.plan, "seats": org.seats}

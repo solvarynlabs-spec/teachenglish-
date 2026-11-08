@@ -9,6 +9,11 @@ class ProfileIn(BaseModel):
     domain: str | None = Field(default=None, max_length=32)
     journey_step: str | None = Field(default=None, max_length=32)
     preferred_agent: str | None = Field(default=None, max_length=32)
+    institution: str | None = Field(default=None, max_length=160)
+    faculty: str | None = Field(default=None, max_length=160)
+    objectives: list[str] | None = Field(default=None, max_length=10)
+    learning_format: str | None = Field(default=None, max_length=16)
+    self_level: str | None = Field(default=None, max_length=8)
 
 
 class ProfileOut(BaseModel):
@@ -17,6 +22,11 @@ class ProfileOut(BaseModel):
     domain: str | None
     journey_step: str | None
     preferred_agent: str | None
+    institution: str | None = None
+    faculty: str | None = None
+    objectives: list[str] = Field(default_factory=list)
+    learning_format: str | None = None
+    self_level: str | None = None
     updated_at: datetime | None
 
 

@@ -9,6 +9,9 @@ import type {
   Lesson,
   LessonResult,
   AdminUser,
+  AuditEntry,
+  ProfileOptions,
+  Role,
   Agent,
   AttemptState,
   ChatEvent,
@@ -86,8 +89,10 @@ export const api = {
   termsAll: (q = "") =>
     request<{ count: number; terms: Term[] }>(`/api/terms/all?${new URLSearchParams(q.trim() ? { q: q.trim() } : {})}`),
   me: () => request<User>("/api/auth/me"),
+  profileOptions: () => request<ProfileOptions>("/api/profile-options"),
+  adminAudit: (page = 1) => request<AuditEntry[]>(`/api/admin/audit?page=${page}`),
   register: (email: string, password: string, display_name: string) =>
-    request<User>("/api/auth/register", { method: "POST", body: { email, password, display_name } }),
+    request<User>("/api/auth/register", { method: "POST", body: { email, password, display_name, accept_terms: true } }),
   login: (email: string, password: string) =>
     request<User>("/api/auth/login", { method: "POST", body: { email, password } }),
   logout: () => request<null>("/api/auth/logout", { method: "POST" }),
@@ -146,12 +151,12 @@ export const api = {
   deleteOrgTerm: (id: number) => request<null>(`/api/org/terms/${id}`, { method: "DELETE" }),
 
   adminStats: () =>
-    request<{ users: number; verified_users: number; organizations: number; messages_today: number; messages_total: number }>(
+    request<{ users: number; verified_users: number; suspended_users: number; organizations: number; messages_today: number; messages_total: number }>(
       "/api/admin/stats"
     ),
   adminPlans: () => request<Plan[]>("/api/admin/plans"),
   adminUsers: (q = "") => request<AdminUser[]>(`/api/admin/users?${new URLSearchParams({ q })}`),
-  adminUpdateUser: (id: number, fields: { plan?: string; is_admin?: boolean }) =>
+  adminUpdateUser: (id: number, fields: { plan?: string; is_admin?: boolean; role?: Role; status?: "active" | "suspended" }) =>
     request<unknown>(`/api/admin/users/${id}`, { method: "PATCH", body: fields }),
   adminOrganizations: () => request<AdminOrganization[]>("/api/admin/organizations"),
   adminUpdateOrganization: (id: number, fields: { plan?: string; seats?: number }) =>

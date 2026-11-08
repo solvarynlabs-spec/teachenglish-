@@ -365,6 +365,22 @@ function GuestPanel({ onError }: { onError: (message: string) => void }) {
             />
           </label>
         )}
+        {tab === "register" && (
+          <label className="check-row terms-check">
+            <input type="checkbox" name="accept_terms" required />
+            <span>
+              J’accepte les{" "}
+              <Link to="/conditions" target="_blank" rel="noopener">
+                conditions d’utilisation
+              </Link>{" "}
+              et la{" "}
+              <Link to="/confidentialite" target="_blank" rel="noopener">
+                politique de confidentialité
+              </Link>
+              .
+            </span>
+          </label>
+        )}
         <button type="submit" className="btn btn-primary" disabled={busy}>
           {busy && <span className="spinner" aria-hidden="true" />}
           {tab === "login" ? "Se connecter" : tab === "register" ? "Créer mon compte" : "Envoyer le lien"}

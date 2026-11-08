@@ -31,6 +31,7 @@ from app.services.auth import (
     login_limiter,
     set_password,
 )
+from app.services.roles import is_active
 from app.services.email import reset_email, send_email, verification_email
 
 router = APIRouter(prefix="/api/auth")
@@ -44,6 +45,7 @@ def user_out(user: User) -> UserOut:
         created_at=user.created_at,
         email_verified=user.email_verified_at is not None,
         is_admin=bool(user.is_admin),
+        role=user.role or "learner",
         plan=user.plan or "free",
     )
 
@@ -71,10 +73,16 @@ def _queue_verification(db: Session, user: User, background: BackgroundTasks) ->
 def register(
     payload: RegisterRequest, response: Response, background: BackgroundTasks, db: Session = Depends(get_db, scope="function")
 ):
+    if not payload.accept_terms:
+        raise HTTPException(
+            status_code=422,
+            detail="Vous devez accepter les conditions d’utilisation et la politique de confidentialité.",
+        )
     try:
         user = create_user(db, payload.email, payload.password, payload.display_name)
     except EmailAlreadyUsed:
         raise HTTPException(status_code=409, detail="Un compte existe déjà avec cette adresse e-mail.")
+    user.terms_accepted_at = datetime.now(timezone.utc)
     _set_session_cookie(response, create_session(db, user))
     _queue_verification(db, user, background)
     return user_out(user)
@@ -89,6 +97,8 @@ def login(payload: LoginRequest, response: Response, db: Session = Depends(get_d
         login_limiter.record_failure(payload.email)
         raise HTTPException(status_code=401, detail="E-mail ou mot de passe incorrect.")
     login_limiter.reset(payload.email)
+    if not is_active(user):
+        raise HTTPException(status_code=403, detail="Ce compte est suspendu. Contactez l’administration de la plateforme.")
     _set_session_cookie(response, create_session(db, user))
     return user_out(user)
 

@@ -19,7 +19,28 @@ export type User = {
   created_at: string;
   email_verified: boolean;
   is_admin: boolean;
+  role: Role;
   plan: string;
+};
+
+export type Role = "learner" | "instructor" | "coordinator" | "admin";
+
+export type ProfileOptions = {
+  objectives: Option[];
+  formats: Option[];
+  levels: Option[];
+  roles: Option[];
+};
+
+export type AuditEntry = {
+  id: number;
+  action: string;
+  actor: string | null;
+  target_type: string;
+  target_id: number | null;
+  target: string | null;
+  details: Record<string, unknown>;
+  created_at: string;
 };
 
 export type Usage = {
@@ -80,6 +101,8 @@ export type AdminUser = {
   display_name: string;
   plan: string;
   is_admin: boolean;
+  role: Role;
+  status: "active" | "suspended";
   email_verified: boolean;
   organization: string | null;
   created_at: string;
@@ -149,6 +172,11 @@ export type LocalProfile = {
   domain?: string;
   journeyStep?: JourneyStep;
   preferredAgent?: string | null;
+  institution?: string;
+  faculty?: string;
+  objectives?: string[];
+  learningFormat?: string;
+  selfLevel?: string;
   diagnostic?: DiagnosticResult;
   updatedAt?: string;
 };
@@ -159,6 +187,11 @@ export type ServerProfile = {
   domain: string | null;
   journey_step: JourneyStep | null;
   preferred_agent: string | null;
+  institution: string | null;
+  faculty: string | null;
+  objectives: string[];
+  learning_format: string | null;
+  self_level: string | null;
   updated_at: string | null;
 };
 

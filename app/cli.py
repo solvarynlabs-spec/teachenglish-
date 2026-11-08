@@ -12,6 +12,7 @@ import sys
 from sqlalchemy import select
 
 from app.db import run_migrations, session_scope
+from app.services.roles import set_role
 from app.models import User
 from app.services.plans import PLANS
 from app.services.privacy import purge_expired
@@ -39,10 +40,10 @@ def main(argv: list[str] | None = None) -> None:
     run_migrations()
     with session_scope() as session:
         if args.command == "make-admin":
-            _user(session, args.email).is_admin = True
+            set_role(_user(session, args.email), "admin")
             print(f"{args.email} est maintenant administrateur de la plateforme.")
         elif args.command == "revoke-admin":
-            _user(session, args.email).is_admin = False
+            set_role(_user(session, args.email), "learner")
             print(f"Droits d'administration retirés à {args.email}.")
         elif args.command == "set-plan":
             _user(session, args.email).plan = args.plan
