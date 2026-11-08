@@ -1,17 +1,17 @@
 import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AccountDialog } from "./components/AccountDialog";
-import { ResetPasswordPage, VerifyEmailPage } from "./pages/AccountPages";
+import { JoinPage, ResetPasswordPage, VerifyEmailPage } from "./pages/AccountPages";
 import { AdminPage } from "./pages/Admin";
 import { CourseDetailPage, CoursesPage, LessonPage } from "./pages/Courses";
 import { DashboardPage } from "./pages/Dashboard";
 import { DiagnosticPage } from "./pages/Diagnostic";
-import { IeltsHubPage } from "./pages/Ielts";
-import { IeltsAgentPage } from "./pages/IeltsAgent";
-import { IeltsTestPage } from "./pages/IeltsTest";
+import { CalendarPage } from "./pages/Calendar";
 import { LibraryPage, ToolsPage, UpcomingPage } from "./pages/Hub";
 import { LandingPage } from "./pages/Landing";
+import { MessagesPage } from "./pages/Messages";
 import { OnboardingPage } from "./pages/Onboarding";
+import { OrganizationPage } from "./pages/Organization";
 import { PrivacyPage } from "./pages/Privacy";
 import { RoadmapPage } from "./pages/Roadmap";
 import { SettingsPage } from "./pages/Settings";
@@ -20,19 +20,16 @@ import { tr, useLang } from "./i18n";
 import { useApp } from "./state/AppContext";
 
 const TITLES: Record<string, string> = {
-  "/": "Préparation IELTS avec agents IA",
-  "/ielts": "Mon espace IELTS",
-  "/ielts/test": "Test de niveau IELTS",
-  "/ielts/listening": "Agent Listening",
-  "/ielts/reading": "Agent Reading",
-  "/ielts/writing": "Agent Writing",
-  "/ielts/speaking": "Agent Speaking",
+  "/": "Anglais pédagogique universitaire",
   "/tableau-de-bord": "Tableau de bord",
   "/cours": "Mes cours",
   "/outils-ia": "Outils IA",
   "/test-de-niveau": "Test de niveau",
   "/bibliotheque": "Bibliothèque terminologique",
   "/certifications": "Mes certifications",
+  "/messagerie": "Messagerie",
+  "/calendrier": "Calendrier",
+  "/mon-universite": "Mon université",
   "/parametres": "Paramètres",
   "/profil": "Votre profil",
   "/diagnostic": "Test de positionnement",
@@ -44,6 +41,12 @@ const TITLES: Record<string, string> = {
   "/reinitialiser-mot-de-passe": "Nouveau mot de passe",
 };
 
+/** « Test de niveau » : la feuille de route si un diagnostic existe, sinon le test. */
+function LevelTestRoute() {
+  const { profile } = useApp();
+  return <Navigate to={profile?.diagnostic ? "/feuille-de-route" : profile?.domain ? "/diagnostic" : "/profil"} replace />;
+}
+
 export function App() {
   const { catalogError } = useApp();
   const { pathname } = useLocation();
@@ -51,7 +54,7 @@ export function App() {
   const lang = useLang();
 
   useEffect(() => {
-    const title = TITLES[pathname] ?? (pathname.startsWith("/cours/") ? "Mes cours" : "Préparation IELTS");
+    const title = TITLES[pathname] ?? (pathname.startsWith("/cours/") ? "Mes cours" : "Anglais pédagogique");
     document.title = `TeachInEnglish — ${tr(title)}`;
   }, [pathname, lang]);
 
@@ -76,13 +79,13 @@ export function App() {
         <Route path="/cours/:courseId" element={<CourseDetailPage />} />
         <Route path="/cours/:courseId/:lessonId" element={<LessonPage />} />
         <Route path="/outils-ia" element={<ToolsPage />} />
-        <Route path="/ielts" element={<IeltsHubPage />} />
-        <Route path="/ielts/test" element={<IeltsTestPage />} />
-        <Route path="/ielts/:skill" element={<IeltsAgentPage />} />
-        <Route path="/test-de-niveau" element={<Navigate to="/ielts/test" replace />} />
+        <Route path="/test-de-niveau" element={<LevelTestRoute />} />
         <Route path="/bibliotheque" element={<LibraryPage />} />
         <Route path="/certifications" element={<UpcomingPage id="certifications" />} />
-
+        <Route path="/messagerie" element={<MessagesPage />} />
+        <Route path="/calendrier" element={<CalendarPage />} />
+        <Route path="/mon-universite" element={<OrganizationPage />} />
+        <Route path="/etablissement" element={<Navigate to="/mon-universite" replace />} />
         <Route path="/parametres" element={<SettingsPage />} />
         <Route path="/profil" element={<OnboardingPage />} />
         <Route path="/diagnostic" element={<DiagnosticPage />} />
@@ -92,6 +95,7 @@ export function App() {
         <Route path="/confidentialite" element={<PrivacyPage />} />
         <Route path="/verifier-email" element={<VerifyEmailPage />} />
         <Route path="/reinitialiser-mot-de-passe" element={<ResetPasswordPage />} />
+        <Route path="/rejoindre/:token" element={<JoinPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <AccountDialog />

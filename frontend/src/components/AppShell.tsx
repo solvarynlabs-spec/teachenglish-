@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { initials } from "../lib/profile";
+import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 import { LogoMark, Wordmark } from "./Art";
 import { Icon, type IconName } from "./Icon";
@@ -10,12 +11,14 @@ type NavItem = { to: string; label: string; icon: IconName };
 
 export const NAV_ITEMS: NavItem[] = [
   { to: "/tableau-de-bord", label: "Tableau de bord", icon: "home" },
-  { to: "/ielts", label: "Espace IELTS", icon: "grad" },
-  { to: "/ielts/test", label: "Test de niveau", icon: "target" },
-  { to: "/ielts/listening", label: "Agent Listening", icon: "volume" },
-  { to: "/ielts/reading", label: "Agent Reading", icon: "book" },
-  { to: "/ielts/writing", label: "Agent Writing", icon: "pen" },
-  { to: "/ielts/speaking", label: "Agent Speaking", icon: "mic" },
+  { to: "/cours", label: "Mes cours", icon: "book" },
+  { to: "/outils-ia", label: "Outils IA", icon: "sparkle" },
+  { to: "/test-de-niveau", label: "Test de niveau", icon: "target" },
+  { to: "/bibliotheque", label: "Bibliothèque terminologique", icon: "library" },
+  { to: "/certifications", label: "Mes certifications", icon: "award" },
+  { to: "/messagerie", label: "Messagerie", icon: "mail" },
+  { to: "/calendrier", label: "Calendrier", icon: "calendar" },
+  { to: "/mon-universite", label: "Mon université", icon: "building" },
   { to: "/parametres", label: "Paramètres", icon: "settings" },
 ];
 
@@ -35,11 +38,38 @@ export function BrandLink({ to = "/", dark = false }: { to?: string; dark?: bool
 
 /** Pages rattachées à une entrée du menu (pour la mettre en évidence). */
 const NAV_ALIASES: Record<string, string[]> = {
-  "/ielts/test": ["/test-de-niveau", "/profil", "/diagnostic", "/feuille-de-route"],
+  "/test-de-niveau": ["/profil", "/diagnostic", "/feuille-de-route"],
+  "/outils-ia": ["/formation"],
 };
+
+export const UNREAD_EVENT = "tie:unread-changed";
+
+/** Nombre de messages non lus (connecté seulement), rafraîchi toutes les minutes et à chaque page. */
+function useUnreadMessages() {
+  const { user } = useApp();
+  const { pathname } = useLocation();
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!user) {
+      setCount(0);
+      return;
+    }
+    const load = () => api.unreadMessages().then((r) => setCount(r.count), () => undefined);
+    load();
+    const timer = window.setInterval(load, 60000);
+    // La messagerie signale quand une conversation vient d'être lue.
+    window.addEventListener(UNREAD_EVENT, load);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener(UNREAD_EVENT, load);
+    };
+  }, [user, pathname]);
+  return count;
+}
 
 function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }) {
   const { pathname } = useLocation();
+  const unread = useUnreadMessages();
   return (
     <aside className={`sidebar-nav${open ? " is-open" : ""}`} aria-label="Navigation de l’application">
       <BrandLink to="/tableau-de-bord" dark />
@@ -48,7 +78,6 @@ function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }
           <NavLink
             key={item.to}
             to={item.to}
-            end={item.to === "/ielts" || item.to === "/tableau-de-bord"}
             className={({ isActive }) =>
               `side-link${isActive || NAV_ALIASES[item.to]?.includes(pathname) ? " active" : ""}`
             }
@@ -56,12 +85,17 @@ function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }
           >
             <Icon name={item.icon} />
             <span>{item.label}</span>
+            {item.to === "/messagerie" && unread > 0 && (
+              <span className="side-badge" aria-label={`${unread} message(s) non lu(s)`}>
+                {unread}
+              </span>
+            )}
           </NavLink>
         ))}
       </nav>
       <div className="side-promo">
-        <p className="side-promo-title">L’IELTS, votre passeport pour étudier et travailler à l’international</p>
-        <p className="side-promo-text">Ensemble pour une jeunesse algérienne ouverte sur le monde.</p>
+        <p className="side-promo-title">L’anglais académique, une clé pour votre rayonnement international</p>
+        <p className="side-promo-text">Ensemble pour une université algérienne plus connectée.</p>
         <img className="side-promo-photo" src="/static/img/maqam-echahid.jpg" alt="Le Maqam Echahid, à Alger" loading="lazy" decoding="async" />
         <a className="side-promo-credit" href="https://commons.wikimedia.org/wiki/File:Maqam_Echahid_Algiers.jpg" target="_blank" rel="noreferrer">
           Photo : Magharebia · CC BY 2.0

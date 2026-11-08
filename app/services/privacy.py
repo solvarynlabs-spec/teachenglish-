@@ -13,8 +13,6 @@ from app.models import (
     DiagnosticResult,
     DirectMessage,
     EmailToken,
-    IeltsAttempt,
-    IeltsResult,
     LessonProgress,
     Message,
     User,
@@ -39,7 +37,6 @@ def export_user_data(db: Session, user: User) -> dict:
         .where(or_(DirectMessage.sender_id == user.id, DirectMessage.recipient_id == user.id))
         .order_by(DirectMessage.id)
     ).all()
-    ielts = db.scalars(select(IeltsResult).where(IeltsResult.user_id == user.id).order_by(IeltsResult.id)).all()
     events = db.scalars(select(CalendarEvent).where(CalendarEvent.user_id == user.id).order_by(CalendarEvent.starts_at)).all()
     return {
         "export_format": "teachinenglish-export-v1",
@@ -59,8 +56,6 @@ def export_user_data(db: Session, user: User) -> dict:
             "domain": profile.domain,
             "journey_step": profile.journey_step,
             "preferred_agent": profile.preferred_agent,
-            "ielts_module": profile.ielts_module,
-            "target_band": profile.target_band,
             "updated_at": profile.updated_at,
         },
         "organization": None
@@ -77,17 +72,6 @@ def export_user_data(db: Session, user: User) -> dict:
                 "roadmap": d.roadmap,
             }
             for d in diagnostics
-        ],
-        "ielts_results": [
-            {
-                "created_at": r.created_at,
-                "module": r.module,
-                "overall": r.overall,
-                "bands": r.bands,
-                "estimated": r.estimated,
-                "feedback": r.feedback,
-            }
-            for r in ielts
         ],
         "course_progress": [
             {
@@ -136,7 +120,7 @@ def delete_account(db: Session, user: User) -> None:
         remove_member(db, user.membership.organization, user.membership)
         db.expire(user, ["membership"])  # already deleted: do not cascade it a second time
     # Explicit deletes so the result does not depend on the database enforcing ON DELETE CASCADE.
-    for model in (Message, DiagnosticResult, DiagnosticAttempt, IeltsAttempt, IeltsResult, EmailToken, UserSession, LessonProgress, CalendarEvent):
+    for model in (Message, DiagnosticResult, DiagnosticAttempt, EmailToken, UserSession, LessonProgress, CalendarEvent):
         db.execute(delete(model).where(model.user_id == user.id))
     db.execute(delete(DirectMessage).where(or_(DirectMessage.sender_id == user.id, DirectMessage.recipient_id == user.id)))
     db.delete(user)
@@ -163,9 +147,6 @@ def purge_expired(db: Session, now: datetime | None = None) -> dict[str, int]:
         ).rowcount,
         "diagnostic_attempts": db.execute(
             delete(DiagnosticAttempt).where(DiagnosticAttempt.created_at < attempt_cutoff)
-        ).rowcount,
-        "ielts_attempts": db.execute(
-            delete(IeltsAttempt).where(IeltsAttempt.created_at < attempt_cutoff)
         ).rowcount,
     }
     return {key: value or 0 for key, value in results.items()}
