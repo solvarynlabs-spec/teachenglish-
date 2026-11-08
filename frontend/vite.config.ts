@@ -14,6 +14,8 @@ export default defineConfig({
   plugins: [react({ jsxImportSource: "/src/i18n" })],
   server: {
     port: 5173,
+    // Écoute aussi sur 127.0.0.1 (et le réseau local) : http://localhost:5173 et http://127.0.0.1:5173 fonctionnent.
+    host: true,
     proxy: {
       "/api": backend,
       "/static": backend,
