@@ -405,3 +405,28 @@ export type LearningPath = {
   personalised: boolean;
   signed_in: boolean;
 };
+
+/* ---------- Correction de texte par l'IA (cahier des charges §4.8) ---------- */
+
+export type WritingCorrection = {
+  id: string;
+  start: number;
+  end: number;
+  original: string;
+  replacement: string;
+  category: string;
+  category_label: string;
+  explanation: string;
+};
+
+export type WritingResult = {
+  text: string;
+  domain: string | null;
+  words: number;
+  corrections: WritingCorrection[];
+  alternatives: { original: string; suggestion: string; note: string }[];
+  suggestions: string[];
+  summary: string;
+  corrected_text: string;
+  ai_generated: boolean;
+};

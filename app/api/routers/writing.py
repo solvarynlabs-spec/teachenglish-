@@ -1,0 +1,73 @@
+"""AI writing correction (SRS §4.8). The submitted text is not stored; only usage metadata is recorded."""
+from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+
+from app.api.deps import get_optional_user
+from app.api.routers.chat import client_ip
+from app.core.config import get_settings
+from app.db import get_db
+from app.models import AIInteraction, User
+from app.services import writing as engine
+from app.services.agents import DOMAINS
+from app.services.llm import LLMClient, get_llm_client
+from app.services.plans import guest_counter, guest_usage, quota_message, user_usage
+
+router = APIRouter(prefix="/api/writing")
+
+
+class CorrectIn(BaseModel):
+    text: str = Field(..., max_length=engine.MAX_CHARS)
+    domain: str | None = Field(default=None, max_length=32)
+
+
+@router.get("/categories")
+def categories():
+    return [{"id": key, "label": label} for key, label in engine.CATEGORIES.items()]
+
+
+@router.post("/correct")
+def correct(
+    payload: CorrectIn,
+    http_request: Request,
+    llm: LLMClient = Depends(get_llm_client),
+    user: User | None = Depends(get_optional_user),
+    db: Session = Depends(get_db, scope="function"),
+):
+    text = payload.text.strip()
+    words = engine.word_count(text)
+    if words < engine.MIN_WORDS:
+        raise HTTPException(status_code=422, detail=f"Texte trop court : au moins {engine.MIN_WORDS} mots en anglais.")
+    domain = payload.domain if payload.domain in DOMAINS else None
+    if domain is None and user is not None and user.profile is not None:
+        domain = user.profile.domain
+
+    ip = client_ip(http_request)
+    usage = user_usage(db, user) if user else guest_usage(ip)
+    if usage.remaining <= 0:
+        raise HTTPException(status_code=429, detail=quota_message(usage))
+
+    model = get_settings().default_model
+    try:
+        raw = llm.chat(model=model, messages=engine.correction_messages(text, domain))
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503, detail="La correction par l’IA est indisponible pour le moment. Réessayez dans un instant."
+        ) from exc
+    try:
+        result = engine.parse_correction(text, raw)
+    except engine.CorrectionError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    # Usage is counted against the daily quota; the text itself is not kept.
+    if user is None:
+        guest_counter.record(ip)
+    else:
+        db.add(
+            AIInteraction(
+                user_id=user.id,
+                kind="writing_correction",
+                meta={"words": words, "corrections": len(result["corrections"]), "domain": domain, "model": model},
+            )
+        )
+    return {"text": text, "domain": domain, "words": words, **result}

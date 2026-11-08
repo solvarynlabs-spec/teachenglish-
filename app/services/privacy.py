@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.models import (
+    AIInteraction,
     CalendarEvent,
     DiagnosticAttempt,
     DiagnosticResult,
@@ -37,6 +38,7 @@ def export_user_data(db: Session, user: User) -> dict:
         .where(or_(DirectMessage.sender_id == user.id, DirectMessage.recipient_id == user.id))
         .order_by(DirectMessage.id)
     ).all()
+    interactions = db.scalars(select(AIInteraction).where(AIInteraction.user_id == user.id).order_by(AIInteraction.id)).all()
     events = db.scalars(select(CalendarEvent).where(CalendarEvent.user_id == user.id).order_by(CalendarEvent.starts_at)).all()
     return {
         "export_format": "teachinenglish-export-v1",
@@ -102,6 +104,7 @@ def export_user_data(db: Session, user: User) -> dict:
             }
             for m in direct
         ],
+        "ai_interactions": [{"kind": i.kind, "created_at": i.created_at, "meta": i.meta} for i in interactions],
         "calendar_events": [
             {"title": e.title, "description": e.description, "kind": e.kind, "starts_at": e.starts_at, "ends_at": e.ends_at}
             for e in events
@@ -128,7 +131,7 @@ def delete_account(db: Session, user: User) -> None:
         remove_member(db, user.membership.organization, user.membership)
         db.expire(user, ["membership"])  # already deleted: do not cascade it a second time
     # Explicit deletes so the result does not depend on the database enforcing ON DELETE CASCADE.
-    for model in (Message, DiagnosticResult, DiagnosticAttempt, EmailToken, UserSession, LessonProgress, CalendarEvent):
+    for model in (Message, AIInteraction, DiagnosticResult, DiagnosticAttempt, EmailToken, UserSession, LessonProgress, CalendarEvent):
         db.execute(delete(model).where(model.user_id == user.id))
     db.execute(delete(DirectMessage).where(or_(DirectMessage.sender_id == user.id, DirectMessage.recipient_id == user.id)))
     db.delete(user)
@@ -152,6 +155,9 @@ def purge_expired(db: Session, now: datetime | None = None) -> dict[str, int]:
         "sessions": db.execute(delete(UserSession).where(UserSession.expires_at < now)).rowcount,
         "email_tokens": db.execute(
             delete(EmailToken).where(or_(EmailToken.expires_at < now, EmailToken.used_at < token_cutoff))
+        ).rowcount,
+        "ai_interactions": db.execute(
+            delete(AIInteraction).where(AIInteraction.created_at < attempt_cutoff)
         ).rowcount,
         "diagnostic_attempts": db.execute(
             delete(DiagnosticAttempt).where(DiagnosticAttempt.created_at < attempt_cutoff)
