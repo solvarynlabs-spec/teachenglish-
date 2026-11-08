@@ -2,11 +2,13 @@ import asyncio
 import logging
 from contextlib import asynccontextmanager, suppress
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api.routers import admin, auth, calendar, catalog, chat, contact, courses, diagnostic, health, me, messages, organizations, path, terms, writing
+from app.services import content, disciplines
+from app.api.deps import fresh_state
+from app.api.routers import admin, admin_content, admin_platform, auth, calendar, catalog, chat, contact, courses, diagnostic, health, me, messages, organizations, path, terms, writing
 from app.core.config import get_settings
 from app.core.observability import RequestContextMiddleware, configure_logging
 from app.db import init_db, session_scope
@@ -40,6 +42,10 @@ async def lifespan(app: FastAPI):
     settings = get_settings()
     configure_logging(settings)
     init_db()
+    content.reset_cache()
+    with session_scope() as session:
+        content.reload_catalog(session)
+        disciplines.refresh(session)
     task = asyncio.create_task(purge_periodically(settings.purge_interval_hours)) if settings.purge_interval_hours > 0 else None
     logger.info("TeachInEnglish %s démarré", settings.app_version)
     yield
@@ -62,8 +68,8 @@ def create_app() -> FastAPI:
     app.mount("/static", StaticFiles(directory=settings.static_dir), name="static")
 
     app.include_router(health.probes)
-    for module in (health, catalog, terms, chat, auth, me, diagnostic, organizations, admin, contact, courses, messages, calendar, path, writing):
-        app.include_router(module.router)
+    for module in (health, catalog, terms, chat, auth, me, diagnostic, organizations, admin, contact, courses, messages, calendar, path, writing, admin_content, admin_platform):
+        app.include_router(module.router, dependencies=[Depends(fresh_state)])
 
     legacy_index = settings.static_dir / "index.html"
 

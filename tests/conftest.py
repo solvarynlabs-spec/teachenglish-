@@ -55,6 +55,10 @@ def isolated_db(tmp_path, monkeypatch):
     login_limiter._failures.clear()
     yield
     get_settings.cache_clear()
+    from app.services import content, disciplines
+
+    content.reset_to_code()
+    disciplines.reset()
 
 
 @pytest.fixture

@@ -251,7 +251,7 @@ function MemberPanel() {
         <Link to="/mon-universite" className="btn btn-ghost btn-sm" onClick={() => setAccountOpen(false)}>
           {orgName ? `Établissement : ${orgName}` : "Créer ou rejoindre un établissement"}
         </Link>
-        {user.is_admin && (
+        {(user.is_admin || user.role === "instructor") && (
           <Link to="/admin" className="btn btn-ghost btn-sm" onClick={() => setAccountOpen(false)}>
             Administration
           </Link>

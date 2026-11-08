@@ -30,3 +30,11 @@ def require_roles(*roles: str):
         return user
 
     return dependency
+
+
+def fresh_state(db: Session = Depends(get_db, scope="function")) -> None:
+    """Rebuild the course catalogue and the disciplines when an administrator changed them (any process)."""
+    from app.services import content, disciplines
+
+    if content.ensure_fresh(db):
+        disciplines.refresh(db)

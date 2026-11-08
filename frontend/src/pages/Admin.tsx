@@ -6,6 +6,8 @@ import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 import type { AdminOrganization, AdminUser, AuditEntry, Plan, Role } from "../types";
 import { ROLE_LABEL } from "./Settings";
+import { ContentAdmin } from "../components/admin/ContentAdmin";
+import { AIAdmin, DisciplinesAdmin, OperationsAdmin, ReportsAdmin } from "../components/admin/PlatformAdmin";
 import { PanelPage, SignInRequired } from "./AccountPages";
 
 type Stats = Awaited<ReturnType<typeof api.adminStats>>;
@@ -16,6 +18,18 @@ const ACTION_LABEL: Record<string, string> = {
   "user.plan": "Plan modifié",
   "organization.plan": "Plan d’établissement modifié",
   "organization.seats": "Places modifiées",
+  "user.limit": "Quota propre modifié",
+  "limits.update": "Limites d’usage modifiées",
+  "content.create": "Cours créé",
+  "content.publish": "Cours validé et publié",
+  "content.archive": "Cours archivé",
+  "content.unarchive": "Cours réactivé",
+  "content.reset": "Cours réinitialisé",
+  "discipline.create": "Discipline ajoutée",
+  "discipline.update": "Discipline modifiée",
+  "report.review": "Signalement traité",
+  "export.users": "Export des comptes",
+  "export.activity": "Export de l’activité",
 };
 
 const STATUS_LABEL: Record<string, string> = { active: "Actif", suspended: "Suspendu" };
@@ -31,7 +45,10 @@ function errorText(e: unknown) {
 
 export function AdminPage() {
   const { user, ready } = useApp();
-  const [tab, setTab] = useState<"users" | "orgs" | "audit">("users");
+  type Tab = "users" | "orgs" | "content" | "disciplines" | "ai" | "reports" | "operations" | "audit";
+  const isAdmin = Boolean(user?.is_admin);
+  const isEditor = isAdmin || user?.role === "instructor";
+  const [tab, setTab] = useState<Tab>("users");
   const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [plans, setPlans] = useState<Plan[]>([]);
@@ -43,6 +60,10 @@ export function AdminPage() {
   const loadUsers = useCallback((q: string) => api.adminUsers(q).then(setUsers, (e) => setError(errorText(e))), []);
   const loadAudit = useCallback(() => api.adminAudit().then(setAudit, (e) => setError(errorText(e))), []);
   const loadOrgs = useCallback(() => api.adminOrganizations().then(setOrgs, (e) => setError(errorText(e))), []);
+
+  useEffect(() => {
+    if (user && !user.is_admin && user.role === "instructor") setTab((t) => (t === "users" ? "content" : t));
+  }, [user]);
 
   useEffect(() => {
     if (!user?.is_admin) return;
@@ -79,7 +100,7 @@ export function AdminPage() {
         <SignInRequired title="Administration" text="Connectez-vous avec un compte administrateur." />
       </PanelPage>
     );
-  if (!user.is_admin)
+  if (!isEditor)
     return (
       <PanelPage shell>
         <h1>Accès réservé</h1>
@@ -97,7 +118,7 @@ export function AdminPage() {
     <PanelPage wide shell>
       <p className="eyebrow">Plateforme</p>
       <h1>Administration</h1>
-      {stats && (
+      {stats && isAdmin && (
         <div className="progress-grid admin-stats">
           {(
             [
@@ -117,22 +138,41 @@ export function AdminPage() {
         </div>
       )}
 
-      <div className="tabs org-tabs" role="tablist">
-        <button type="button" role="tab" className="tab" aria-selected={tab === "users"} onClick={() => setTab("users")}>
-          Comptes
-        </button>
-        <button type="button" role="tab" className="tab" aria-selected={tab === "orgs"} onClick={() => setTab("orgs")}>
-          Établissements
-        </button>
-        <button type="button" role="tab" className="tab" aria-selected={tab === "audit"} onClick={() => setTab("audit")}>
-          Journal d’audit
-        </button>
+      <div className="tabs org-tabs admin-tabs" role="tablist">
+        {(
+          [
+            ["users", "Comptes", true],
+            ["orgs", "Établissements", true],
+            ["content", "Contenus", false],
+            ["disciplines", "Disciplines", false],
+            ["ai", "IA et quotas", true],
+            ["reports", "Signalements", false],
+            ["operations", "Erreurs et exports", true],
+            ["audit", "Journal d’audit", true],
+          ] as [Tab, string, boolean][]
+        )
+          .filter(([, , adminOnly]) => isAdmin || !adminOnly)
+          .map(([id, label]) => (
+            <button key={id} type="button" role="tab" className="tab" aria-selected={tab === id} onClick={() => setTab(id)}>
+              {label}
+            </button>
+          ))}
       </div>
       <p className="form-error" role="alert">
         {error}
       </p>
 
-      {tab === "users" ? (
+      {tab === "content" ? (
+        <ContentAdmin onError={setError} />
+      ) : tab === "disciplines" ? (
+        <DisciplinesAdmin onError={setError} canEdit={isAdmin} />
+      ) : tab === "ai" ? (
+        <AIAdmin onError={setError} plans={plans} />
+      ) : tab === "reports" ? (
+        <ReportsAdmin onError={setError} />
+      ) : tab === "operations" ? (
+        <OperationsAdmin onError={setError} />
+      ) : tab === "users" ? (
         <>
           <label className="search admin-search">
             <Icon name="search" className="icon icon-sm" />
@@ -232,7 +272,15 @@ export function AdminPage() {
                   <td>{entry.actor ?? "—"}</td>
                   <td>{entry.target ?? (entry.target_id != null ? `#${entry.target_id}` : "—")}</td>
                   <td>
-                    {describe(entry.details.before)} → {describe(entry.details.after)}
+                    {"before" in entry.details || "after" in entry.details ? (
+                      <>
+                        {describe(entry.details.before)} → {describe(entry.details.after)}
+                      </>
+                    ) : (
+                      Object.entries(entry.details)
+                        .map(([k, v]) => `${k} : ${typeof v === "object" ? JSON.stringify(v) : String(v)}`)
+                        .join(" · ") || "—"
+                    )}
                   </td>
                 </tr>
               ))}

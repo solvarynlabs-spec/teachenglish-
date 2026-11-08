@@ -11,13 +11,15 @@ from app.models import AIInteraction, User
 from app.services import writing as engine
 from app.services.agents import DOMAINS
 from app.services.llm import LLMClient, get_llm_client
-from app.services.plans import guest_counter, guest_usage, quota_message, user_usage
+from app.services.limits import get_limits
+from app.services.plans import day_window, guest_counter, guest_usage, quota_message, user_usage
+from sqlalchemy import func, select
 
 router = APIRouter(prefix="/api/writing")
 
 
 class CorrectIn(BaseModel):
-    text: str = Field(..., max_length=engine.MAX_CHARS)
+    text: str = Field(..., max_length=20000)  # the configurable limit is checked in the route
     domain: str | None = Field(default=None, max_length=32)
 
 
@@ -35,6 +37,9 @@ def correct(
     db: Session = Depends(get_db, scope="function"),
 ):
     text = payload.text.strip()
+    limits = get_limits(db)
+    if len(text) > limits["correction_max_chars"]:
+        raise HTTPException(status_code=422, detail=f"Texte trop long : {limits['correction_max_chars']} caractères au maximum.")
     words = engine.word_count(text)
     if words < engine.MIN_WORDS:
         raise HTTPException(status_code=422, detail=f"Texte trop court : au moins {engine.MIN_WORDS} mots en anglais.")
@@ -43,9 +48,21 @@ def correct(
         domain = user.profile.domain
 
     ip = client_ip(http_request)
-    usage = user_usage(db, user) if user else guest_usage(ip)
+    usage = user_usage(db, user) if user else guest_usage(ip, db)
     if usage.remaining <= 0:
         raise HTTPException(status_code=429, detail=quota_message(usage))
+    if user is not None and limits["corrections_daily"] is not None:
+        start, _ = day_window()
+        done = db.scalar(
+            select(func.count()).select_from(AIInteraction).where(
+                AIInteraction.user_id == user.id, AIInteraction.kind == "writing_correction", AIInteraction.created_at >= start
+            )
+        )
+        if (done or 0) >= limits["corrections_daily"]:
+            raise HTTPException(
+                status_code=429,
+                detail=f"Limite quotidienne de corrections atteinte ({limits['corrections_daily']} par jour).",
+            )
 
     model = get_settings().default_model
     try:

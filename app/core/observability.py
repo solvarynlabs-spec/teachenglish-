@@ -6,6 +6,8 @@ import logging
 import sys
 import time
 import uuid
+from collections import deque
+from datetime import datetime, timezone
 from contextvars import ContextVar
 
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -14,6 +16,10 @@ from starlette.requests import Request
 from app.core.config import Settings
 
 request_id_var: ContextVar[str] = ContextVar("request_id", default="-")
+
+# Recent server errors (5xx), shown to administrators (SRS §4.13 "Error monitoring"). Per process, in memory.
+RECENT_ERRORS: deque = deque(maxlen=100)
+ERROR_COUNTS = {"total": 0}
 access_logger = logging.getLogger("teachinenglish.access")
 
 # The React app, the legacy page and the Sketchfab avatar; /docs keeps FastAPI's own CDN assets.
@@ -81,10 +87,26 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
         token = request_id_var.set(request_id)
         started = time.perf_counter()
         status = 500
+        error_type = None
         try:
             response = await call_next(request)
             status = response.status_code
+        except Exception as exc:
+            error_type = type(exc).__name__
+            raise
         finally:
+            if status >= 500:
+                ERROR_COUNTS["total"] += 1
+                RECENT_ERRORS.appendleft(
+                    {
+                        "at": datetime.now(timezone.utc).isoformat(),
+                        "method": request.method,
+                        "path": request.url.path,
+                        "status": status,
+                        "request_id": request_id,
+                        "error": error_type,
+                    }
+                )
             duration_ms = round((time.perf_counter() - started) * 1000, 1)
             path = request.url.path
             # Static files would drown the log; the query string is left out (it can carry tokens).

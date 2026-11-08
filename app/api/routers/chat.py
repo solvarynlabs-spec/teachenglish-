@@ -91,7 +91,7 @@ def prepare_chat(
         raise HTTPException(status_code=422, detail="Le message ne peut pas être vide.")
 
     if db is not None:
-        usage = user_usage(db, user) if user else guest_usage(guest_ip or "unknown")
+        usage = user_usage(db, user) if user else guest_usage(guest_ip or "unknown", db)
         if usage.remaining <= 0:
             raise HTTPException(status_code=429, detail=quota_message(usage))
 
