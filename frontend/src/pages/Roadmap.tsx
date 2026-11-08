@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Icon } from "../components/Icon";
+import { LearningPathView } from "../components/LearningPath";
 import { AppShell } from "../components/AppShell";
 import { CRITERIA_LABELS, SKILL_LABELS, SKILL_ORDER } from "../data/skills";
 import { useApp } from "../state/AppContext";
@@ -151,7 +152,7 @@ export function RoadmapPage() {
                 </ul>
               </>
             )}
-            <h2 className="card-title">Parcours suggéré</h2>
+            <h2 className="card-title">Pratique avec les agents IA</h2>
             <ol className="module-list">
               {diag.roadmap.map((module, i) => (
                 <li key={module.agent}>
@@ -165,6 +166,16 @@ export function RoadmapPage() {
               ))}
             </ol>
           </article>
+        </section>
+
+        <section className="glass card path-card" aria-labelledby="path-title">
+          <h2 id="path-title" className="card-title">
+            Votre parcours personnalisé
+          </h2>
+          <p className="muted small">
+            Modules et leçons classés selon votre test, vos objectifs, votre profil et votre progression.
+          </p>
+          <LearningPathView />
         </section>
 
         {details?.feedback && Object.keys(details.feedback).length > 0 && (

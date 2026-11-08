@@ -271,6 +271,8 @@ export type CourseSummary = {
   title_fr: string;
   group: string;
   group_label: string;
+  category: string;
+  category_label: string;
   level: string;
   summary: string;
   cover: number;
@@ -355,4 +357,51 @@ export type CalendarEventInput = {
   starts_at: string;
   ends_at?: string | null;
   scope: "personal" | "organization";
+};
+
+/* ---------- Parcours personnalisé (cahier des charges §4.5) ---------- */
+
+export type PathLesson = {
+  id: string;
+  title: string;
+  minutes: number;
+  status: LessonStatus;
+  best_score: number | null;
+  attempts: number;
+};
+
+export type PathModule = {
+  category: string;
+  category_label: string;
+  course_id: string;
+  title: string;
+  title_fr: string;
+  level: string;
+  summary: string;
+  reasons: string[];
+  completed: number;
+  total: number;
+  minutes_left: number;
+  done: boolean;
+  next_lesson: { id: string; title: string } | null;
+  lessons: PathLesson[];
+};
+
+export type ExtraPractice = {
+  kind: "lesson" | "skill";
+  course_id?: string;
+  lesson_id?: string;
+  skill?: string;
+  title: string;
+  reason: string;
+  agent: string;
+  prompt: string | null;
+};
+
+export type LearningPath = {
+  modules: PathModule[];
+  next: { course_id: string; lesson_id: string; title: string; module: string } | null;
+  extra_practice: ExtraPractice[];
+  personalised: boolean;
+  signed_in: boolean;
 };

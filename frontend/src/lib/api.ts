@@ -19,6 +19,7 @@ import type {
   DiagnosticResult,
   Health,
   InvitationPreview,
+  LearningPath,
   Option,
   OrgInvitation,
   OrgMember,
@@ -90,6 +91,10 @@ export const api = {
   termsAll: (q = "") =>
     request<{ count: number; terms: Term[] }>(`/api/terms/all?${new URLSearchParams(q.trim() ? { q: q.trim() } : {})}`),
   me: () => request<User>("/api/auth/me"),
+  learningPath: (params: Record<string, string | undefined> = {}) => {
+    const query = new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => Boolean(e[1])));
+    return request<LearningPath>(`/api/path?${query}`);
+  },
   profileOptions: () => request<ProfileOptions>("/api/profile-options"),
   adminAudit: (page = 1) => request<AuditEntry[]>(`/api/admin/audit?page=${page}`),
   register: (email: string, password: string, display_name: string) =>

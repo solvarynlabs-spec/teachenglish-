@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { formatDate } from "../components/AccountDialog";
 import { AppShell } from "../components/AppShell";
+import { LearningPathView } from "../components/LearningPath";
 import { Icon, type IconName } from "../components/Icon";
 import { AGENT_ICONS } from "../data/agents";
 import { api } from "../lib/api";
@@ -262,34 +263,11 @@ export function DashboardPage() {
           <section className="panel-card">
             <div className="panel-card-head">
               <h2>Mon parcours recommandé</h2>
-              <Link to="/test-de-niveau" className="link-more">
-                Voir ma feuille de route <Icon name="arrowRight" className="icon icon-sm" />
+              <Link to="/feuille-de-route" className="link-more">
+                Tout le parcours <Icon name="arrowRight" className="icon icon-sm" />
               </Link>
             </div>
-            {diag?.roadmap?.length ? (
-              <div className="module-row">
-                {diag.roadmap.map((module, i) => (
-                  <article key={module.agent} className="module-tile">
-                    <div className={`module-cover cover-${i % 4}`}>
-                      <span className="badge badge-accent">Étape {i + 1}</span>
-                      <span className="module-glyph" aria-hidden="true">
-                        {AGENT_ICONS[module.agent] ?? "✦"}
-                      </span>
-                    </div>
-                    <strong>{module.title}</strong>
-                    <p className="muted">{module.minutes} min · module court</p>
-                    <button type="button" className="btn btn-primary btn-sm btn-block" onClick={() => openTool(module.agent)}>
-                      Commencer <Icon name="arrowRight" className="icon icon-sm" />
-                    </button>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <div className="empty-note">
-                Passez le test de positionnement pour obtenir un parcours adapté.{" "}
-                <Link to={profile?.domain ? "/diagnostic" : "/profil"}>Commencer le test</Link>
-              </div>
-            )}
+            <LearningPathView compact />
           </section>
 
           <section className="panel-card">
