@@ -211,10 +211,10 @@ a.stat-card:hover {
   opacity: 0.9;
 }
 
-.cover-0 { background: linear-gradient(135deg, #1d5bff, #19b8e0); }
-.cover-1 { background: linear-gradient(135deg, #7c3aed, #1d5bff); }
-.cover-2 { background: linear-gradient(135deg, #0b1f4b, #2a5bd7); }
-.cover-3 { background: linear-gradient(135deg, #10b981, #19b8e0); }
+.cover-0 { background: linear-gradient(135deg, #1f5fbf, #9fb8e6); }
+.cover-1 { background: linear-gradient(135deg, #7c3aed, #1f5fbf); }
+.cover-2 { background: linear-gradient(135deg, #0b1f4b, #1f5fbf); }
+.cover-3 { background: linear-gradient(135deg, #10b981, #9fb8e6); }
 
 /* ---------- Outils IA ---------- */
 

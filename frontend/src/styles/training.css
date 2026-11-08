@@ -128,7 +128,7 @@
 
 .agent-button[aria-current="page"] {
   background: var(--accent-soft);
-  border-color: rgba(29, 91, 255, 0.45);
+  border-color: rgba(31, 95, 191, 0.45);
 }
 
 .agent-icon {
@@ -286,8 +286,8 @@
 }
 
 .stage.is-speaking .stage-avatar {
-  border-color: rgba(29, 91, 255, 0.8);
-  box-shadow: var(--shadow-2), 0 0 0 4px rgba(29, 91, 255, 0.25);
+  border-color: rgba(31, 95, 191, 0.8);
+  box-shadow: var(--shadow-2), 0 0 0 4px rgba(31, 95, 191, 0.25);
 }
 
 .avatar-frame {
@@ -337,7 +337,7 @@
 }
 
 .stage.is-speaking .speech-bubble {
-  border-color: rgba(29, 91, 255, 0.6);
+  border-color: rgba(31, 95, 191, 0.6);
 }
 
 .coach-bar {
@@ -421,7 +421,7 @@
 }
 
 .chip:hover {
-  border-color: rgba(29, 91, 255, 0.55);
+  border-color: rgba(31, 95, 191, 0.55);
   background: var(--accent-soft);
 }
 
@@ -559,7 +559,7 @@
 
 .message-body blockquote {
   padding-left: var(--sp-3);
-  border-left: 3px solid rgba(29, 91, 255, 0.6);
+  border-left: 3px solid rgba(31, 95, 191, 0.6);
   color: var(--text-soft);
 }
 
@@ -683,7 +683,7 @@
 }
 
 .term-card:hover {
-  border-color: rgba(29, 91, 255, 0.55);
+  border-color: rgba(31, 95, 191, 0.55);
   background: var(--accent-soft);
 }
 

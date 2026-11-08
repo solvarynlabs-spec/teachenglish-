@@ -7,7 +7,7 @@ import { CourseDetailPage, CoursesPage, LessonPage } from "./pages/Courses";
 import { DashboardPage } from "./pages/Dashboard";
 import { DiagnosticPage } from "./pages/Diagnostic";
 import { CalendarPage } from "./pages/Calendar";
-import { LibraryPage, ToolsPage, UpcomingPage } from "./pages/Hub";
+import { LibraryPage, ToolsPage } from "./pages/Hub";
 import { LandingPage } from "./pages/Landing";
 import { MessagesPage } from "./pages/Messages";
 import { OnboardingPage } from "./pages/Onboarding";
@@ -28,7 +28,6 @@ const TITLES: Record<string, string> = {
   "/outils-ia": "Outils IA",
   "/test-de-niveau": "Test de niveau",
   "/bibliotheque": "Bibliothèque terminologique",
-  "/certifications": "Mes certifications",
   "/messagerie": "Messagerie",
   "/calendrier": "Calendrier",
   "/mon-universite": "Mon université",
@@ -85,7 +84,6 @@ export function App() {
         <Route path="/outils-ia" element={<ToolsPage />} />
         <Route path="/test-de-niveau" element={<LevelTestRoute />} />
         <Route path="/bibliotheque" element={<LibraryPage />} />
-        <Route path="/certifications" element={<UpcomingPage id="certifications" />} />
         <Route path="/messagerie" element={<MessagesPage />} />
         <Route path="/calendrier" element={<CalendarPage />} />
         <Route path="/mon-universite" element={<OrganizationPage />} />

@@ -34,8 +34,8 @@ export function NetworkArt({ className }: { className?: string }) {
     <svg className={className} viewBox="0 0 300 170" aria-hidden="true">
       <defs>
         <radialGradient id="glow" cx="0.55" cy="0.5" r="0.6">
-          <stop offset="0" stopColor="#19b8e0" stopOpacity="0.45" />
-          <stop offset="1" stopColor="#19b8e0" stopOpacity="0" />
+          <stop offset="0" stopColor="#9fb8e6" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#9fb8e6" stopOpacity="0" />
         </radialGradient>
       </defs>
       <rect width="300" height="170" fill="url(#glow)" />

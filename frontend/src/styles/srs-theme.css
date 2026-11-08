@@ -1,0 +1,173 @@
+/* ==========================================================================
+   Thème « cahier des charges » (SRS v1.0) — chargé en dernier.
+   Repris du document : bandeau bleu nuit avec sur-titre espacé, titres de section
+   bleu nuit soulignés d'un filet bleu, sous-titres bleus, rangées gris clair,
+   texte sobre, peu d'ombres, angles légèrement arrondis.
+   ========================================================================== */
+
+body {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  letter-spacing: 0;
+  color: var(--text);
+}
+
+/* Sur-titres : petites capitales espacées, comme « SOFTWARE REQUIREMENTS SPECIFICATION » */
+.eyebrow,
+.mk-pill,
+.photo-banner-copy .badge,
+.badge.badge-accent.hero-label {
+  letter-spacing: 0.2em;
+  font-weight: 600;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+}
+
+/* Titres de page : bleu nuit, filet bleu dessous (« 1. Project Overview ») */
+.page-header h1,
+.panel > h1,
+.roadmap-hero h1,
+.legal h1 {
+  padding-bottom: var(--sp-2);
+  border-bottom: 2px solid var(--primary);
+  font-weight: 700;
+}
+
+.page-header {
+  align-items: flex-end;
+}
+
+/* Sous-titres de section : bleu, gras (« 1.1. Project Description ») */
+.panel-card h2,
+.card-title,
+.legal h2,
+.mk-section-head h2 {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.panel-card-head h2 {
+  font-size: var(--fs-lg);
+}
+
+/* Cartes et panneaux : blancs, bordure fine, ombre discrète */
+.panel-card,
+.panel,
+.glass,
+.card {
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-1);
+  backdrop-filter: none;
+}
+
+.glass {
+  background: var(--surface);
+}
+
+/* Tableaux : en-tête et rangées alternées gris clair (« Target market | Algerian Higher Education… ») */
+.table thead th {
+  background: var(--surface-raised);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.table tbody tr:nth-child(even) {
+  background: var(--surface-raised);
+}
+
+/* Boutons et badges : aplats, sans dégradé */
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  box-shadow: none;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-600);
+  border-color: var(--primary-600);
+}
+
+.badge {
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+/* Barre latérale : bleu nuit du bandeau du document */
+.sidebar-nav {
+  background: var(--navy);
+}
+
+.side-link.active {
+  background: var(--primary);
+}
+
+/* Bandeaux photo : voile bleu nuit uniforme */
+.photo-banner::before {
+  background: linear-gradient(90deg, rgba(27, 42, 65, 0.94) 0%, rgba(27, 42, 65, 0.78) 50%, rgba(27, 42, 65, 0.35) 100%);
+}
+
+/* Page d'accueil : bandeau d'en-tête comme la page de garde du cahier des charges */
+.mk-hero {
+  background: var(--navy);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.mk-hero h1,
+.mk-hero .mk-lead,
+.mk-hero .mk-features strong {
+  color: #fff;
+}
+
+.mk-hero h1 span {
+  color: var(--cyan);
+}
+
+.mk-hero .mk-lead,
+.mk-hero .mk-features small {
+  color: var(--navy-text);
+}
+
+.mk-hero .mk-features .icon {
+  color: var(--cyan);
+}
+
+.mk-hero .mk-pill {
+  background: transparent;
+  color: var(--cyan);
+  padding-left: 0;
+}
+
+.mk-hero .btn-outline {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: transparent;
+  color: #fff;
+}
+
+.mk-hero .btn-outline:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.mk-hero-visual {
+  border-radius: var(--radius-lg);
+}
+
+/* Tableau de bord : bandeau d'accueil bleu nuit */
+.dash-hero {
+  background: var(--navy);
+  border-radius: var(--radius-lg);
+}
+
+/* Filet bleu en pied de section, comme les séparateurs du document */
+.mk-footer {
+  border-top: 2px solid var(--primary);
+}

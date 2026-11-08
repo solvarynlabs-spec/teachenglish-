@@ -16,7 +16,6 @@ export const NAV_ITEMS: NavItem[] = [
   { to: "/correction", label: "Correction de texte", icon: "pen" },
   { to: "/test-de-niveau", label: "Test de niveau", icon: "target" },
   { to: "/bibliotheque", label: "Bibliothèque terminologique", icon: "library" },
-  { to: "/certifications", label: "Mes certifications", icon: "award" },
   { to: "/messagerie", label: "Messagerie", icon: "mail" },
   { to: "/calendrier", label: "Calendrier", icon: "calendar" },
   { to: "/mon-universite", label: "Mon université", icon: "building" },

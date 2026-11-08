@@ -106,7 +106,7 @@
 .side-link.active {
   background: var(--primary);
   color: #fff;
-  box-shadow: 0 6px 18px rgba(29, 91, 255, 0.35);
+  box-shadow: 0 6px 18px rgba(31, 95, 191, 0.35);
 }
 
 .side-promo {
