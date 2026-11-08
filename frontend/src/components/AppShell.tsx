@@ -13,6 +13,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: "/tableau-de-bord", label: "Tableau de bord", icon: "home" },
   { to: "/cours", label: "Mes cours", icon: "book" },
   { to: "/outils-ia", label: "Outils IA", icon: "sparkle" },
+  { to: "/correction", label: "Correction de texte", icon: "pen" },
   { to: "/test-de-niveau", label: "Test de niveau", icon: "target" },
   { to: "/bibliotheque", label: "Bibliothèque terminologique", icon: "library" },
   { to: "/certifications", label: "Mes certifications", icon: "award" },

@@ -1,7 +1,8 @@
 """Plans and daily message quotas (no online payment: plans are assigned by a platform admin).
 
 A user's effective plan is the best of their own plan and their organization's plan.
-Quotas count the learner's messages since midnight UTC; visitors without an account
+Quotas count the learner's AI requests (chat messages and other AI tools such as writing correction)
+since midnight UTC; visitors without an account
 are limited per IP address (in memory, single process).
 """
 from __future__ import annotations
@@ -15,7 +16,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.models import Message, User
+from app.models import AIInteraction, Message, User
 
 PLANS: dict[str, dict] = {
     "free": {"label": "Gratuit", "daily_messages": 30, "seats": 5},
@@ -76,7 +77,12 @@ def user_usage(db: Session, user: User) -> Usage:
         .select_from(Message)
         .where(Message.user_id == user.id, Message.role == "user", Message.created_at >= start.replace(tzinfo=None))
     )
-    return Usage(plan, PLANS[plan]["label"], PLANS[plan]["daily_messages"], used or 0, end, source)
+    other = db.scalar(
+        select(func.count())
+        .select_from(AIInteraction)
+        .where(AIInteraction.user_id == user.id, AIInteraction.created_at >= start)
+    )
+    return Usage(plan, PLANS[plan]["label"], PLANS[plan]["daily_messages"], (used or 0) + (other or 0), end, source)
 
 
 class GuestCounter:

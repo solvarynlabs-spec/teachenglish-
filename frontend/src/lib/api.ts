@@ -20,6 +20,7 @@ import type {
   Health,
   InvitationPreview,
   LearningPath,
+  WritingResult,
   Option,
   OrgInvitation,
   OrgMember,
@@ -91,6 +92,8 @@ export const api = {
   termsAll: (q = "") =>
     request<{ count: number; terms: Term[] }>(`/api/terms/all?${new URLSearchParams(q.trim() ? { q: q.trim() } : {})}`),
   me: () => request<User>("/api/auth/me"),
+  correctWriting: (text: string, domain: string | null) =>
+    request<WritingResult>("/api/writing/correct", { method: "POST", body: { text, domain } }),
   learningPath: (params: Record<string, string | undefined> = {}) => {
     const query = new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => Boolean(e[1])));
     return request<LearningPath>(`/api/path?${query}`);

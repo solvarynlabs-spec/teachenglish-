@@ -17,6 +17,7 @@ import { TermsPage } from "./pages/Terms";
 import { RoadmapPage } from "./pages/Roadmap";
 import { SettingsPage } from "./pages/Settings";
 import { TrainingPage } from "./pages/Training";
+import { WritingPage } from "./pages/Writing";
 import { tr, useLang } from "./i18n";
 import { useApp } from "./state/AppContext";
 
@@ -36,6 +37,7 @@ const TITLES: Record<string, string> = {
   "/diagnostic": "Test de positionnement",
   "/feuille-de-route": "Feuille de route",
   "/formation": "Espace de formation",
+  "/correction": "Correction de texte",
   "/admin": "Administration",
   "/confidentialite": "Politique de confidentialité",
   "/conditions": "Conditions d’utilisation",
@@ -93,6 +95,7 @@ export function App() {
         <Route path="/diagnostic" element={<DiagnosticPage />} />
         <Route path="/feuille-de-route" element={<RoadmapPage />} />
         <Route path="/formation" element={<TrainingPage />} />
+        <Route path="/correction" element={<WritingPage />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="/confidentialite" element={<PrivacyPage />} />
         <Route path="/conditions" element={<TermsPage />} />
