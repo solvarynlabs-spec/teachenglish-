@@ -1179,6 +1179,7 @@ export const EN: Record<string, string> = {
   "Trop de signalements. Réessayez plus tard.": "Too many reports. Try again later.",
   "Signalement introuvable.": "Report not found.",
   "Statut inconnu.": "Unknown status.",
+  "Retour au site": "Back to the website",
 };
 
 /** Textes avec une partie variable : $1, $2… reprennent les parties capturées. */

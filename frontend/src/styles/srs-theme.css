@@ -171,3 +171,18 @@ h4 {
 .mk-footer {
   border-top: 2px solid var(--primary);
 }
+
+/* Bouton « Retour au site » de la barre supérieure (sur mobile : l'icône seule) */
+.back-to-site {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .back-to-site span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}
