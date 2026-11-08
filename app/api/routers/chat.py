@@ -10,27 +10,14 @@ from app.api.deps import get_optional_user
 from app.core.config import get_settings
 from app.data.terminology import resolve_domain
 from app.db import add_message, clear_conversation, conversation_owner, get_db, get_messages
-from sqlalchemy import select
-
-from app.models import IeltsResult, User
+from app.models import User
 from app.schemas.chat import ChatRequest, ChatResponse
-from app.services.agents import (
-    AGENTS,
-    AUDIENCES,
-    DOMAINS,
-    IELTS_AGENTS,
-    build_ielts_prompt,
-    build_system_prompt,
-    is_ielts_agent,
-)
-
+from app.services.agents import AGENTS, AUDIENCES, DOMAINS, build_system_prompt
 from app.services.llm import LLMClient, get_llm_client
 from app.services.organizations import terms_for_user
 from app.services.plans import guest_counter, guest_usage, quota_message, user_usage
 
 router = APIRouter(prefix="/api")
-
-AGENT_SKILL = {agent_id: skill for skill, agent_id in IELTS_AGENTS.items()}
 
 HISTORY_LIMIT = 12
 
@@ -77,24 +64,6 @@ def client_ip(http_request: Request) -> str:
     return http_request.client.host if http_request.client else "unknown"
 
 
-def ielts_system_prompt(agent_id: str, request: ChatRequest, user: User | None, db: Session | None) -> str:
-    """Prompt of an IELTS skill agent, at the level measured by the learner's latest level check."""
-    band, module, target = request.band, request.ielts_module, request.target_band
-    if user is not None and db is not None:
-        latest = db.scalars(
-            select(IeltsResult).where(IeltsResult.user_id == user.id).order_by(IeltsResult.id.desc()).limit(1)
-        ).first()
-        skill = AGENT_SKILL[agent_id]
-        if band is None and latest is not None:
-            band = latest.bands.get(skill)
-        if module is None:
-            module = (user.profile.ielts_module if user.profile else None) or (latest.module if latest else None)
-        if target is None and user.profile is not None:
-            target = user.profile.target_band
-    lang = "en" if request.lang == "en" else "fr"
-    return build_ielts_prompt(agent_id, band, module, target, lang)
-
-
 def prepare_chat(
     request: ChatRequest,
     llm: LLMClient,
@@ -137,11 +106,8 @@ def prepare_chat(
         clear_conversation(conversation_id, user_id)
         previous = []
 
-    if is_ielts_agent(agent_id):
-        system = ielts_system_prompt(agent_id, request, user, db)
-    else:
-        extra_terms = terms_for_user(db, user) if db is not None and user is not None else []
-        system = build_system_prompt(agent_id, domain, audience, message, extra_terms)
+    extra_terms = terms_for_user(db, user) if db is not None and user is not None else []
+    system = build_system_prompt(agent_id, domain, audience, message, extra_terms)
     messages = [{"role": "system", "content": system}]
     messages.extend(
         {"role": item["role"], "content": item["content"]}

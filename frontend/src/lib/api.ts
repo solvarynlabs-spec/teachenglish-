@@ -1,5 +1,9 @@
 import type {
   AdminOrganization,
+  CalendarEvent,
+  CalendarEventInput,
+  Contact,
+  DirectMessage,
   CourseDetail,
   CourseSummary,
   Lesson,
@@ -11,9 +15,6 @@ import type {
   ChatMeta,
   DiagnosticResult,
   Health,
-  IeltsAttempt,
-  IeltsMe,
-  IeltsModule,
   InvitationPreview,
   Option,
   OrgInvitation,
@@ -71,15 +72,6 @@ async function request<T>(path: string, { method = "GET", body }: { method?: str
 }
 
 export const api = {
-  ieltsStart: (module: IeltsModule) => request<IeltsAttempt>("/api/ielts/attempts", { method: "POST", body: { module } }),
-  ieltsAttempt: (id: string) => request<IeltsAttempt>(`/api/ielts/attempts/${id}`),
-  ieltsAnswer: (id: string, question_id: string, choice_id: string) =>
-    request<IeltsAttempt>(`/api/ielts/attempts/${id}/answer`, { method: "POST", body: { question_id, choice_id } }),
-  ieltsProduction: (id: string, skill: "writing" | "speaking", text: string) =>
-    request<IeltsAttempt>(`/api/ielts/attempts/${id}/production`, { method: "POST", body: { skill, text } }),
-  ieltsMe: () => request<IeltsMe>("/api/ielts/me"),
-  ieltsUpdateMe: (fields: { module?: IeltsModule; target_band?: number | null }) =>
-    request<IeltsMe>("/api/ielts/me", { method: "PUT", body: fields }),
   agents: () => request<Agent[]>("/api/agents"),
   domains: () => request<Option[]>("/api/domains"),
   audiences: () => request<Option[]>("/api/audiences"),
@@ -165,6 +157,18 @@ export const api = {
   adminUpdateOrganization: (id: number, fields: { plan?: string; seats?: number }) =>
     request<unknown>(`/api/admin/organizations/${id}`, { method: "PATCH", body: fields }),
 
+  messageContacts: () => request<{ organization: string | null; contacts: Contact[] }>("/api/messages/contacts"),
+  unreadMessages: () => request<{ count: number }>("/api/messages/unread"),
+  messageThread: (userId: number) =>
+    request<{ contact: { user_id: number; display_name: string; email: string }; messages: DirectMessage[] }>(`/api/messages/with/${userId}`),
+  sendMessage: (userId: number, body: string) =>
+    request<DirectMessage>(`/api/messages/with/${userId}`, { method: "POST", body: { body } }),
+
+  calendarEvents: (start: Date, end: Date) =>
+    request<CalendarEvent[]>(`/api/calendar/events?${new URLSearchParams({ start: start.toISOString(), end: end.toISOString() })}`),
+  upcomingEvents: (limit = 5) => request<CalendarEvent[]>(`/api/calendar/upcoming?limit=${limit}`),
+  createEvent: (event: CalendarEventInput) => request<CalendarEvent>("/api/calendar/events", { method: "POST", body: event }),
+  deleteEvent: (id: number) => request<null>(`/api/calendar/events/${id}`, { method: "DELETE" }),
 
   courses: () => request<{ groups: Option[]; courses: CourseSummary[] }>("/api/courses"),
   course: (id: string) => request<CourseDetail>(`/api/courses/${encodeURIComponent(id)}`),
@@ -195,10 +199,6 @@ export type ChatPayload = {
   domain: string;
   audience: string;
   model: string;
-  band?: number | null;
-  ielts_module?: string | null;
-  target_band?: number | null;
-  lang?: string;
 };
 
 /** POST /api/chat/stream ; appelle onDelta avec le texte cumulé. Renvoie l'événement final. */
