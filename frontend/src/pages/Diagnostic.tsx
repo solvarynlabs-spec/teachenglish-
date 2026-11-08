@@ -283,6 +283,15 @@ function ProductionStep({ task, busy, onSubmit }: { task: DiagnosticTask; busy: 
     return () => window.clearInterval(timer);
   }, [dictation.listening]);
 
+  // Durée maximale de dictée fixée par l'administration (cahier des charges §5.5).
+  const [maxSeconds, setMaxSeconds] = useState(120);
+  useEffect(() => {
+    if (speaking) api.publicLimits().then((l) => setMaxSeconds(l.voice_max_seconds), () => undefined);
+  }, [speaking]);
+  useEffect(() => {
+    if (dictation.listening && seconds >= maxSeconds) dictation.stop();
+  }, [seconds, maxSeconds, dictation]);
+
   return (
     <section className="panel glass diag-panel" aria-labelledby="diag-task" aria-busy={busy}>
       <div className="diag-head">
@@ -312,8 +321,8 @@ function ProductionStep({ task, busy, onSubmit }: { task: DiagnosticTask; busy: 
           <div>
             <strong>{dictation.listening ? "Je vous écoute…" : "Appuyez et parlez en anglais"}</strong>
             <span className="muted">
-              {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")} · la transcription s’affiche ci-dessous et
-              reste modifiable.
+              {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")} / {Math.floor(maxSeconds / 60)}:
+              {String(maxSeconds % 60).padStart(2, "0")} · la transcription s’affiche ci-dessous et reste modifiable.
             </span>
           </div>
           {!dictation.supported && (

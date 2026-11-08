@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { LearningPathView } from "../components/LearningPath";
+import { ReportButton } from "../components/ReportButton";
 import { AppShell } from "../components/AppShell";
 import { CRITERIA_LABELS, SKILL_LABELS, SKILL_ORDER } from "../data/skills";
 import { useApp } from "../state/AppContext";
@@ -200,6 +201,7 @@ export function RoadmapPage() {
                     ))}
                   </div>
                   {fb.feedback && <p lang="en">{fb.feedback}</p>}
+                  <ReportButton source="diagnostic" excerpt={[`${skill} ${fb.level}`, fb.feedback, ...fb.tips].join("\n")} />
                   {fb.tips.length > 0 && (
                     <ul className="tips-list" lang="en">
                       {fb.tips.map((tip) => (

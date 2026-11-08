@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { AppShell, PageHeader } from "../components/AppShell";
 import { Icon } from "../components/Icon";
+import { ReportButton } from "../components/ReportButton";
 import { ApiError, api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 import type { WritingCorrection, WritingResult } from "../types";
@@ -156,6 +157,10 @@ export function WritingPage() {
               {renderMarked(result, decisions, active, setActive)}
             </p>
             {result.summary && <p className="writing-summary">{result.summary}</p>}
+            <ReportButton
+              source="correction"
+              excerpt={[result.summary, ...result.corrections.map((c) => `${c.original} → ${c.replacement} (${c.explanation})`)].join("\n")}
+            />
           </section>
 
           <section className="panel-card writing-corrections">

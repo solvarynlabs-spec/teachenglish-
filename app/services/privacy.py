@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.models import (
+    AIFeedbackReport,
     AIInteraction,
     CalendarEvent,
     DiagnosticAttempt,
@@ -138,7 +139,7 @@ def delete_account(db: Session, user: User) -> None:
         remove_member(db, user.membership.organization, user.membership)
         db.expire(user, ["membership"])  # already deleted: do not cascade it a second time
     # Explicit deletes so the result does not depend on the database enforcing ON DELETE CASCADE.
-    for model in (Message, AIInteraction, LessonAttempt, DiagnosticResult, DiagnosticAttempt, EmailToken, UserSession, LessonProgress, CalendarEvent):
+    for model in (Message, AIFeedbackReport, AIInteraction, LessonAttempt, DiagnosticResult, DiagnosticAttempt, EmailToken, UserSession, LessonProgress, CalendarEvent):
         db.execute(delete(model).where(model.user_id == user.id))
     db.execute(delete(DirectMessage).where(or_(DirectMessage.sender_id == user.id, DirectMessage.recipient_id == user.id)))
     db.delete(user)

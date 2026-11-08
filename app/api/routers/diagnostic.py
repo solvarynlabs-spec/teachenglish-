@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_optional_user
 from app.core.config import get_settings
 from app.db import get_db
-from app.models import DiagnosticAttempt, DiagnosticResult, User
+from app.models import AIInteraction, DiagnosticAttempt, DiagnosticResult, User
 from app.services import diagnostic as engine
 from app.services.llm import LLMClient, get_llm_client
 
@@ -134,4 +134,7 @@ def submit_production(
     except engine.InvalidAnswer as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     attempt.state = state
+    if user is not None and payload.text.strip():
+        # AI usage monitoring (SRS §4.13); not counted in the daily quota.
+        db.add(AIInteraction(user_id=user.id, kind="diagnostic_grading", meta={"skill": payload.skill, "model": model}))
     return _payload(attempt, _finish(db, attempt, user))

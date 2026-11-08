@@ -68,8 +68,22 @@ def effective_plan(user: User) -> tuple[str, str]:
     return plan, source
 
 
-def user_usage(db: Session, user: User) -> Usage:
+def daily_limit(db: Session, user: User) -> tuple[int, str, str]:
+    """(limit, plan, source): user override > institution limit > plan limit (SRS §5.5)."""
+    from app.services.limits import get_limits
+
     plan, source = effective_plan(user)
+    limits = get_limits(db)
+    if user.daily_limit_override is not None:
+        return user.daily_limit_override, plan, "user_override"
+    membership = user.membership
+    if membership is not None and str(membership.org_id) in limits["organizations"]:
+        return limits["organizations"][str(membership.org_id)], plan, "organization"
+    return limits["plans"].get(plan, PLANS[plan]["daily_messages"]), plan, source
+
+
+def user_usage(db: Session, user: User) -> Usage:
+    limit, plan, source = daily_limit(db, user)
     start, end = day_window()
     # created_at is written by SQLite's CURRENT_TIMESTAMP (UTC, naive).
     used = db.scalar(
@@ -80,9 +94,13 @@ def user_usage(db: Session, user: User) -> Usage:
     other = db.scalar(
         select(func.count())
         .select_from(AIInteraction)
-        .where(AIInteraction.user_id == user.id, AIInteraction.created_at >= start)
+        .where(
+            AIInteraction.user_id == user.id,
+            AIInteraction.created_at >= start,
+            AIInteraction.kind != "diagnostic_grading",  # the placement test never uses up the quota
+        )
     )
-    return Usage(plan, PLANS[plan]["label"], PLANS[plan]["daily_messages"], (used or 0) + (other or 0), end, source)
+    return Usage(plan, PLANS[plan]["label"], limit, (used or 0) + (other or 0), end, source)
 
 
 class GuestCounter:
@@ -113,9 +131,12 @@ class GuestCounter:
 guest_counter = GuestCounter()
 
 
-def guest_usage(ip: str) -> Usage:
+def guest_usage(ip: str, db: Session | None = None) -> Usage:
+    from app.services.limits import get_limits
+
     _, end = day_window()
-    return Usage("guest", "Invité", get_settings().guest_daily_messages, guest_counter.used(ip), end, "guest")
+    limit = get_limits(db)["guest_daily"] if db is not None else get_settings().guest_daily_messages
+    return Usage("guest", "Invité", limit, guest_counter.used(ip), end, "guest")
 
 
 def quota_message(usage: Usage) -> str:

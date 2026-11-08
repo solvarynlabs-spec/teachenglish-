@@ -724,3 +724,304 @@
     max-height: none;
   }
 }
+
+/* ---------- Administration : contenus, IA, signalements ---------- */
+
+.admin-tabs {
+  flex-wrap: wrap;
+}
+
+.admin-panel {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.admin-panel h3 {
+  font-size: var(--fs-md);
+  margin-bottom: var(--sp-2);
+}
+
+.admin-inline-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr 2fr auto;
+  gap: var(--sp-2);
+  align-items: center;
+}
+
+.content-admin {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.content-admin-head,
+.course-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.course-editor {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.course-editor-status {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.editor-section {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.lesson-editor-list {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-editor-list > li {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--sp-2) var(--sp-3);
+}
+
+.lesson-editor-list > li.is-open {
+  border-color: var(--primary-100);
+  background: var(--surface-raised);
+}
+
+.lesson-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.lesson-editor-tools {
+  display: flex;
+  gap: var(--sp-1);
+}
+
+.lesson-editor {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+}
+
+.lesson-editor h3 {
+  font-size: var(--fs-md);
+  margin-top: var(--sp-2);
+}
+
+.inline-fields {
+  display: grid;
+  grid-template-columns: 1fr 90px;
+  gap: var(--sp-2);
+}
+
+.exercise-editor {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--line-strong);
+  background: var(--surface);
+}
+
+.exercise-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.choice-editor {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--sp-2);
+  align-items: center;
+}
+
+.editor-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+}
+
+.limits-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--sp-3);
+}
+
+.usage-chart {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: var(--sp-1);
+  align-items: end;
+  height: 120px;
+  margin: var(--sp-3) 0;
+}
+
+.usage-col {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  height: 100%;
+  align-items: end;
+  justify-items: center;
+}
+
+.usage-bar {
+  width: 70%;
+  min-height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--primary);
+}
+
+.usage-col small {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.report-list {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.report-list > li {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.report-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.report-excerpt {
+  margin: 0;
+  padding: var(--sp-3);
+  border-left: 3px solid var(--warning);
+  background: var(--surface-raised);
+  white-space: pre-wrap;
+  font-size: var(--fs-sm);
+  max-height: 220px;
+  overflow: auto;
+}
+
+/* ---------- Bouton « Signaler » ---------- */
+
+.report-button {
+  display: inline-grid;
+  gap: var(--sp-2);
+  justify-items: start;
+}
+
+.report-form {
+  display: grid;
+  gap: var(--sp-2);
+  width: min(420px, 100%);
+  padding: var(--sp-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
+.report-sent {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.message-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+@media (max-width: 760px) {
+  .admin-inline-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* L'administration ne doit jamais déborder horizontalement (onglets et éditeur sur petit écran). */
+.panel-page.in-shell {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.panel-page.in-shell > .panel {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tabs.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.course-editor,
+.editor-section,
+.lesson-editor,
+.exercise-editor,
+.admin-panel,
+.content-admin {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.course-editor .field-row,
+.admin-panel .field-row {
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+}
+
+.course-editor .objective-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+}
+
+.course-editor .field,
+.course-editor .input,
+.course-editor .textarea,
+.course-editor .select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.lesson-editor-head {
+  flex-wrap: wrap;
+}
+
+.lesson-editor-list > li {
+  min-width: 0;
+}

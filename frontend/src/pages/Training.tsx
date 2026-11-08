@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Icon } from "../components/Icon";
+import { ReportButton } from "../components/ReportButton";
 import { AppShell } from "../components/AppShell";
 import { AGENT_ICONS, COACH_SHORTCUTS, SUGGESTIONS, promptForTerm } from "../data/agents";
 import { ApiError, api, streamChat } from "../lib/api";
@@ -454,7 +455,17 @@ export function TrainingPage() {
                         <span />
                       </div>
                     ) : (
-                      <div className="message-body" dangerouslySetInnerHTML={{ __html: renderMarkdown(m.content) }} />
+                      <>
+                        <div className="message-body" dangerouslySetInnerHTML={{ __html: renderMarkdown(m.content) }} />
+                        {!m.failed && (
+                          <div className="message-meta">
+                            <span className="ai-label small">
+                              <Icon name="sparkle" className="icon icon-sm" /> Réponse générée par l’IA, à vérifier
+                            </span>
+                            <ReportButton source="chat" agentId={agent?.id} excerpt={m.content} />
+                          </div>
+                        )}
+                      </>
                     )
                   ) : (
                     <div className="message-body is-plain">{m.content}</div>

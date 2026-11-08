@@ -457,3 +457,96 @@ export type DashboardData = {
   next: { course_id: string; lesson_id: string; title: string; module: string } | null;
   recommendations: ExtraPractice[];
 };
+
+/* ---------- Administration (cahier des charges §4.13, §5.4, §5.5) ---------- */
+
+export type ContentExercise = { id: string; prompt: string; choices: { id: string; text: string }[]; answer: string; explanation: string };
+
+export type ContentLesson = {
+  id: string;
+  title: string;
+  minutes: number;
+  objectives: string[];
+  intro: string;
+  vocabulary: { en: string; fr: string; note: string }[];
+  phrases: { en: string; usage: string }[];
+  example: { title: string; text: string };
+  pitfalls: string[];
+  exercises: ContentExercise[];
+  practice: { agent: string; prompt: string };
+};
+
+export type ContentCourse = {
+  id: string;
+  title: string;
+  title_fr: string;
+  group: string;
+  category: string;
+  domains: string[];
+  level: string;
+  summary: string;
+  cover: number;
+  lessons: ContentLesson[];
+};
+
+export type ContentSummary = {
+  id: string;
+  title: string;
+  category: string;
+  lessons: number;
+  origin: "base" | "custom";
+  status: "published" | "draft" | "archived";
+  has_draft: boolean;
+  edited: boolean;
+  updated_at: string | null;
+  validated_at: string | null;
+};
+
+export type ContentDetail = {
+  id: string;
+  origin: "base" | "custom";
+  archived: boolean;
+  has_draft: boolean;
+  published: boolean;
+  data: ContentCourse;
+  validated_at: string | null;
+  updated_at: string | null;
+};
+
+export type ContentMeta = { groups: Option[]; modules: Option[]; domains: Option[]; agents: { id: string; name: string }[] };
+
+export type AdminDiscipline = { id: string; label: string; description: string; builtin: boolean; active: boolean };
+
+export type AdminLimits = {
+  plans: Record<string, number>;
+  guest_daily: number;
+  organizations: Record<string, number>;
+  correction_max_chars: number;
+  corrections_daily: number | null;
+  voice_max_seconds: number;
+};
+
+export type AIUsage = {
+  days: { date: string; chat: number; corrections: number; gradings: number }[];
+  totals: { chat: number; corrections: number; gradings: number };
+  top_users: { id: number; email: string; requests: number; plan: string | null; daily_limit_override: number | null }[];
+};
+
+export type AdminReport = {
+  id: number;
+  source: string;
+  agent_id: string | null;
+  excerpt: string;
+  reason: string;
+  reason_label: string;
+  comment: string;
+  status: "open" | "resolved" | "dismissed";
+  resolution_note: string;
+  reporter: string | null;
+  created_at: string;
+  resolved_at: string | null;
+};
+
+export type AdminReports = { counts: Record<string, number>; reasons: Option[]; reports: AdminReport[] };
+
+export type ServerError = { at: string; method: string; path: string; status: number; request_id: string; error: string | null };

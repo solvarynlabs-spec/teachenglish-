@@ -8,7 +8,16 @@ import type {
   CourseSummary,
   Lesson,
   LessonResult,
+  AdminDiscipline,
+  AdminLimits,
+  AdminReports,
   AdminUser,
+  AIUsage,
+  ContentCourse,
+  ContentDetail,
+  ContentMeta,
+  ContentSummary,
+  ServerError,
   AuditEntry,
   ProfileOptions,
   Role,
@@ -93,6 +102,34 @@ export const api = {
   termsAll: (q = "") =>
     request<{ count: number; terms: Term[] }>(`/api/terms/all?${new URLSearchParams(q.trim() ? { q: q.trim() } : {})}`),
   me: () => request<User>("/api/auth/me"),
+  contentMeta: () => request<ContentMeta>("/api/admin/content/meta"),
+  contentCourses: () => request<ContentSummary[]>("/api/admin/content/courses"),
+  contentCourse: (id: string) => request<ContentDetail>(`/api/admin/content/courses/${encodeURIComponent(id)}`),
+  contentCreate: (data: ContentCourse) => request<ContentDetail>("/api/admin/content/courses", { method: "POST", body: { data } }),
+  contentSave: (id: string, data: ContentCourse) =>
+    request<ContentDetail>(`/api/admin/content/courses/${encodeURIComponent(id)}`, { method: "PUT", body: { data } }),
+  contentPublish: (id: string) => request<ContentDetail>(`/api/admin/content/courses/${encodeURIComponent(id)}/publish`, { method: "POST" }),
+  contentDiscard: (id: string) => request<unknown>(`/api/admin/content/courses/${encodeURIComponent(id)}/draft`, { method: "DELETE" }),
+  contentArchive: (id: string, archived: boolean) =>
+    request<ContentDetail>(`/api/admin/content/courses/${encodeURIComponent(id)}/archive`, { method: "POST", body: { archived } }),
+  contentReset: (id: string) => request<ContentDetail>(`/api/admin/content/courses/${encodeURIComponent(id)}/reset`, { method: "POST" }),
+  adminDisciplines: () => request<AdminDiscipline[]>("/api/admin/disciplines"),
+  adminCreateDiscipline: (id: string, label: string, description: string) =>
+    request<AdminDiscipline>("/api/admin/disciplines", { method: "POST", body: { id, label, description } }),
+  adminUpdateDiscipline: (id: string, fields: { label?: string; description?: string; active?: boolean }) =>
+    request<AdminDiscipline>(`/api/admin/disciplines/${encodeURIComponent(id)}`, { method: "PATCH", body: fields }),
+  adminLimits: () => request<AdminLimits>("/api/admin/limits"),
+  adminSaveLimits: (fields: Partial<AdminLimits>) => request<AdminLimits>("/api/admin/limits", { method: "PUT", body: fields }),
+  adminUserLimit: (id: number, daily_limit: number | null) =>
+    request<unknown>(`/api/admin/users/${id}/limit`, { method: "PUT", body: { daily_limit } }),
+  adminAIUsage: (days = 14) => request<AIUsage>(`/api/admin/ai-usage?days=${days}`),
+  adminReports: (status = "open") => request<AdminReports>(`/api/admin/reports?status=${status}`),
+  adminReviewReport: (id: number, status: string, resolution_note: string) =>
+    request<unknown>(`/api/admin/reports/${id}`, { method: "PATCH", body: { status, resolution_note } }),
+  adminErrors: () => request<{ total_since_start: number; recent: ServerError[] }>("/api/admin/errors"),
+  reportAI: (report: { source: string; agent_id?: string; excerpt: string; reason: string; comment: string }) =>
+    request<unknown>("/api/ai-reports", { method: "POST", body: report }),
+  publicLimits: () => request<{ voice_max_seconds: number; correction_max_chars: number }>("/api/limits"),
   dashboard: () => request<DashboardData>("/api/me/dashboard"),
   correctWriting: (text: string, domain: string | null) =>
     request<WritingResult>("/api/writing/correct", { method: "POST", body: { text, domain } }),
