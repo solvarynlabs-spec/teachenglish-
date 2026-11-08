@@ -90,6 +90,7 @@ export function CoursesPage() {
               </Link>
               <div className="course-body">
                 <div className="course-meta">
+                  <span className={`badge path-cat cat-${course.category}`}>Module {course.category}</span>
                   <span className={`badge ${course.status === "completed" ? "badge-success" : course.status === "in_progress" ? "badge-accent" : ""}`}>
                     {STATUS_LABEL[course.status]}
                   </span>

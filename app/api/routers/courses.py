@@ -13,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_optional_user
-from app.data.courses import COURSES, COURSES_BY_ID, DOMAIN_GROUP, GROUPS, find_lesson
+from app.data.courses import CATEGORY_OF, COURSES, COURSES_BY_ID, DOMAIN_GROUP, GROUPS, MODULES, find_lesson
 from app.db import get_db
 from app.models import LessonProgress, Profile, User
 
@@ -70,6 +70,8 @@ def _course_summary(course: dict, progress: dict, signed_in: bool, user_group: s
         "title_fr": course["title_fr"],
         "group": course["group"],
         "group_label": GROUPS[course["group"]],
+        "category": CATEGORY_OF[course["id"]],
+        "category_label": MODULES[CATEGORY_OF[course["id"]]],
         "level": course["level"],
         "summary": course["summary"],
         "cover": course["cover"],
