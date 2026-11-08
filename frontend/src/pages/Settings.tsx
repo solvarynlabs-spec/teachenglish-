@@ -42,6 +42,7 @@ export function SettingsPage() {
     const data = new FormData(event.currentTarget);
     updateProfile({
       ...readAcademicFields(event.currentTarget),
+      showAchievements: data.get("show_achievements") === "on",
       name: String(data.get("name") || "").trim() || user!.display_name,
     });
     setSaved(true);
@@ -85,6 +86,10 @@ export function SettingsPage() {
               <input className="input" name="name" maxLength={80} defaultValue={user.display_name} onChange={() => setSaved(false)} />
             </label>
             <AcademicProfileFields profile={profile} />
+            <label className="check-row terms-check">
+              <input type="checkbox" name="show_achievements" defaultChecked={profile?.showAchievements !== false} />
+              <span>Afficher les badges de progression sur mon tableau de bord</span>
+            </label>
             <div className="cta-row">
               <button type="submit" className="btn btn-primary">
                 Enregistrer

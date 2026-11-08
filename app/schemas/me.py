@@ -14,6 +14,7 @@ class ProfileIn(BaseModel):
     objectives: list[str] | None = Field(default=None, max_length=10)
     learning_format: str | None = Field(default=None, max_length=16)
     self_level: str | None = Field(default=None, max_length=8)
+    show_achievements: bool | None = None
 
 
 class ProfileOut(BaseModel):
@@ -27,6 +28,7 @@ class ProfileOut(BaseModel):
     objectives: list[str] = Field(default_factory=list)
     learning_format: str | None = None
     self_level: str | None = None
+    show_achievements: bool = True
     updated_at: datetime | None
 
 

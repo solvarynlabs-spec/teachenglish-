@@ -44,6 +44,7 @@ export function toServerFields(patch: Partial<LocalProfile>): Partial<Omit<Serve
   if ("objectives" in patch) fields.objectives = patch.objectives ?? [];
   if ("learningFormat" in patch) fields.learning_format = patch.learningFormat || null;
   if ("selfLevel" in patch) fields.self_level = patch.selfLevel || null;
+  if ("showAchievements" in patch) fields.show_achievements = patch.showAchievements;
   return fields;
 }
 
@@ -63,6 +64,7 @@ export function fromServer(
     objectives: server.objectives ?? [],
     learningFormat: server.learning_format ?? undefined,
     selfLevel: server.self_level ?? undefined,
+    showAchievements: server.show_achievements ?? true,
     diagnostic: normalizeDiagnostic(diagnostics[0]),
     updatedAt: server.updated_at ?? undefined,
   };

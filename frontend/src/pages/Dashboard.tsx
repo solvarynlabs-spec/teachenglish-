@@ -3,12 +3,13 @@ import { Link, useNavigate } from "react-router-dom";
 import { formatDate } from "../components/AccountDialog";
 import { AppShell } from "../components/AppShell";
 import { LearningPathView } from "../components/LearningPath";
+import { Achievements, ActivityHistory, RecentExercises, SkillIndicators } from "../components/DashboardSections";
 import { Icon, type IconName } from "../components/Icon";
 import { AGENT_ICONS } from "../data/agents";
 import { api } from "../lib/api";
 import { initials } from "../lib/profile";
 import { useApp } from "../state/AppContext";
-import type { CalendarEvent, CourseSummary, DiagnosticResult, Organization, Progress, Usage } from "../types";
+import type { CalendarEvent, DashboardData, CourseSummary, DiagnosticResult, Organization, Progress, Usage } from "../types";
 import { KIND_LABEL } from "./Calendar";
 import { locale } from "../i18n";
 
@@ -126,6 +127,7 @@ export function DashboardPage() {
   const [org, setOrg] = useState<Organization | null>(null);
   const [courses, setCourses] = useState<CourseSummary[] | null>(null);
   const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [board, setBoard] = useState<DashboardData | null>(null);
 
   useEffect(() => {
     api.courses().then((res) => setCourses(res.courses), () => undefined);
@@ -140,6 +142,7 @@ export function DashboardPage() {
   useEffect(() => {
     if (!user) return;
     api.progress().then(setProgress, () => undefined);
+    api.dashboard().then(setBoard, () => undefined);
     api.diagnostics().then(setHistory, () => undefined);
     api.usage().then(setUsage, () => undefined);
     api.org().then(setOrg, () => undefined);
@@ -221,8 +224,18 @@ export function DashboardPage() {
                 </>
               )}
             </StatCard>
-            <StatCard icon="book" title="Mes cours" tone="purple" to="/cours">
-              {courseStats ? (
+            <StatCard icon="book" title="Leçons terminées" tone="purple" to="/cours">
+              {board ? (
+                <>
+                  <p className="stat-big">
+                    {board.lessons.completed} <small>/ {board.lessons.total} leçons</small>
+                  </p>
+                  <div className="meter">
+                    <span style={{ width: `${(board.lessons.completed / Math.max(1, board.lessons.total)) * 100}%` }} />
+                  </div>
+                  <small className="stat-foot">{board.lessons.in_progress} leçon(s) en cours</small>
+                </>
+              ) : courseStats ? (
                 <>
                   <p className="stat-big">
                     {courseStats.done} <small>/ {courseStats.total} leçons</small>
@@ -254,9 +267,23 @@ export function DashboardPage() {
                 </>
               )}
             </StatCard>
-            <StatCard icon="award" title="Certifications" tone="orange" to="/certifications">
-              <p className="stat-big">—</p>
-              <small className="stat-foot">Examens bientôt disponibles</small>
+            <StatCard icon="rocket" title="Régularité" tone="orange">
+              {board ? (
+                <>
+                  <p className="stat-big">
+                    {board.activity.streak} <small>jour(s) de suite</small>
+                  </p>
+                  <div className="meter">
+                    <span style={{ width: `${(board.activity.active_days / 28) * 100}%` }} />
+                  </div>
+                  <small className="stat-foot">{board.activity.active_days} jour(s) actif(s) sur 28</small>
+                </>
+              ) : (
+                <>
+                  <p className="stat-big">—</p>
+                  <small className="stat-foot">Connectez-vous pour suivre votre activité</small>
+                </>
+              )}
             </StatCard>
           </section>
 
@@ -342,10 +369,37 @@ export function DashboardPage() {
                 ))}
               </div>
             </div>
+            {board && (
+              <div className="dash-skills">
+                <h3>Indicateurs par compétence</h3>
+                <SkillIndicators data={board} />
+              </div>
+            )}
           </section>
+
+          {board && (
+            <>
+              <section className="panel-card">
+                <div className="panel-card-head">
+                  <h2>Exercices et leçons</h2>
+                  <Link to="/cours" className="link-more">
+                    Mes cours <Icon name="arrowRight" className="icon icon-sm" />
+                  </Link>
+                </div>
+                <RecentExercises data={board} />
+              </section>
+              <section className="panel-card">
+                <div className="panel-card-head">
+                  <h2>Historique d’activité</h2>
+                </div>
+                <ActivityHistory data={board} />
+              </section>
+            </>
+          )}
         </div>
 
         <aside className="dash-side">
+          {board && <Achievements data={board} />}
           <section className="panel-card profile-card">
             <div className="profile-card-head">
               <span className="avatar-initials avatar-lg" aria-hidden="true">

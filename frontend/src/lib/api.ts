@@ -19,6 +19,7 @@ import type {
   DiagnosticResult,
   Health,
   InvitationPreview,
+  DashboardData,
   LearningPath,
   WritingResult,
   Option,
@@ -92,6 +93,7 @@ export const api = {
   termsAll: (q = "") =>
     request<{ count: number; terms: Term[] }>(`/api/terms/all?${new URLSearchParams(q.trim() ? { q: q.trim() } : {})}`),
   me: () => request<User>("/api/auth/me"),
+  dashboard: () => request<DashboardData>("/api/me/dashboard"),
   correctWriting: (text: string, domain: string | null) =>
     request<WritingResult>("/api/writing/correct", { method: "POST", body: { text, domain } }),
   learningPath: (params: Record<string, string | undefined> = {}) => {
