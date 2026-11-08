@@ -75,6 +75,8 @@ class DiagnosticResult(Base):
     strengths: Mapped[list] = mapped_column(JSON)
     weaknesses: Mapped[list] = mapped_column(JSON)
     roadmap: Mapped[list] = mapped_column(JSON)
+    # Rapport détaillé (v2) : niveaux par compétence, épreuves non évaluées, recommandations, retours de l'IA.
+    details: Mapped[dict | None] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 

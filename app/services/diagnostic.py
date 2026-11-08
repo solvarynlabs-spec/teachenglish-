@@ -1,28 +1,67 @@
-"""Test de positionnement adaptatif (procédure en escalier par compétence).
+"""Test de positionnement adaptatif (cahier des charges §4.4), environ 10 à 15 minutes.
 
-Chaque compétence démarre au niveau B1. Une bonne réponse fait monter d'un niveau pour la
-question suivante de cette compétence, une erreur fait descendre. Les compétences sont
-interrogées à tour de rôle, QUESTIONS_PER_SKILL fois chacune.
+1. Questions à choix multiples, procédure en escalier par compétence : chaque compétence démarre au
+   niveau B1 ; une bonne réponse fait monter d'un niveau la question suivante de cette compétence, une
+   erreur fait descendre. Les compétences alternent, QUESTIONS_PER_SKILL fois chacune.
+2. Expression écrite puis expression orale (transcription) : évaluées par l'IA selon une grille CECRL.
+   Ces deux épreuves sont facultatives ; une épreuve passée n'est pas notée (et non estimée).
 
-Estimation : chaque réponse vaut (indice du niveau + 1) si elle est juste, (indice du niveau)
-sinon, soit une valeur entre 0 et 4. La moyenne par compétence, pondérée par le rang de la
-question (l'escalier converge : les dernières réponses sont les plus informatives), donne une
-« aptitude » sur 4, dont on déduit un pourcentage et un niveau CECRL indicatif.
+Estimation : une réponse vaut (indice du niveau + 1) si elle est juste, (indice du niveau) sinon,
+soit 0 à 4. La moyenne par compétence, pondérée par le rang de la question (l'escalier converge),
+donne une « aptitude » sur 4. Les productions sont converties sur la même échelle à partir du niveau
+CECRL attribué. Le niveau global est une estimation indicative, pas une certification.
 """
 
 from __future__ import annotations
 
+import json
 import random
+import re
 
-from app.data.diagnostic_bank import LEVELS, MODULE_MAP, QUESTIONS, QUESTIONS_BY_ID, SKILLS
+from app.data.diagnostic_bank import LEVELS, MODULE_MAP, PRODUCTION_TASKS, PRODUCTIONS, QUESTIONS, QUESTIONS_BY_ID, SKILLS
 
 QUESTIONS_PER_SKILL = 3
 START_LEVEL = 1  # B1
 SKILL_ORDER = list(SKILLS)
 TOTAL_QUESTIONS = QUESTIONS_PER_SKILL * len(SKILL_ORDER)
+PRODUCTION_ORDER = list(PRODUCTIONS)
+MAX_PRODUCTION_CHARS = 4000
+ALL_SKILLS = {**SKILLS, **PRODUCTIONS}
 
 # Seuils d'aptitude (sur 4) → niveau CECRL indicatif
-CEFR_THRESHOLDS = [(3.25, "C1"), (2.5, "B2"), (1.5, "B1")]
+CEFR_THRESHOLDS = [(3.25, "C1"), (2.5, "B2"), (1.5, "B1"), (0.75, "A2")]
+# Niveau CECRL attribué à une production → aptitude sur 4
+CEFR_ABILITY = {"A1": 0.4, "A2": 1.0, "B1": 2.0, "B2": 3.0, "C1": 3.6, "C2": 4.0}
+
+CRITERIA = {
+    "writing": {
+        "grammar": "grammar and sentence structure",
+        "vocabulary": "academic and discipline-specific vocabulary",
+        "coherence": "clarity, organisation and coherence",
+        "register": "academic tone and register",
+    },
+    "speaking": {
+        "grammar": "grammatical accuracy",
+        "vocabulary": "vocabulary range and precision",
+        "coherence": "clarity of the explanation and logical structure",
+        "fluency": "fluency (as far as a transcript shows it)",
+    },
+}
+
+# Objectifs d'apprentissage recommandés quand une compétence est à renforcer (rapport §4.4).
+RECOMMENDATIONS = {
+    "grammar": "Consolider la grammaire des phrases complexes (temps, voix passive, relatives).",
+    "vocab": "Enrichir le vocabulaire académique et la terminologie de votre discipline.",
+    "reading": "Lire régulièrement des résumés d'articles et repérer les formulations prudentes.",
+    "listening": "Écouter des cours et des conférences en anglais, en repérant les transitions.",
+    "amphi": "Travailler les formules pour ouvrir, structurer et conclure un cours.",
+    "writing": "Rédiger des paragraphes académiques clairs : idée principale, connecteurs, registre soutenu.",
+    "speaking": "Pratiquer l'explication orale de concepts avec l'agent Speaking 3D.",
+}
+
+
+class InvalidAnswer(ValueError):
+    pass
 
 
 def new_state(rng: random.Random | None = None) -> dict:
@@ -31,10 +70,22 @@ def new_state(rng: random.Random | None = None) -> dict:
         "levels": {skill: START_LEVEL for skill in SKILL_ORDER},
         "answers": [],
         "current": None,
+        "productions": {},
         "seed": rng.randrange(1 << 30),
     }
     state["current"] = _pick_question(state, SKILL_ORDER[0])
     return state
+
+
+def phase(state: dict) -> str:
+    """questions → writing → speaking → done."""
+    if state.get("current"):
+        return "questions"
+    productions = state.setdefault("productions", {})
+    for skill in PRODUCTION_ORDER:
+        if skill not in productions:
+            return skill
+    return "done"
 
 
 def _asked_ids(state: dict) -> set[str]:
@@ -62,7 +113,10 @@ def next_skill(state: dict) -> str | None:
 
 
 def public_question(state: dict) -> dict | None:
-    """The current question without its answer, choices shuffled per attempt."""
+    """The current question without its answer, choices shuffled per attempt.
+
+    Listening items carry a `script` that the browser reads aloud; the page does not display it.
+    """
     qid = state.get("current")
     if not qid:
         return None
@@ -74,20 +128,33 @@ def public_question(state: dict) -> dict | None:
         "skill": question["skill"],
         "skill_label": SKILLS[question["skill"]],
         "prompt": question["prompt"],
+        "passage": question.get("passage"),
+        "script": question.get("script"),
         "choices": choices,
         "index": len(state["answers"]) + 1,
         "total": TOTAL_QUESTIONS,
     }
 
 
-class InvalidAnswer(ValueError):
-    pass
+def public_task(state: dict) -> dict | None:
+    current = phase(state)
+    if current not in PRODUCTIONS:
+        return None
+    task = PRODUCTION_TASKS[current]
+    return {
+        "skill": current,
+        "skill_label": PRODUCTIONS[current],
+        "prompt": task["prompt"],
+        "min_words": task["min_words"],
+        "index": PRODUCTION_ORDER.index(current) + 1,
+        "total": len(PRODUCTION_ORDER),
+    }
 
 
 def answer(state: dict, question_id: str, choice_id: str) -> dict:
     """Record an answer and move to the next question. Returns the updated state."""
     if state.get("current") is None:
-        raise InvalidAnswer("Le test est déjà terminé.")
+        raise InvalidAnswer("Les questions sont terminées.")
     if question_id != state["current"]:
         raise InvalidAnswer("Cette question n'est pas la question en cours.")
     question = QUESTIONS_BY_ID[question_id]
@@ -113,27 +180,115 @@ def answer(state: dict, question_id: str, choice_id: str) -> dict:
     return state
 
 
+# ---------- Productions évaluées par l'IA ----------
+
+def word_count(text: str) -> int:
+    return len(re.findall(r"[A-Za-z]+(?:['’-][A-Za-z]+)*", text))
+
+
+def grading_messages(skill: str, text: str) -> list[dict]:
+    criteria = CRITERIA[skill]
+    keys = ", ".join(f'"{k}"' for k in criteria)
+    described = "; ".join(f"{k} = {v}" for k, v in criteria.items())
+    medium = (
+        "a short written text"
+        if skill == "writing"
+        else "the transcript of a spoken answer produced by speech recognition (ignore punctuation and capital letters)"
+    )
+    system = f"""
+You assess the academic English of university teachers, researchers and students for a placement test.
+Evaluate {medium} against the CEFR descriptors (A1, A2, B1, B2, C1, C2).
+Criteria: {described}.
+Be realistic: a short, simple or off-topic answer cannot be above B1. Do not reward length alone.
+Reply with JSON only, no markdown, exactly in this shape:
+{{"criteria": {{{keys}: CEFR level strings}}, "level": overall CEFR level,
+ "feedback": "2-3 sentences in simple English: strengths and main weaknesses",
+ "tips": ["3 short, concrete improvement tips"]}}
+""".strip()
+    user = f"Task:\n{PRODUCTION_TASKS[skill]['prompt']}\n\nAnswer:\n{text}"
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+
+
+def _cefr(value) -> str | None:
+    match = re.search(r"\b([ABC][12])\b", str(value or "").upper())
+    return match.group(1) if match else None
+
+
+def parse_grading(skill: str, raw: str) -> dict:
+    """Validate the AI's JSON assessment. Raises InvalidAnswer when it cannot be used."""
+    match = re.search(r"\{.*\}", raw or "", re.S)
+    try:
+        data = json.loads(match.group(0)) if match else None
+    except json.JSONDecodeError:
+        data = None
+    if not isinstance(data, dict):
+        raise InvalidAnswer("L'évaluation automatique n'a pas abouti. Réessayez ou passez cette épreuve.")
+    raw_criteria = data.get("criteria") if isinstance(data.get("criteria"), dict) else {}
+    criteria = {key: level for key in CRITERIA[skill] if (level := _cefr(raw_criteria.get(key)))}
+    if criteria:
+        ability = sum(CEFR_ABILITY[level] for level in criteria.values()) / len(criteria)
+    elif _cefr(data.get("level")):
+        ability = CEFR_ABILITY[_cefr(data.get("level"))]
+    else:
+        raise InvalidAnswer("L'évaluation automatique n'a pas abouti. Réessayez ou passez cette épreuve.")
+    tips = data.get("tips") if isinstance(data.get("tips"), list) else []
+    return {
+        "ability": round(ability, 2),
+        "level": cefr_for(ability),
+        "criteria": criteria,
+        "feedback": str(data.get("feedback", ""))[:800],
+        "tips": [str(t)[:240] for t in tips if str(t).strip()][:3],
+    }
+
+
+def record_production(state: dict, skill: str, text: str, grade_fn) -> dict:
+    """Grade a written or spoken answer with `grade_fn(messages) -> str`. An empty text skips the task."""
+    if phase(state) != skill:
+        raise InvalidAnswer("Cette épreuve n'est pas l'étape en cours.")
+    text = (text or "").strip()[:MAX_PRODUCTION_CHARS]
+    if not text:
+        state["productions"][skill] = {"skipped": True}
+        return state
+    words = word_count(text)
+    minimum = PRODUCTION_TASKS[skill]["min_words"]
+    if words < minimum:
+        raise InvalidAnswer(f"Réponse trop courte : au moins {minimum} mots (actuellement {words}).")
+    grading = parse_grading(skill, grade_fn(grading_messages(skill, text)))
+    state["productions"][skill] = {"skipped": False, "words": words, **grading}
+    return state
+
+
+# ---------- Rapport ----------
+
 def cefr_for(ability: float) -> str:
     for threshold, label in CEFR_THRESHOLDS:
         if ability >= threshold:
             return label
-    return "A2"
+    return "A1"
 
 
 def compute_result(state: dict) -> dict:
-    """Result in the same shape as DiagnosticIn (+ a per-question review)."""
+    """Diagnostic report (same shape as DiagnosticIn, plus `details` and a per-question review)."""
     abilities: dict[str, float] = {}
     for skill in SKILL_ORDER:
         items = [a for a in state["answers"] if a["skill"] == skill]
         values = [a["level"] + (1 if a["correct"] else 0) for a in items]
         weights = range(1, len(values) + 1)
-        abilities[skill] = (
-            sum(v * w for v, w in zip(values, weights)) / sum(weights) if values else 0.0
-        )
+        abilities[skill] = sum(v * w for v, w in zip(values, weights)) / sum(weights) if values else 0.0
 
+    feedback = {}
+    not_assessed = []
+    for skill in PRODUCTION_ORDER:
+        production = state.get("productions", {}).get(skill)
+        if not production or production.get("skipped"):
+            not_assessed.append(skill)
+            continue
+        abilities[skill] = production["ability"]
+        feedback[skill] = {k: production[k] for k in ("level", "criteria", "feedback", "tips", "words")}
+
+    order = list(ALL_SKILLS)
     overall = sum(abilities.values()) / len(abilities)
-    skill_scores = {skill: round(value / 4 * 100) for skill, value in abilities.items()}
-    ranked = sorted(SKILL_ORDER, key=lambda s: (abilities[s], -SKILL_ORDER.index(s)))
+    ranked = sorted(abilities, key=lambda s: (abilities[s], -order.index(s)))
     weaknesses = ranked[:2]
     strengths = list(reversed(ranked[-2:]))
 
@@ -156,16 +311,25 @@ def compute_result(state: dict) -> dict:
                 "your_answer": texts[a["choice"]],
                 "correct_answer": texts[question["answer"]],
                 "explanation": question["explanation"],
+                "passage": question.get("passage"),
+                "script": question.get("script"),
             }
         )
 
     return {
         "score": round(overall / 4 * 100),
         "cefr": cefr_for(overall),
-        "skill_scores": skill_scores,
+        "skill_scores": {skill: round(value / 4 * 100) for skill, value in abilities.items()},
         "skill_levels": {skill: cefr_for(value) for skill, value in abilities.items()},
         "strengths": strengths,
         "weaknesses": weaknesses,
         "roadmap": roadmap,
+        "details": {
+            "version": 2,
+            "not_assessed": not_assessed,
+            "recommendations": [{"skill": s, "text": RECOMMENDATIONS[s]} for s in weaknesses],
+            "feedback": feedback,
+            "skill_levels": {skill: cefr_for(value) for skill, value in abilities.items()},
+        },
         "review": review,
     }

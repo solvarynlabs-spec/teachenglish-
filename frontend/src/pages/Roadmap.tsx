@@ -1,16 +1,11 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { AppShell } from "../components/AppShell";
+import { CRITERIA_LABELS, SKILL_LABELS, SKILL_ORDER } from "../data/skills";
 import { useApp } from "../state/AppContext";
 
-export const SKILL_LABELS: Record<string, string> = {
-  amphi: "Cours magistral & signposting",
-  vocab: "Vocabulaire scientifique",
-  interaction: "Interaction étudiants",
-  recherche: "Recherche & diffusion",
-};
-
 const CEFR_HINT: Record<string, string> = {
+  A1: "Premiers pas : commencez par les bases de la grammaire et du vocabulaire courant.",
   A2: "Bases à consolider avant d’enseigner en anglais.",
   B1: "Vous pouvez assurer une séance simple ; la précision et l’interaction restent à travailler.",
   B2: "Vous pouvez enseigner en anglais ; visez la nuance et l’aisance à l’oral.",
@@ -45,7 +40,10 @@ export function RoadmapPage() {
     );
   }
 
-  const skills = Object.keys(SKILL_LABELS);
+  const details = diag.details ?? null;
+  const notAssessed = details?.not_assessed ?? [];
+  const skills = SKILL_ORDER.filter((s) => s in diag.skill_scores || notAssessed.includes(s));
+  const levels = diag.skill_levels ?? details?.skill_levels ?? {};
 
   return (
     <AppShell>
@@ -69,6 +67,10 @@ export function RoadmapPage() {
             </div>
           </div>
           <p className="cefr-hint">{CEFR_HINT[diag.cefr] ?? ""}</p>
+          <p className="estimate-note">
+            <Icon name="shield" className="icon icon-sm" /> Estimation indicative fondée sur ce test : ce n’est pas un niveau
+            CECRL certifié.
+          </p>
           {!user && (
             <p className="save-hint">
               Mode invité : ce résultat reste dans ce navigateur.{" "}
@@ -83,12 +85,22 @@ export function RoadmapPage() {
             <ul className="skill-list">
               {skills.map((skill) => {
                 const score = diag.skill_scores[skill] ?? 0;
+                if (!(skill in diag.skill_scores)) {
+                  return (
+                    <li key={skill} className="skill-skipped">
+                      <div className="skill-row">
+                        <span>{SKILL_LABELS[skill] ?? skill}</span>
+                        <span className="badge">Non évalué</span>
+                      </div>
+                    </li>
+                  );
+                }
                 return (
                   <li key={skill}>
                     <div className="skill-row">
-                      <span>{SKILL_LABELS[skill]}</span>
+                      <span>{SKILL_LABELS[skill] ?? skill}</span>
                       <span className="skill-value">
-                        {diag.skill_levels?.[skill] && <span className="badge">{diag.skill_levels[skill]}</span>} {score} %
+                        {levels[skill] && <span className="badge">{levels[skill]}</span>} {score} %
                       </span>
                     </div>
                     <div className={`meter skill-meter skill-${skill}`} aria-hidden="true">
@@ -123,7 +135,23 @@ export function RoadmapPage() {
           </article>
 
           <article className="glass card">
-            <h2 className="card-title">Plan recommandé</h2>
+            {details?.recommendations && details.recommendations.length > 0 && (
+              <>
+                <h2 className="card-title">Objectifs recommandés</h2>
+                <ul className="reco-list">
+                  {details.recommendations.map((r) => (
+                    <li key={r.skill}>
+                      <Icon name="target" className="icon icon-sm" />
+                      <span>
+                        <strong>{SKILL_LABELS[r.skill] ?? r.skill}</strong>
+                        <span className="muted">{r.text}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <h2 className="card-title">Parcours suggéré</h2>
             <ol className="module-list">
               {diag.roadmap.map((module, i) => (
                 <li key={module.agent}>
@@ -138,6 +166,41 @@ export function RoadmapPage() {
             </ol>
           </article>
         </section>
+
+        {details?.feedback && Object.keys(details.feedback).length > 0 && (
+          <section className="roadmap-grid">
+            {(["writing", "speaking"] as const).map((skill) => {
+              const fb = details.feedback?.[skill];
+              if (!fb) return null;
+              return (
+                <article key={skill} className="glass card production-card">
+                  <h2 className="card-title">
+                    {SKILL_LABELS[skill]} <span className="badge">{fb.level}</span>
+                  </h2>
+                  <p className="ai-label">
+                    <Icon name="sparkle" className="icon icon-sm" /> Évaluation générée par l’IA
+                  </p>
+                  <div className="criteria-row">
+                    {Object.entries(fb.criteria).map(([name, level]) => (
+                      <span key={name} className="criterion">
+                        <small>{CRITERIA_LABELS[name] ?? name}</small>
+                        <strong>{level}</strong>
+                      </span>
+                    ))}
+                  </div>
+                  {fb.feedback && <p lang="en">{fb.feedback}</p>}
+                  {fb.tips.length > 0 && (
+                    <ul className="tips-list" lang="en">
+                      {fb.tips.map((tip) => (
+                        <li key={tip}>{tip}</li>
+                      ))}
+                    </ul>
+                  )}
+                </article>
+              );
+            })}
+          </section>
+        )}
 
         {diag.review && diag.review.length > 0 && (
           <section className="glass card review" aria-labelledby="review-title">
@@ -156,6 +219,17 @@ export function RoadmapPage() {
                       <span className="badge">{item.level}</span>
                     </summary>
                     <div className="review-body">
+                      {item.passage && (
+                        <blockquote className="diag-passage" lang="en">
+                          {item.passage}
+                        </blockquote>
+                      )}
+                      {item.script && (
+                        <p className="review-script">
+                          <span className="muted">Transcription de l’extrait : </span>
+                          <span lang="en">{item.script}</span>
+                        </p>
+                      )}
                       {!item.correct && (
                         <p>
                           <span className="muted">Votre réponse : </span>

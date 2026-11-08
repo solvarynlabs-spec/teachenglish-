@@ -87,6 +87,7 @@ def diagnostic_out(result: DiagnosticResult) -> DiagnosticOut:
         strengths=result.strengths,
         weaknesses=result.weaknesses,
         roadmap=result.roadmap,
+        details=result.details,
         created_at=result.created_at,
     )
 

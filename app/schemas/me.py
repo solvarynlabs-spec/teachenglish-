@@ -37,6 +37,7 @@ class DiagnosticIn(BaseModel):
     strengths: list[str] = Field(default_factory=list, max_length=10)
     weaknesses: list[str] = Field(default_factory=list, max_length=10)
     roadmap: list[dict] = Field(default_factory=list, max_length=20)
+    details: dict | None = None
 
 
 class DiagnosticOut(DiagnosticIn):
