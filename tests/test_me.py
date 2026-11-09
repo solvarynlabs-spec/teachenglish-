@@ -74,7 +74,7 @@ def test_progress(client):
     assert data["total_messages"] == 3
     assert data["conversations"] == 2
     assert data["active_days"] == 1
-    assert data["messages_by_agent"] == {"quiz": 2, "traduire": 1}
+    assert data["messages_by_agent"] == {"quiz": 2, "expliquer": 1}  # « traduire » est fusionné dans « expliquer »
     assert data["diagnostics_count"] == 2
     assert (data["first_score"], data["best_score"]) == (63, 88)
     assert data["latest_diagnostic"]["cefr"] == "C1"

@@ -13,7 +13,7 @@ from app.db import get_db
 from app.data.profile_options import LEARNING_FORMATS, MAX_OBJECTIVES, OBJECTIVES, SELF_LEVELS
 from app.models import DiagnosticResult, Message, Profile, User
 from app.schemas.me import DiagnosticIn, DiagnosticOut, ProfileIn, ProfileOut, ProgressOut
-from app.services.agents import AGENTS, AUDIENCES, DOMAINS
+from app.services.agents import AGENTS, AUDIENCES, DOMAINS, resolve_agent
 from app.services.auth import SESSION_COOKIE
 from app.services.dashboard import build_dashboard
 from app.services.plans import user_usage
@@ -69,7 +69,7 @@ def profile_out(user: User) -> ProfileOut:
         audience=profile.audience if profile else None,
         domain=profile.domain if profile else None,
         journey_step=profile.journey_step if profile else None,
-        preferred_agent=profile.preferred_agent if profile else None,
+        preferred_agent=resolve_agent(profile.preferred_agent) if profile else None,
         institution=profile.institution if profile else None,
         faculty=profile.faculty if profile else None,
         objectives=(profile.objectives or []) if profile else [],
@@ -110,6 +110,8 @@ def update_profile(payload: ProfileIn, user: User = Depends(get_current_user), d
     changes = payload.model_dump(exclude_unset=True)
     _check(changes.get("audience"), AUDIENCES, "Profil")
     _check(changes.get("domain"), DOMAINS, "Domaine")
+    if changes.get("preferred_agent"):
+        changes["preferred_agent"] = resolve_agent(changes["preferred_agent"])
     _check(changes.get("preferred_agent"), AGENTS, "Agent")
     _check(changes.get("journey_step"), JOURNEY_STEPS, "Étape")
     _check(changes.get("learning_format"), LEARNING_FORMATS, "Format")

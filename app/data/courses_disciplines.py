@@ -290,7 +290,7 @@ ENGINEERING = course(
                   ["charges book", "load notebook"],
                   "Ou « specifications »."),
             ],
-            practice=("traduire", "Traduis en anglais ces exigences de mon cahier des charges, avec shall / should / may."),
+            practice=("expliquer", "Traduis en anglais ces exigences de mon cahier des charges, avec shall / should / may."),
         ),
         lesson(
             "presenting-data",
@@ -343,7 +343,7 @@ ENGINEERING = course(
                   ["increase of 20%", "increase with 20%"],
                   "« By » pour l’écart, « to » pour la valeur atteinte."),
             ],
-            practice=("corpus", "Donne-moi des exemples d’usage pour commenter un graphique de résultats dans un article de ma discipline."),
+            practice=("expliquer", "Donne-moi des exemples d’usage pour commenter un graphique de résultats dans un article de ma discipline."),
         ),
     ],
 )
@@ -409,7 +409,7 @@ SCIENCES = course(
                   ["the derivation of f", "the derived of f"],
                   "« Derivative » en mathématiques."),
             ],
-            practice=("prononciation", "Aide-moi à lire à voix haute 6 équations de ma discipline, avec les unités."),
+            practice=("speaking", "Aide-moi à lire à voix haute 6 équations de ma discipline, avec les unités."),
         ),
         lesson(
             "lab-instructions",
@@ -516,7 +516,7 @@ SCIENCES = course(
                   ["hypothesises", "hypothesis's"],
                   "Pluriel savant en -es."),
             ],
-            practice=("comparer", "Explique la différence entre hypothesis, assumption, prediction et theory avec des exemples de ma discipline."),
+            practice=("expliquer", "Explique la différence entre hypothesis, assumption, prediction et theory avec des exemples de ma discipline."),
         ),
     ],
 )
@@ -582,7 +582,7 @@ SOCIAL_SCIENCES = course(
                   ["This conducted to a decline of the purchase power.", "This led at a decline of buying power."],
                   "« Lead to » ; « purchasing power »."),
             ],
-            practice=("corpus", "Donne-moi des exemples pour décrire l’évolution de l’inflation et du chômage dans un cours d’économie."),
+            practice=("expliquer", "Donne-moi des exemples pour décrire l’évolution de l’inflation et du chômage dans un cours d’économie."),
         ),
         lesson(
             "argumentation-sources",

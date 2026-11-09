@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { ReportButton } from "../components/ReportButton";
 import { AppShell } from "../components/AppShell";
-import { AGENT_ICONS, COACH_SHORTCUTS, SUGGESTIONS, promptForTerm } from "../data/agents";
+import { AGENT_ICONS, COACH_SHORTCUTS, SUGGESTIONS, promptForTerm, resolveAgent } from "../data/agents";
 import { ApiError, api, streamChat } from "../lib/api";
 import { initAvatar } from "../lib/avatar";
 import { renderMarkdown, stripMarkdown } from "../lib/markdown";
@@ -112,7 +112,7 @@ export function TrainingPage() {
   }, [user]);
 
   const [params] = useSearchParams();
-  const [agentId, setAgentId] = useState<string>(params.get("agent") || profile?.preferredAgent || "speaking");
+  const [agentId, setAgentId] = useState<string>(resolveAgent(params.get("agent")) || resolveAgent(profile?.preferredAgent) || "speaking");
   const [domain, setDomain] = useState(profile?.domain || "pedagogie");
   const [audience, setAudience] = useState(profile?.audience || "professeur");
   const [models, setModels] = useState<Option[]>([]);
@@ -144,6 +144,8 @@ export function TrainingPage() {
     [agents, agentId]
   );
   const isSpeaking = agent?.id === "speaking";
+  // Réponses en anglais (dictée EN) : coach oral et simulateur d’enseignement.
+  const englishAnswers = isSpeaking || agent?.id === "simulateur";
 
   useEffect(() => {
     if (agent) setBubble(isSpeaking ? "Great! Let’s practise your English together!" : agent.description);
@@ -153,7 +155,7 @@ export function TrainingPage() {
   useEffect(() => {
     if (profile?.domain) setDomain(profile.domain);
     if (profile?.audience) setAudience(profile.audience);
-    if (profile?.preferredAgent && !params.get("agent")) setAgentId(profile.preferredAgent);
+    if (profile?.preferredAgent && !params.get("agent")) setAgentId(resolveAgent(profile.preferredAgent) ?? "speaking");
   }, [profile?.domain, profile?.audience, profile?.preferredAgent, params]);
 
   useEffect(() => {
@@ -276,11 +278,11 @@ export function TrainingPage() {
     if (dictation.listening) dictation.stop();
     else {
       tts.stop();
-      dictation.start(isSpeaking ? "en-US" : "fr-FR", input);
+      dictation.start(englishAnswers ? "en-US" : "fr-FR", input);
     }
   }
 
-  const micLang = isSpeaking ? "EN" : "FR";
+  const micLang = englishAnswers ? "EN" : "FR";
 
   return (
     <AppShell wide>

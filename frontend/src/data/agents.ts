@@ -1,19 +1,30 @@
 import type { Term } from "../types";
 
+/** Les 6 agents IA de la plateforme. */
 export const AGENT_ICONS: Record<string, string> = {
   speaking: "♫",
   expliquer: "◉",
-  comparer: "⇔",
-  traduire: "⇄",
-  quiz: "?",
-  corpus: "¶",
-  progression: "↗",
-  fiche: "▣",
   enseignant: "▤",
-  prononciation: "♪",
-  nlp: "λ",
+  simulateur: "⚑",
   recherche: "◎",
+  quiz: "?",
 };
+
+/** Anciens agents → agent actuel (liens et préférences enregistrées avant le passage à 6 agents). */
+export const LEGACY_AGENTS: Record<string, string> = {
+  comparer: "expliquer",
+  traduire: "expliquer",
+  fiche: "expliquer",
+  nlp: "expliquer",
+  corpus: "expliquer",
+  prononciation: "speaking",
+  progression: "quiz",
+};
+
+export function resolveAgent(id: string | null | undefined): string | undefined {
+  if (!id) return undefined;
+  return LEGACY_AGENTS[id] ?? id;
+}
 
 export const SUGGESTIONS: Record<string, string[]> = {
   speaking: [
@@ -23,58 +34,28 @@ export const SUGGESTIONS: Record<string, string[]> = {
   ],
   expliquer: [
     "Explique le terme « signposting » pour un cours magistral.",
-    "Quelle est la définition spécialisée de « prescription » en médecine ?",
-    "Donne la nuance entre sens courant et sens technique de « field » en physique.",
-  ],
-  comparer: [
-    "Compare « efficience » et « efficacité » dans un article scientifique.",
     "Quelle différence entre « assumption » et « hypothesis » en recherche ?",
-    "Faux amis FR/EN autour de « actual » / « actuel » en amphi.",
-  ],
-  traduire: [
-    "Quel équivalent EN pour « cahier des charges » ?",
-    "Traduis « travaux dirigés » et « travaux pratiques » pour un emploi du temps.",
-    "Comment dire « soutenance de thèse » en anglais académique ?",
-  ],
-  quiz: [
-    "Lance un quiz de 5 questions sur mon domaine.",
-    "Teste-moi en FR → EN sur 3 termes de ma discipline.",
-    "Fais un exercice à trous sur le signposting d’amphi, avec feedback.",
-  ],
-  corpus: [
-    "Montre 3 exemples d’usage de « derive » en cours de physique.",
-    "Quelles collocations typiques avec « hypothesis » dans un article ?",
-    "Illustre « learning outcome » dans un syllabus.",
-  ],
-  progression: [
-    "Voici mes scores : quiz 60 %, traduction 80 %. Que réviser ?",
-    "Propose une mini-liste de 10 termes à revoir dans ma discipline.",
-    "Quel plan sur 4 semaines pour enseigner en anglais ?",
-  ],
-  fiche: [
-    "Fais une fiche de révision pour « protocole » / protocol.",
-    "Crée 3 fiches sur le vocabulaire de ma discipline.",
-    "Fiche courte : définition, exemple, piège, mini-exercice.",
+    "Quel équivalent EN pour « travaux dirigés » et « soutenance de thèse » ?",
   ],
   enseignant: [
     "Prépare une séance de 30 min en anglais sur un thème de ma discipline.",
     "Donne 8 formules de transition pour structurer mon cours.",
     "Propose une mini-évaluation de fin de séance.",
   ],
-  prononciation: [
-    "Comment prononcer « algorithm » ?",
-    "Donne la prononciation approximative de 5 termes de ma discipline.",
-    "Comment accentuer « hypothesis » et « hypotheses » ?",
-  ],
-  nlp: [
-    "Explique le lien entre NLP et terminologie spécialisée.",
-    "Comment l’extraction terminologique construit un glossaire ?",
-    "Compare lemmatisation, stemming et embeddings pour les termes.",
+  simulateur: [
+    "Je fais un cours sur les algorithmes de tri en 2e année d’informatique. Pose-moi une question d’étudiant.",
+    "Propose-moi une situation de cours dans ma discipline et commence.",
+    "Pose-moi une question difficile d’étudiant sur un concept de base de ma discipline.",
   ],
   recherche: [
     "Aide-moi à structurer l’introduction orale de ma soutenance.",
     "Propose des phrases pour un abstract peer-reviewed.",
     "Simule 3 questions d’une conférence internationale.",
+  ],
+  quiz: [
+    "Lance un quiz de 5 questions sur mon domaine.",
+    "Teste-moi en FR → EN sur 3 termes de ma discipline.",
+    "Fais un exercice à trous sur le signposting d’amphi, avec feedback.",
   ],
 };
 
@@ -88,17 +69,11 @@ export const COACH_SHORTCUTS = [
 export function promptForTerm(agentId: string, term: Term): string {
   const prompts: Record<string, string> = {
     speaking: `Let's practise the term “${term.en}” (${term.fr}) in English.`,
-    expliquer: `Explique le terme « ${term.fr} » / “${term.en}”.`,
-    comparer: `Compare « ${term.fr} » avec un terme proche du même domaine.`,
-    traduire: `Donne les équivalents FR ↔ EN et l’usage de « ${term.fr} » / “${term.en}”.`,
-    quiz: `Interroge-moi sur le terme « ${term.fr} » / “${term.en}”.`,
-    corpus: `Donne 3 exemples d’usage de « ${term.fr} » / “${term.en}”.`,
-    progression: `Ajoute « ${term.fr} » à ma liste de révision et propose la suite.`,
-    fiche: `Fais une fiche de révision pour « ${term.fr} » / “${term.en}”.`,
+    expliquer: `Explique le terme « ${term.fr} » / “${term.en}”, avec ses équivalents et un exemple.`,
     enseignant: `Intègre « ${term.fr} » / “${term.en}” dans une mini-séance d’amphi.`,
-    prononciation: `Comment prononcer “${term.en}” (${term.fr}) ?`,
+    simulateur: `Pose-moi une question d’étudiant sur « ${term.fr} » / “${term.en}” pendant mon cours.`,
     recherche: `Utilise « ${term.fr} » / “${term.en}” dans une phrase d’article ou de conférence.`,
-    nlp: `Quel rôle a « ${term.fr} » / “${term.en}” en NLP pour la terminologie ?`,
+    quiz: `Interroge-moi sur le terme « ${term.fr} » / “${term.en}”.`,
   };
-  return prompts[agentId] ?? `Travaille le terme « ${term.fr} » / “${term.en}”.`;
+  return prompts[resolveAgent(agentId) ?? agentId] ?? `Travaille le terme « ${term.fr} » / “${term.en}”.`;
 }

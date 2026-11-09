@@ -8,7 +8,7 @@ import { useApp } from "../state/AppContext";
 
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
   { icon: "grad", title: "Parcours par discipline", text: "8 spécialités universitaires" },
-  { icon: "sparkle", title: "12 agents IA", text: "explication, traduction, quiz…" },
+  { icon: "sparkle", title: "6 agents IA", text: "explication, simulation de cours, quiz…" },
   { icon: "target", title: "Test adaptatif", text: "niveau CECRL indicatif" },
   { icon: "building", title: "Espaces universités", text: "membres, glossaire, suivi" },
 ];
@@ -38,7 +38,7 @@ const PLANS: Plan[] = [
     tag: "Découverte",
     price: "0 DZD",
     unit: "/ mois",
-    features: ["Test de niveau adaptatif", "Glossaires par discipline", "12 agents IA — 30 messages / jour"],
+    features: ["Test de niveau adaptatif", "Glossaires par discipline", "6 agents IA — 30 messages / jour"],
     cta: "Commencer gratuitement",
     action: "register",
   },

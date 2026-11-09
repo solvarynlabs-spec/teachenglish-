@@ -172,7 +172,7 @@ LECTURING = course(
                   ["x square", "x two"],
                   "« Squared » (participe) ; « cubed » pour la puissance 3, « to the power of n » ensuite."),
             ],
-            practice=("prononciation", "Comment lire à voix haute des équations et des unités courantes de ma discipline ?"),
+            practice=("speaking", "Comment lire à voix haute des équations et des unités courantes de ma discipline ?"),
         ),
         lesson(
             "closing-a-lecture",

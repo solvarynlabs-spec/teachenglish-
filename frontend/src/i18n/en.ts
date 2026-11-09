@@ -1180,6 +1180,20 @@ export const EN: Record<string, string> = {
   "Signalement introuvable.": "Report not found.",
   "Statut inconnu.": "Unknown status.",
   "Retour au site": "Back to the website",
+  "6 agents IA": "6 AI agents",
+  "explication, simulation de cours, quiz…": "explanations, teaching simulation, quizzes…",
+  "6 agents IA — 30 messages / jour": "6 AI agents — 30 messages / day",
+  "Coach oral : ouvrir un cours, répondre aux questions, présenter en conférence.": "Speaking coach: open a lecture, answer questions, present at a conference.",
+  "Grammaire, vocabulaire, faux amis, traductions et fiches de révision.": "Grammar, vocabulary, false friends, translations and revision sheets.",
+  "Préparer un cours ou un TD en anglais : plan, transitions, diapos.": "Prepare a lecture or tutorial in English: outline, transitions, slides.",
+  "Simulateur d’enseignement": "Teaching simulator",
+  "Un étudiant virtuel vous pose une question en cours ; l’IA évalue votre réponse.": "A virtual student asks you a question in class; the AI assesses your answer.",
+  "Abstract, article, soutenance de thèse et conférence internationale.": "Abstracts, papers, thesis defence and international conferences.",
+  "Exercices corrigés d’anglais académique, à votre niveau.": "Graded academic English exercises at your level.",
+  "Je fais un cours sur les algorithmes de tri en 2e année d’informatique. Pose-moi une question d’étudiant.": "I am teaching sorting algorithms to second-year computer science students. Ask me a student’s question.",
+  "Propose-moi une situation de cours dans ma discipline et commence.": "Suggest a classroom situation in my discipline and start.",
+  "Pose-moi une question difficile d’étudiant sur un concept de base de ma discipline.": "Ask me a difficult student question about a basic concept of my discipline.",
+  "Quel équivalent EN pour « travaux dirigés » et « soutenance de thèse » ?": "What are the English equivalents of “travaux dirigés” and “soutenance de thèse”?",
 };
 
 /** Textes avec une partie variable : $1, $2… reprennent les parties capturées. */

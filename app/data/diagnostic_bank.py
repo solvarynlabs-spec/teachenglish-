@@ -38,7 +38,7 @@ MODULE_MAP = {
     "speaking": {"agent": "speaking", "title": "Expression orale 3D", "minutes": 15},
     "amphi": {"agent": "enseignant", "title": "Séance amphi", "minutes": 12},
     "vocab": {"agent": "expliquer", "title": "Vocabulaire de discipline", "minutes": 10},
-    "interaction": {"agent": "speaking", "title": "Q&A orale 3D", "minutes": 15},
+    "interaction": {"agent": "simulateur", "title": "Simulateur d’enseignement", "minutes": 15},
     "recherche": {"agent": "recherche", "title": "Thèse & conférence", "minutes": 12},
 }
 

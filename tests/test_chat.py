@@ -120,3 +120,14 @@ def test_chat_stream_llm_failure_emits_error_without_saving(client, fake_llm):
     events = read_events(response)
     assert events[-1]["type"] == "error"
     assert get_messages("conv-2") == []
+
+
+def test_six_agents_and_legacy_aliases(client, fake_llm):
+    agents = {a["id"] for a in client.get("/api/agents").json()}
+    assert agents == {"speaking", "expliquer", "enseignant", "simulateur", "recherche", "quiz"}
+    # Old agent ids (links, saved preferences) are routed to the closest current agent.
+    reply = client.post("/api/chat", json={"agent_id": "prononciation", "message": "How do I say algorithm?"}).json()
+    assert reply["agent_id"] == "speaking"
+    client.post("/api/chat", json={"agent_id": "simulateur", "message": "Je fais un cours sur les graphes."})
+    system = fake_llm.calls[-1]["messages"][0]["content"]
+    assert "Teaching Simulator" in system and "Student:" in system

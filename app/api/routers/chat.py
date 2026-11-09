@@ -12,7 +12,7 @@ from app.data.terminology import resolve_domain
 from app.db import add_message, clear_conversation, conversation_owner, get_db, get_messages
 from app.models import User
 from app.schemas.chat import ChatRequest, ChatResponse
-from app.services.agents import AGENTS, AUDIENCES, DOMAINS, build_system_prompt
+from app.services.agents import AGENTS, AUDIENCES, DOMAINS, build_system_prompt, resolve_agent
 from app.services.llm import LLMClient, get_llm_client
 from app.services.organizations import terms_for_user
 from app.services.plans import guest_counter, guest_usage, quota_message, user_usage
@@ -73,7 +73,7 @@ def prepare_chat(
 ) -> ChatContext:
     """Validate the request, enforce the daily quota and build the message list sent to the LLM."""
     user_id = user.id if user else None
-    agent_id = request.agent_id.strip().lower()
+    agent_id = resolve_agent(request.agent_id)
     if agent_id not in AGENTS:
         raise HTTPException(status_code=400, detail="agent_id inconnu. Utilisez GET /api/agents.")
 
