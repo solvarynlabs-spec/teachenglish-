@@ -30,6 +30,7 @@ const ACTION_LABEL: Record<string, string> = {
   "report.review": "Signalement traité",
   "export.users": "Export des comptes",
   "export.activity": "Export de l’activité",
+  "announcement.send": "Annonce envoyée",
 };
 
 const STATUS_LABEL: Record<string, string> = { active: "Actif", suspended: "Suspendu" };
@@ -147,7 +148,7 @@ export function AdminPage() {
             ["disciplines", "Disciplines", false],
             ["ai", "IA et quotas", true],
             ["reports", "Signalements", false],
-            ["operations", "Erreurs et exports", true],
+            ["operations", "Annonces, erreurs et exports", true],
             ["audit", "Journal d’audit", true],
           ] as [Tab, string, boolean][]
         )

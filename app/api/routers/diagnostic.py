@@ -11,6 +11,7 @@ from app.core.config import get_settings
 from app.db import get_db
 from app.models import AIInteraction, DiagnosticAttempt, DiagnosticResult, User
 from app.services import diagnostic as engine
+from app.services.notifications import check_milestones
 from app.services.llm import LLMClient, get_llm_client
 
 router = APIRouter(prefix="/api/diagnostic")
@@ -63,6 +64,7 @@ def _finish(db: Session, attempt: DiagnosticAttempt, user: User | None) -> dict 
             )
             db.add(saved)
             db.flush()
+            check_milestones(db, user)
             attempt.result_id = saved.id
     if attempt.result_id:
         result["saved_id"] = attempt.result_id

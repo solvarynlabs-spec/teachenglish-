@@ -30,6 +30,8 @@ import type {
   InvitationPreview,
   DashboardData,
   LearningPath,
+  NotificationList,
+  NotificationPreferences,
   WritingResult,
   Option,
   OrgInvitation,
@@ -130,6 +132,14 @@ export const api = {
   reportAI: (report: { source: string; agent_id?: string; excerpt: string; reason: string; comment: string }) =>
     request<unknown>("/api/ai-reports", { method: "POST", body: report }),
   publicLimits: () => request<{ voice_max_seconds: number; correction_max_chars: number }>("/api/limits"),
+  notifications: () => request<NotificationList>("/api/notifications"),
+  readNotification: (id: number) => request<NotificationList>(`/api/notifications/${id}/read`, { method: "POST" }),
+  readAllNotifications: () => request<NotificationList>("/api/notifications/read-all", { method: "POST" }),
+  notificationPreferences: () => request<NotificationPreferences>("/api/me/notification-preferences"),
+  saveNotificationPreferences: (prefs: Record<string, boolean>) =>
+    request<NotificationPreferences>("/api/me/notification-preferences", { method: "PUT", body: prefs }),
+  sendAnnouncement: (announcement: { title: string; body: string; link: string; role?: string }) =>
+    request<{ sent: number }>("/api/admin/announcements", { method: "POST", body: announcement }),
   dashboard: () => request<DashboardData>("/api/me/dashboard"),
   correctWriting: (text: string, domain: string | null) =>
     request<WritingResult>("/api/writing/correct", { method: "POST", body: { text, domain } }),

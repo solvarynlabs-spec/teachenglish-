@@ -6,10 +6,11 @@ from sqlalchemy.orm import Session
 from app.api.deps import require_roles
 from app.data.courses import GROUPS, MODULES
 from app.db import get_db
-from app.models import User
+from app.models import CourseContent, User
 from app.services import content
 from app.services.agents import AGENTS
 from app.services.disciplines import all_domains
+from app.services.notifications import broadcast
 from app.services.roles import audit
 
 router = APIRouter(prefix="/api/admin/content")
@@ -80,11 +81,16 @@ def save_course(course_id: str, payload: CourseIn, user: User = Depends(editor),
 
 @router.post("/courses/{course_id}/publish")
 def publish_course(course_id: str, user: User = Depends(editor), db: Session = Depends(get_db, scope="function")):
+    before = content.detail(db, course_id) if db.get(CourseContent, course_id) else None
+    first_publication = before is not None and before["origin"] == "custom" and not (db.get(CourseContent, course_id).published)
     try:
         content.publish(db, course_id, user)
     except Exception as exc:  # noqa: BLE001
         _fail(exc)
     audit(db, user, "content.publish", "course", None, course=course_id)
+    if first_publication:
+        title = content.detail(db, course_id)["data"]["title"]
+        broadcast(db, "new_course", f"Nouveau cours : {title}", "Un nouveau cours vient d’être publié.", f"/cours/{course_id}", dedup=f"course:{course_id}")
     return content.detail(db, course_id)
 
 

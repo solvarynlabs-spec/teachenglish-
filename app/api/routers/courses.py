@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user, get_optional_user
 from app.data.courses import CATEGORY_OF, COURSES, COURSES_BY_ID, DOMAIN_GROUP, GROUPS, MODULES, find_lesson
 from app.db import get_db
+from app.services.notifications import check_milestones
 from app.models import LessonAttempt, LessonProgress, Profile, User
 
 router = APIRouter(prefix="/api/courses")
@@ -216,5 +217,6 @@ def submit_lesson(
             row.completed_at = datetime.now(timezone.utc)
         db.add(LessonAttempt(user_id=user.id, course_id=course_id, lesson_id=lesson_id, score=score, passed=passed))
         saved = True
+        check_milestones(db, user)
 
     return {"score": score, "passed": passed, "pass_score": PASS_SCORE, "saved": saved, "corrections": corrections}

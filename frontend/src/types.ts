@@ -550,3 +550,23 @@ export type AdminReport = {
 export type AdminReports = { counts: Record<string, number>; reasons: Option[]; reports: AdminReport[] };
 
 export type ServerError = { at: string; method: string; path: string; status: number; request_id: string; error: string | null };
+
+/* ---------- Notifications (cahier des charges §4.12) ---------- */
+
+export type NotificationItem = {
+  id: number;
+  kind: string;
+  kind_label: string;
+  title: string;
+  body: string;
+  link: string;
+  created_at: string;
+  read: boolean;
+};
+
+export type NotificationList = { unread: number; items: NotificationItem[] };
+
+export type NotificationPreferences = {
+  preferences: Record<string, boolean>;
+  kinds: { id: string; label: string; optional: boolean }[];
+};

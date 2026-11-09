@@ -16,6 +16,7 @@ from app.schemas.me import DiagnosticIn, DiagnosticOut, ProfileIn, ProfileOut, P
 from app.services.agents import AGENTS, AUDIENCES, DOMAINS, resolve_agent
 from app.services.auth import SESSION_COOKIE
 from app.services.dashboard import build_dashboard
+from app.services.notifications import check_milestones
 from app.services.plans import user_usage
 from app.services.privacy import OrgError, delete_account, export_user_data
 
@@ -143,6 +144,8 @@ def update_profile(payload: ProfileIn, user: User = Depends(get_current_user), d
 def add_diagnostic(payload: DiagnosticIn, user: User = Depends(get_current_user), db: Session = Depends(get_db, scope="function")):
     result = DiagnosticResult(user_id=user.id, **payload.model_dump())
     db.add(result)
+    db.flush()
+    check_milestones(db, user)
     db.flush()
     return diagnostic_out(result)
 

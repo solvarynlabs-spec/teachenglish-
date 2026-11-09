@@ -311,8 +311,63 @@ export function OperationsAdmin({ onError }: { onError: ErrorFn }) {
     api.adminErrors().then(setErrors, (e) => onError(message(e)));
   }, [onError]);
 
+  const [sent, setSent] = useState<number | null>(null);
+
+  async function announce(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setSent(null);
+    try {
+      const result = await api.sendAnnouncement({
+        title: String(data.get("title")),
+        body: String(data.get("body") || ""),
+        link: String(data.get("link") || ""),
+        role: String(data.get("role") || "") || undefined,
+      });
+      setSent(result.sent);
+      form.reset();
+    } catch (e) {
+      onError(message(e));
+    }
+  }
+
   return (
     <div className="admin-panel">
+      <section className="panel-card">
+        <h3>Annonce aux utilisateurs</h3>
+        <form className="form" onSubmit={announce}>
+          <label className="field">
+            Titre
+            <input className="input" name="title" required minLength={3} maxLength={160} placeholder="ex. Maintenance samedi de 8 h à 10 h" />
+          </label>
+          <label className="field">
+            Message <small>(facultatif)</small>
+            <textarea className="textarea" name="body" rows={2} maxLength={500} />
+          </label>
+          <div className="field-row">
+            <label className="field">
+              Lien vers une page <small>(facultatif, ex. /cours)</small>
+              <input className="input" name="link" maxLength={200} pattern="/.*" placeholder="/cours" />
+            </label>
+            <label className="field">
+              Destinataires
+              <select className="select" name="role" defaultValue="">
+                <option value="">Tous les comptes actifs</option>
+                <option value="learner">Apprenants</option>
+                <option value="instructor">Formateurs</option>
+                <option value="coordinator">Coordinateurs</option>
+              </select>
+            </label>
+          </div>
+          <div className="cta-row">
+            <button type="submit" className="btn btn-primary btn-sm">
+              <Icon name="bell" className="icon icon-sm" /> Envoyer l’annonce
+            </button>
+            {sent !== null && <span className="muted small">Annonce envoyée à {sent} compte(s).</span>}
+          </div>
+        </form>
+      </section>
       <section className="panel-card">
         <h3>Exports autorisés</h3>
         <p className="muted small">Chaque export est consigné dans le journal d’audit. Les fichiers ne contiennent ni conversations ni textes.</p>

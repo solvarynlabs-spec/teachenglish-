@@ -6,6 +6,7 @@ import { useApp } from "../state/AppContext";
 import { LogoMark, Wordmark } from "./Art";
 import { Icon, type IconName } from "./Icon";
 import { LangSwitch } from "./LangSwitch";
+import { NotificationBell } from "./NotificationBell";
 
 type NavItem = { to: string; label: string; icon: IconName };
 
@@ -206,6 +207,7 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
           <span>Retour au site</span>
         </Link>
         <LangSwitch />
+        <NotificationBell />
         <UserMenu />
       </div>
     </header>

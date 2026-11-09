@@ -61,7 +61,8 @@ class Profile(Base):
     objectives: Mapped[list | None] = mapped_column(JSON)
     learning_format: Mapped[str | None] = mapped_column(String(16))
     self_level: Mapped[str | None] = mapped_column(String(8))
-    show_achievements: Mapped[bool | None] = mapped_column(Boolean)  # badges du tableau de bord (activés par défaut)
+    show_achievements: Mapped[bool | None] = mapped_column(Boolean)
+    notification_prefs: Mapped[dict | None] = mapped_column(JSON)  # {type: bool} — notifications facultatives  # badges du tableau de bord (activés par défaut)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
     user: Mapped[User] = relationship(back_populates="profile")
@@ -332,3 +333,20 @@ class AIFeedbackReport(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     resolved_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+
+
+class Notification(Base):
+    """In-app notification or reminder (SRS §4.12). dedup_key prevents sending the same reminder twice."""
+
+    __tablename__ = "notifications"
+    __table_args__ = (UniqueConstraint("user_id", "dedup_key", name="uq_notifications_dedup"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(24))
+    title: Mapped[str] = mapped_column(String(160))
+    body: Mapped[str] = mapped_column(String(500), default="")
+    link: Mapped[str] = mapped_column(String(200), default="")
+    dedup_key: Mapped[str | None] = mapped_column(String(120))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ChangePassword, MyData, UsageMeter, VerifyBanner, formatDate } from "../components/AccountDialog";
 import { AcademicProfileFields, readAcademicFields } from "../components/AcademicProfileFields";
 import { AppShell } from "../components/AppShell";
+import { NotificationPreferences } from "../components/NotificationBell";
 import { api } from "../lib/api";
 import { initials } from "../lib/profile";
 import { useApp } from "../state/AppContext";
@@ -97,6 +98,14 @@ export function SettingsPage() {
               {saved && <span className="muted">Profil enregistré.</span>}
             </div>
           </form>
+        </section>
+
+        <section className="panel-card">
+          <div className="panel-card-head">
+            <h2>Notifications</h2>
+          </div>
+          <p className="muted small">Rappels et nouvelles affichés sous la cloche, en haut de l’écran.</p>
+          <NotificationPreferences />
         </section>
 
         <section className="panel-card">

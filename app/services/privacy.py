@@ -16,6 +16,7 @@ from app.models import (
     DirectMessage,
     EmailToken,
     LessonAttempt,
+    Notification,
     LessonProgress,
     Message,
     User,
@@ -40,6 +41,7 @@ def export_user_data(db: Session, user: User) -> dict:
         .where(or_(DirectMessage.sender_id == user.id, DirectMessage.recipient_id == user.id))
         .order_by(DirectMessage.id)
     ).all()
+    notes = db.scalars(select(Notification).where(Notification.user_id == user.id).order_by(Notification.id)).all()
     lesson_attempts = db.scalars(select(LessonAttempt).where(LessonAttempt.user_id == user.id).order_by(LessonAttempt.id)).all()
     interactions = db.scalars(select(AIInteraction).where(AIInteraction.user_id == user.id).order_by(AIInteraction.id)).all()
     events = db.scalars(select(CalendarEvent).where(CalendarEvent.user_id == user.id).order_by(CalendarEvent.starts_at)).all()
@@ -108,6 +110,10 @@ def export_user_data(db: Session, user: User) -> dict:
             }
             for m in direct
         ],
+        "notifications": [
+            {"kind": n.kind, "title": n.title, "body": n.body, "created_at": n.created_at, "read_at": n.read_at} for n in notes
+        ],
+        "notification_preferences": (profile.notification_prefs if profile else None) or {},
         "lesson_attempts": [
             {"course_id": a.course_id, "lesson_id": a.lesson_id, "score": a.score, "passed": a.passed, "created_at": a.created_at}
             for a in lesson_attempts
@@ -139,7 +145,7 @@ def delete_account(db: Session, user: User) -> None:
         remove_member(db, user.membership.organization, user.membership)
         db.expire(user, ["membership"])  # already deleted: do not cascade it a second time
     # Explicit deletes so the result does not depend on the database enforcing ON DELETE CASCADE.
-    for model in (Message, AIFeedbackReport, AIInteraction, LessonAttempt, DiagnosticResult, DiagnosticAttempt, EmailToken, UserSession, LessonProgress, CalendarEvent):
+    for model in (Message, Notification, AIFeedbackReport, AIInteraction, LessonAttempt, DiagnosticResult, DiagnosticAttempt, EmailToken, UserSession, LessonProgress, CalendarEvent):
         db.execute(delete(model).where(model.user_id == user.id))
     db.execute(delete(DirectMessage).where(or_(DirectMessage.sender_id == user.id, DirectMessage.recipient_id == user.id)))
     db.delete(user)
@@ -163,6 +169,9 @@ def purge_expired(db: Session, now: datetime | None = None) -> dict[str, int]:
         "sessions": db.execute(delete(UserSession).where(UserSession.expires_at < now)).rowcount,
         "email_tokens": db.execute(
             delete(EmailToken).where(or_(EmailToken.expires_at < now, EmailToken.used_at < token_cutoff))
+        ).rowcount,
+        "read_notifications": db.execute(
+            delete(Notification).where(Notification.read_at.is_not(None), Notification.created_at < attempt_cutoff)
         ).rowcount,
         "ai_interactions": db.execute(
             delete(AIInteraction).where(AIInteraction.created_at < attempt_cutoff)
