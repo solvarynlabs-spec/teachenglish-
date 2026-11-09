@@ -570,3 +570,37 @@ export type NotificationPreferences = {
   preferences: Record<string, boolean>;
   kinds: { id: string; label: string; optional: boolean }[];
 };
+
+/* ---------- Coordination de l'établissement (cahier des charges §3.5) ---------- */
+
+export type OrgProgram = {
+  id: number;
+  title: string;
+  description: string;
+  courses: { id: string; title: string; lessons: number }[];
+  due_date: string | null;
+  archived: boolean;
+  created_at: string;
+  progress?: { completed: number; total: number; done: boolean };
+};
+
+export type OrgReport = {
+  members: number;
+  active_members: number;
+  active_days: number;
+  tested_members: number;
+  level_distribution: Record<string, number> | null;
+  min_group: number;
+  lessons_completed: number;
+  lessons_per_member: number;
+  courses: { id: string; title: string; completed: number; in_progress: number }[];
+  programs: (OrgProgram & {
+    members_completed: number;
+    members_in_progress: number;
+    members_not_started: number;
+    completion_rate: number;
+  })[];
+  generated_at: string;
+};
+
+export type ProgramInput = { title: string; description: string; course_ids: string[]; due_date: string | null };

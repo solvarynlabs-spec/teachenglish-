@@ -2,13 +2,14 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { formatDate } from "../components/AccountDialog";
 import { Icon } from "../components/Icon";
+import { CoordinationPanel } from "../components/Coordination";
 import { tr } from "../i18n";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 import type { OrgInvitation, OrgMember, OrgTerm, Organization } from "../types";
 import { PanelPage, SignInRequired } from "./AccountPages";
 
-type Tab = "members" | "invitations" | "glossary" | "settings";
+type Tab = "coordination" | "members" | "invitations" | "glossary" | "settings";
 
 function errorText(e: unknown, fallback: string) {
   return e instanceof Error ? e.message : fallback;
@@ -423,7 +424,7 @@ function Settings({ org, onChange }: { org: Organization; onChange: () => void }
 export function OrganizationPage() {
   const { user, ready } = useApp();
   const [org, setOrg] = useState<Organization | null | undefined>(undefined);
-  const [tab, setTab] = useState<Tab>("members");
+  const [tab, setTab] = useState<Tab>("coordination");
   const [error, setError] = useState("");
 
   const load = useCallback(() => {
@@ -461,14 +462,18 @@ export function OrganizationPage() {
     );
 
   const isAdmin = org.role === "admin";
-  const tabs: [Tab, string][] = isAdmin
-    ? [
-        ["members", "Membres"],
-        ["invitations", "Invitations"],
-        ["glossary", "Glossaire"],
-        ["settings", "Paramètres"],
-      ]
-    : [["glossary", "Glossaire"]];
+  const isCoordinator = isAdmin || user.role === "coordinator";
+  const tabs: [Tab, string][] = [
+    ...(isCoordinator ? ([["coordination", "Pilotage"]] as [Tab, string][]) : []),
+    ...(isAdmin
+      ? ([
+          ["members", "Membres"],
+          ["invitations", "Invitations"],
+        ] as [Tab, string][])
+      : []),
+    ["glossary", "Glossaire"],
+    ...(isAdmin ? ([["settings", "Paramètres"]] as [Tab, string][]) : []),
+  ];
   const current = tabs.some(([id]) => id === tab) ? tab : tabs[0][0];
 
   return (
@@ -486,7 +491,7 @@ export function OrganizationPage() {
               <Icon name="users" className="icon icon-sm" /> {org.members} / {org.seats} places
             </span>
             <span className="hero-chip">
-              <Icon name="shield" className="icon icon-sm" /> {isAdmin ? "Administrateur" : "Membre"}
+              <Icon name="shield" className="icon icon-sm" /> {isAdmin ? "Administrateur" : isCoordinator ? "Coordinateur" : "Membre"}
             </span>
           </div>
           <div className="cta-row">
@@ -514,6 +519,7 @@ export function OrganizationPage() {
         ))}
       </div>
       <div role="tabpanel">
+        {current === "coordination" && <CoordinationPanel />}
         {current === "members" && <Members me={user.id} />}
         {current === "invitations" && <Invitations />}
         {current === "glossary" && <Glossary canEdit={isAdmin} />}

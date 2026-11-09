@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.services import content, disciplines
 from app.api.deps import fresh_state
-from app.api.routers import admin, admin_content, admin_platform, auth, calendar, catalog, chat, contact, courses, diagnostic, health, me, messages, notifications, organizations, path, terms, writing
+from app.api.routers import admin, admin_content, admin_platform, auth, calendar, catalog, chat, contact, coordination, courses, diagnostic, health, me, messages, notifications, organizations, path, terms, writing
 from app.core.config import get_settings
 from app.core.observability import RequestContextMiddleware, configure_logging
 from app.db import init_db, session_scope
@@ -68,7 +68,7 @@ def create_app() -> FastAPI:
     app.mount("/static", StaticFiles(directory=settings.static_dir), name="static")
 
     app.include_router(health.probes)
-    for module in (health, catalog, terms, chat, auth, me, diagnostic, organizations, admin, contact, courses, messages, calendar, path, writing, admin_content, admin_platform, notifications):
+    for module in (health, catalog, terms, chat, auth, me, diagnostic, organizations, admin, contact, courses, messages, calendar, path, writing, admin_content, admin_platform, notifications, coordination):
         app.include_router(module.router, dependencies=[Depends(fresh_state)])
 
     legacy_index = settings.static_dir / "index.html"

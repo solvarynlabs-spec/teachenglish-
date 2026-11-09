@@ -287,3 +287,96 @@ h4 {
   display: grid;
   gap: var(--sp-2);
 }
+
+/* ---------- Pilotage de l'établissement (coordinateurs) ---------- */
+
+.coordination {
+  display: grid;
+  gap: var(--sp-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.coord-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: var(--sp-4);
+}
+
+.coordination h3 {
+  font-size: var(--fs-md);
+  color: var(--primary);
+  margin-bottom: var(--sp-2);
+}
+
+.level-bars {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.level-bars li {
+  display: grid;
+  grid-template-columns: 32px 1fr 32px;
+  gap: var(--sp-2);
+  align-items: center;
+  font-size: var(--fs-sm);
+}
+
+.level-bars strong {
+  text-align: right;
+}
+
+.program-list {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.program-list > li {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--primary);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.program-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.program-bar {
+  display: flex;
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--bg-2);
+}
+
+.program-bar .done {
+  background: var(--success);
+}
+
+.program-bar .doing {
+  background: var(--primary);
+}
+
+.program-bar .todo {
+  background: var(--line-strong);
+}
+
+.program-form {
+  margin-bottom: var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+}

@@ -30,6 +30,9 @@ import type {
   InvitationPreview,
   DashboardData,
   LearningPath,
+  OrgProgram,
+  OrgReport,
+  ProgramInput,
   NotificationList,
   NotificationPreferences,
   WritingResult,
@@ -140,6 +143,13 @@ export const api = {
     request<NotificationPreferences>("/api/me/notification-preferences", { method: "PUT", body: prefs }),
   sendAnnouncement: (announcement: { title: string; body: string; link: string; role?: string }) =>
     request<{ sent: number }>("/api/admin/announcements", { method: "POST", body: announcement }),
+  orgPrograms: () => request<{ programs: OrgProgram[]; can_manage: boolean }>("/api/org/programs"),
+  createProgram: (program: ProgramInput) => request<OrgProgram>("/api/org/programs", { method: "POST", body: program }),
+  updateProgram: (id: number, program: ProgramInput) => request<OrgProgram>(`/api/org/programs/${id}`, { method: "PUT", body: program }),
+  archiveProgram: (id: number) => request<null>(`/api/org/programs/${id}`, { method: "DELETE" }),
+  orgReport: () => request<OrgReport>("/api/org/report"),
+  inviteByEmail: (emails: string[], message: string) =>
+    request<{ sent: string[]; already_members: string[] }>("/api/org/invite-emails", { method: "POST", body: { emails, message } }),
   dashboard: () => request<DashboardData>("/api/me/dashboard"),
   correctWriting: (text: string, domain: string | null) =>
     request<WritingResult>("/api/writing/correct", { method: "POST", body: { text, domain } }),

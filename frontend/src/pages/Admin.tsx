@@ -31,6 +31,10 @@ const ACTION_LABEL: Record<string, string> = {
   "export.users": "Export des comptes",
   "export.activity": "Export de l’activité",
   "announcement.send": "Annonce envoyée",
+  "program.create": "Programme créé",
+  "program.archive": "Programme archivé",
+  "export.org_report": "Rapport d’établissement exporté",
+  "org.invite_emails": "Invitations envoyées par e-mail",
 };
 
 const STATUS_LABEL: Record<string, string> = { active: "Actif", suspended: "Suspendu" };

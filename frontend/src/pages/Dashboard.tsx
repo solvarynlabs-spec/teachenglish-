@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { formatDate } from "../components/AccountDialog";
 import { AppShell } from "../components/AppShell";
 import { LearningPathView } from "../components/LearningPath";
+import { MyPrograms } from "../components/Coordination";
 import { Achievements, ActivityHistory, RecentExercises, SkillIndicators } from "../components/DashboardSections";
 import { Icon, type IconName } from "../components/Icon";
 import { AGENT_ICONS } from "../data/agents";
@@ -377,6 +378,7 @@ export function DashboardPage() {
             )}
           </section>
 
+          {user && <MyPrograms />}
           {board && (
             <>
               <section className="panel-card">
