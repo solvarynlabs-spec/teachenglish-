@@ -4,7 +4,7 @@
 set -euo pipefail
 
 : "${DOMAIN:?Définissez DOMAIN (ex. teachinenglish.mon-domaine.dz)}"
-: "${ACME_EMAIL:?Définissez ACME_EMAIL (e-mail pour Let's Encrypt)}"
+: "${ACME_EMAIL:?Définissez ACME_EMAIL (e-mail pour les certificats HTTPS)}"
 REPO="${REPO:-https://github.com/solvarynlabs-spec/teachenglish-.git}"
 DIR="${DIR:-$HOME/teachinenglish}"
 MODEL="${MODEL:-qwen2.5:7b}"
