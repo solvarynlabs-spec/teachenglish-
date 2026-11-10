@@ -279,6 +279,59 @@ function MemberPanel() {
 
 const STAY_ON = ["/rejoindre/", "/admin", "/formation", "/tableau-de-bord", "/mon-universite", "/parametres", "/outils-ia", "/bibliotheque", "/test-de-niveau"];
 
+/** Logo « G » de Google (couleurs officielles), pour le bouton de connexion. */
+function GoogleLogo() {
+  return (
+    <svg className="google-logo" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5Z" />
+      <path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2Z" />
+      <path fill="#FBBC05" d="M10.6 28.6A14.6 14.6 0 0 1 9.5 24c0-1.6.3-3.2.8-4.6l-7.9-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l8-6.2Z" />
+      <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-8 6.2C6.6 42.6 14.6 48 24 48Z" />
+    </svg>
+  );
+}
+
+/** « Continuer avec Google » : affiché seulement si la connexion Google est configurée sur le serveur. */
+function GoogleButton({ register }: { register: boolean }) {
+  const location = useLocation();
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    api.authProviders().then((p) => setEnabled(p.google), () => setEnabled(false));
+  }, []);
+  if (!enabled) return null;
+  const stay = STAY_ON.some((prefix) => location.pathname.startsWith(prefix));
+  const next = stay ? location.pathname + location.search : "/tableau-de-bord";
+  return (
+    <div className="google-signin">
+      <a className="btn google-btn" href={`/api/auth/google/start?next=${encodeURIComponent(next)}`}>
+        <GoogleLogo /> Continuer avec Google
+      </a>
+      {register && (
+        <p className="account-note">
+          En continuant avec Google, vous acceptez les{" "}
+          <Link to="/conditions" target="_blank" rel="noopener">
+            conditions d’utilisation
+          </Link>{" "}
+          et la{" "}
+          <Link to="/confidentialite" target="_blank" rel="noopener">
+            politique de confidentialité
+          </Link>
+          .
+        </p>
+      )}
+      <p className="google-or">
+        <span>ou avec votre e-mail</span>
+      </p>
+    </div>
+  );
+}
+
+const GOOGLE_ERRORS: Record<string, string> = {
+  erreur: "La connexion avec Google a échoué. Réessayez ou utilisez votre e-mail.",
+  annule: "Connexion avec Google annulée.",
+  suspendu: "Ce compte est suspendu. Contactez l’administration de la plateforme.",
+};
+
 function GuestPanel({ onError }: { onError: (message: string) => void }) {
   const { signIn, signUp, setAccountOpen, accountTab } = useApp();
   const navigate = useNavigate();
@@ -338,6 +391,7 @@ function GuestPanel({ onError }: { onError: (message: string) => void }) {
         </div>
       )}
 
+      {tab !== "forgot" && <GoogleButton register={tab === "register"} />}
       <form className="form account-form" onSubmit={submit} key={tab}>
         {tab === "register" && (
           <label className="field">
@@ -411,12 +465,26 @@ export function AccountDialog() {
   const { accountOpen, setAccountOpen, user } = useApp();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState("");
+  const pendingError = useRef("");
+
+  // Retour d'une connexion Google refusée : « /?google=erreur » → message dans la fenêtre de connexion.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const reason = params.get("google");
+    if (!reason) return;
+    params.delete("google");
+    const query = params.toString();
+    window.history.replaceState(null, "", window.location.pathname + (query ? `?${query}` : ""));
+    pendingError.current = GOOGLE_ERRORS[reason] ?? GOOGLE_ERRORS.erreur;
+    setAccountOpen(true);
+  }, [setAccountOpen]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (accountOpen && !dialog.open) {
-      setError("");
+      setError(pendingError.current);
+      pendingError.current = "";
       dialog.showModal();
     } else if (!accountOpen && dialog.open) {
       dialog.close();

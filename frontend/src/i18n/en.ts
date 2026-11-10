@@ -1393,6 +1393,19 @@ export const EN: Record<string, string> = {
   "Plan de présentation, phrases clés et questions du public : l’agent Recherche & publication vous accompagne.": "Talk outline, key phrases and audience questions: the Research & publication agent helps you.",
   "Essayer l’outil": "Try the tool",
   "Votre discipline": "Your subject",
+  "Continuer avec Google": "Continue with Google",
+  "ou avec votre e-mail": "or with your e-mail",
+  "En continuant avec Google, vous acceptez les": "By continuing with Google, you accept the",
+  "La connexion avec Google a échoué. Réessayez ou utilisez votre e-mail.": "Google sign-in failed. Try again or use your e-mail.",
+  "Connexion avec Google annulée.": "Google sign-in cancelled.",
+  "Aujourd’hui, entraînez-vous pour": "Today, practise to",
+  "enseigner en amphi": "lecture in a lecture hall",
+  "publier vos recherches": "publish your research",
+  "présenter en conférence": "present at conferences",
+  "animer vos TD": "run your tutorials",
+  "Continuer mon parcours": "Continue my path",
+  "À mesurer": "To be measured",
+  "Série": "Streak",
 };
 
 /** Textes avec une partie variable : $1, $2… reprennent les parties capturées. */

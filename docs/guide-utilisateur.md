@@ -11,6 +11,9 @@ Pour les apprenants : enseignants, enseignants-chercheurs, doctorants et étudia
 4. Complétez votre **profil** (`/profil`) : catégorie (enseignant, chercheur, doctorant, étudiant), discipline,
    établissement, objectifs, format préféré.
 
+Vous pouvez aussi cliquer sur **Continuer avec Google** : votre compte est créé avec votre adresse Gmail,
+sans mot de passe à retenir.
+
 Sans compte, vous pouvez essayer la plateforme en **invité** (nombre de messages limité, rien n’est conservé sur un
 autre appareil). À la création du compte, le profil invité est rattaché à votre compte.
 

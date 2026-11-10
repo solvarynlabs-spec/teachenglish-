@@ -107,6 +107,7 @@ export const api = {
   termsAll: (q = "") =>
     request<{ count: number; terms: Term[] }>(`/api/terms/all?${new URLSearchParams(q.trim() ? { q: q.trim() } : {})}`),
   me: () => request<User>("/api/auth/me"),
+  authProviders: () => request<{ google: boolean }>("/api/auth/providers"),
   contentMeta: () => request<ContentMeta>("/api/admin/content/meta"),
   contentCourses: () => request<ContentSummary[]>("/api/admin/content/courses"),
   contentCourse: (id: string) => request<ContentDetail>(`/api/admin/content/courses/${encodeURIComponent(id)}`),

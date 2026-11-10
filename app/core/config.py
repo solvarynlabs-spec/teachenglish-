@@ -47,6 +47,9 @@ class Settings:
     # Logging: "text" or "json"
     log_format: str
     log_level: str
+    # Connexion avec Google (OAuth) : désactivée tant que l'identifiant et le secret ne sont pas définis
+    google_client_id: str | None = None
+    google_client_secret: str | None = None
 
 
 def _resolve_path(value: str) -> Path:
@@ -89,4 +92,6 @@ def get_settings() -> Settings:
         purge_interval_hours=float(os.getenv("TIE_PURGE_INTERVAL_HOURS", "24")),
         log_format=os.getenv("TIE_LOG_FORMAT", "text").lower(),
         log_level=os.getenv("TIE_LOG_LEVEL", "INFO").upper(),
+        google_client_id=os.getenv("TIE_GOOGLE_CLIENT_ID") or None,
+        google_client_secret=os.getenv("TIE_GOOGLE_CLIENT_SECRET") or None,
     )

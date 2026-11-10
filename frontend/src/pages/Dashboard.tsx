@@ -8,6 +8,7 @@ import { Achievements, ActivityHistory, RecentExercises, SkillIndicators } from 
 import { AgentIcon, Icon, type IconName } from "../components/Icon";
 import { themeOf } from "../data/agentThemes";
 import { PromoBanner } from "../components/Promo";
+import { DashHero } from "../components/DashHero";
 import { api } from "../lib/api";
 import { initials } from "../lib/profile";
 import { useApp } from "../state/AppContext";
@@ -153,7 +154,6 @@ export function DashboardPage() {
 
   const diag = profile?.diagnostic;
   const name = user?.display_name || profile?.name || "";
-  const firstName = name ? name : "et bienvenue";
   const discipline = domainLabel(profile?.domain) || "Votre discipline";
   const target = nextLevel(diag?.cefr);
   const favorites = progress
@@ -173,38 +173,14 @@ export function DashboardPage() {
     <AppShell>
       <div className="dash-grid">
         <div className="dash-main">
-          <section className="dash-hero">
-            <div className="dash-hero-copy">
-              <p className="dash-hello">Bonjour {firstName} 👋</p>
-              <p className="dash-sub">Ravi de vous revoir sur TeachInEnglish.</p>
-              <h1>
-                Votre parcours en <span>anglais académique</span>
-                <br />
-                continue ici.
-              </h1>
-              <p className="dash-lead">Apprenez, progressez, publiez… et ouvrez-vous sur le monde.</p>
-              <div className="cta-row">
-                <span className="btn btn-primary btn-sm dash-tag">
-                  <Icon name="grad" className="icon icon-sm" /> {discipline}
-                </span>
-                <Link to="/profil" className="btn btn-sm dash-outline">
-                  Changer de spécialité
-                </Link>
-              </div>
-            </div>
-            <div className="dash-hero-art" aria-hidden="true">
-              <img className="dash-photo" src="/static/img/campus/amphi-medea.jpg" alt="" decoding="async" />
-              <p className="dash-quote">
-                “Better English,
-                <br />
-                more opportunities,
-                <br />
-                for a stronger
-                <br />
-                Algerian academia.”
-              </p>
-            </div>
-          </section>
+          <DashHero
+            name={user?.display_name || profile?.name || ""}
+            discipline={discipline}
+            level={diag?.cefr}
+            score={diag?.score}
+            lessons={board ? { done: board.lessons.completed, total: board.lessons.total } : courseStats ? { done: courseStats.done, total: courseStats.total } : undefined}
+            streak={board?.activity.streak}
+          />
 
           <section className="stat-grid" aria-label="Résumé">
             <StatCard icon="gauge" title="Mon niveau" to="/test-de-niveau">

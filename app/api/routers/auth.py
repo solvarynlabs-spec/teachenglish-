@@ -1,6 +1,10 @@
 from datetime import datetime, timezone
 
+import logging
+import urllib.parse
+
 from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, HTTPException, Response
+from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -31,10 +35,12 @@ from app.services.auth import (
     login_limiter,
     set_password,
 )
-from app.services.roles import is_active
+from app.services import google_auth
+from app.services.roles import audit, is_active
 from app.services.email import reset_email, send_email, verification_email
 
 router = APIRouter(prefix="/api/auth")
+logger = logging.getLogger("teachinenglish.auth")
 
 
 def user_out(user: User) -> UserOut:
@@ -116,6 +122,70 @@ def logout(
 @router.get("/me", response_model=UserOut)
 def me(user: User = Depends(get_current_user)):
     return user_out(user)
+
+
+# ---------- Connexion avec Google ----------
+
+
+@router.get("/providers")
+def providers():
+    """Méthodes de connexion disponibles (le bouton Google n'apparaît que si Google est configuré)."""
+    return {"google": google_auth.is_configured()}
+
+
+@router.get("/google/start")
+def google_start(next: str | None = None):
+    if not google_auth.is_configured():
+        raise HTTPException(status_code=404, detail="La connexion avec Google n’est pas activée.")
+    state = google_auth.new_state()
+    response = RedirectResponse(google_auth.authorization_url(state), status_code=302)
+    response.set_cookie(
+        google_auth.STATE_COOKIE,
+        urllib.parse.urlencode({"state": state, "next": google_auth.safe_next(next)}),
+        max_age=600,
+        httponly=True,
+        secure=get_settings().cookie_secure,
+        samesite="lax",
+        path="/api/auth/google",
+    )
+    return response
+
+
+def _google_failure(reason: str) -> RedirectResponse:
+    response = RedirectResponse(f"/?google={reason}", status_code=302)
+    response.delete_cookie(google_auth.STATE_COOKIE, path="/api/auth/google")
+    return response
+
+
+@router.get("/google/callback")
+def google_callback(
+    code: str | None = None,
+    state: str | None = None,
+    error: str | None = None,
+    db: Session = Depends(get_db, scope="function"),
+    saved: str | None = Cookie(default=None, alias=google_auth.STATE_COOKIE),
+):
+    if not google_auth.is_configured():
+        raise HTTPException(status_code=404, detail="La connexion avec Google n’est pas activée.")
+    if error:
+        return _google_failure("annule")
+    expected = dict(urllib.parse.parse_qsl(saved or ""))
+    if not code or not state or not expected.get("state") or state != expected["state"]:
+        return _google_failure("erreur")
+    try:
+        identity = google_auth.identity_from_tokens(google_auth.exchange_code(code))
+    except google_auth.GoogleAuthError as exc:
+        logger.warning("Connexion Google refusée : %s", exc)
+        return _google_failure("erreur")
+    user, created = google_auth.user_for_identity(db, identity)
+    if not is_active(user):
+        return _google_failure("suspendu")
+    if created:
+        audit(db, user, "user.register_google", "user", user.id)
+    response = RedirectResponse(google_auth.safe_next(expected.get("next")), status_code=302)
+    _set_session_cookie(response, create_session(db, user))
+    response.delete_cookie(google_auth.STATE_COOKIE, path="/api/auth/google")
+    return response
 
 
 # ---------- Vérification de l'adresse e-mail ----------

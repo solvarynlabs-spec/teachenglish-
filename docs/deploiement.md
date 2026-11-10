@@ -56,6 +56,7 @@ docker compose --env-file .env.production exec app python -m app.cli make-admin 
 | `TIE_PUBLIC_URL` | adresse utilisée dans les liens des e-mails |
 | `TIE_SMTP_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `_FROM`, `_STARTTLS`, `_SSL` | envoi des e-mails ; sans `TIE_SMTP_HOST`, les e-mails sont écrits dans le journal |
 | `TIE_CONTACT_EMAIL` | destinataire du formulaire de contact |
+| `TIE_GOOGLE_CLIENT_ID`, `TIE_GOOGLE_CLIENT_SECRET` | connexion avec Google (voir §4 bis) |
 | `TIE_COOKIE_SECURE` | `true` derrière HTTPS |
 | `TIE_SESSION_DAYS` | durée des sessions (30 jours) |
 | `TIE_GUEST_DAILY_MESSAGES` | messages par jour pour un invité |
@@ -63,6 +64,25 @@ docker compose --env-file .env.production exec app python -m app.cli make-admin 
 | `TIE_LOG_LEVEL`, `TIE_LOG_FORMAT` | niveau des journaux ; `json` en production |
 
 Ne versionnez jamais `.env` ni `.env.production` remplis.
+
+## 4 bis. Connexion avec Google
+
+Le bouton « Continuer avec Google » n’apparaît que si `TIE_GOOGLE_CLIENT_ID` et `TIE_GOOGLE_CLIENT_SECRET` sont définis.
+
+1. Ouvrez [Google Cloud Console](https://console.cloud.google.com/) et créez (ou choisissez) un projet.
+2. **API et services > Écran de consentement OAuth** : type « Externe », nom de l’application, e-mail d’assistance,
+   domaine autorisé (`mon-domaine.dz`), liens vers `/confidentialite` et `/conditions`. Portées : `openid`, `email`,
+   `profile`. Publiez l’application (sinon seuls les « utilisateurs test » ajoutés peuvent se connecter).
+3. **Identifiants > Créer des identifiants > ID client OAuth** : type « Application Web ».
+   URI de redirection autorisés :
+   - production : `https://<DOMAIN>/api/auth/google/callback`
+   - développement : `http://localhost:5173/api/auth/google/callback` (avec `TIE_PUBLIC_URL=http://localhost:5173`)
+4. Copiez l’ID client et le code secret dans `TIE_GOOGLE_CLIENT_ID` et `TIE_GOOGLE_CLIENT_SECRET`, puis redémarrez.
+
+Fonctionnement : le serveur échange le code de Google contre un jeton d’identité, vérifie l’émetteur, le destinataire,
+l’expiration et que l’adresse e-mail est confirmée par Google. Une adresse déjà inscrite se connecte à son compte
+existant ; sinon un compte est créé (adresse confirmée, conditions acceptées au clic). Google n’accepte pas une
+adresse IP du réseau local comme URI de redirection : testez sur `localhost` ou sur le domaine en HTTPS.
 
 ## 5. Sauvegarde et restauration
 
