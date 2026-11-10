@@ -1,8 +1,8 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AppShell, PageHeader } from "../components/AppShell";
-import { Icon } from "../components/Icon";
-import { AGENT_ICONS, promptForTerm } from "../data/agents";
+import { AgentIcon, Icon } from "../components/Icon";
+import { promptForTerm } from "../data/agents";
 import { themeOf } from "../data/agentThemes";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
@@ -27,30 +27,30 @@ export function ToolsPage() {
         title="Outils IA"
         subtitle="Six assistants spécialisés en anglais pédagogique et académique, adaptés à votre discipline, et un correcteur de texte."
       />
-      <div className="tool-cards">
+      <div className="tool-tiles">
         {catalog.agents.map((agent) => {
           const theme = themeOf(agent.id);
           return (
             <button
               key={agent.id}
               type="button"
-              className="tool-card"
+              className="tool-tile"
               style={{ "--agent": theme.accent, "--agent-soft": theme.soft } as CSSProperties}
               onClick={() => open(agent.id)}
             >
-              <span className="tool-card-photo">
+              <span className="tool-tile-photo">
                 <img src={theme.photo} alt="" loading="lazy" decoding="async" />
                 <span className="studio-kicker">{theme.kicker}</span>
               </span>
-              <span className="tool-card-body">
+              <span className="tool-tile-body">
                 <strong>
                   <span className="agent-icon" aria-hidden="true">
-                    {AGENT_ICONS[agent.id] ?? "✦"}
+                    <AgentIcon id={agent.id} className="icon icon-sm" />
                   </span>
                   {agent.name}
                 </strong>
                 <span className="muted">{theme.tagline}</span>
-                <span className="tool-card-cta">
+                <span className="tool-tile-cta">
                   Ouvrir l’outil <Icon name="arrowRight" className="icon icon-sm" />
                 </span>
               </span>
@@ -59,15 +59,15 @@ export function ToolsPage() {
         })}
         <button
           type="button"
-          className="tool-card tool-card-wide"
+          className="tool-tile tool-tile-wide"
           style={{ "--agent": "#0f6b5c", "--agent-soft": "#e6f3f0" } as CSSProperties}
           onClick={() => navigate("/correction")}
         >
-          <span className="tool-card-photo">
+          <span className="tool-tile-photo">
             <img src="/static/img/outils/correction.jpg" alt="" loading="lazy" decoding="async" />
             <span className="studio-kicker">Écrit académique</span>
           </span>
-          <span className="tool-card-body">
+          <span className="tool-tile-body">
             <strong>
               <span className="agent-icon" aria-hidden="true">
                 <Icon name="pen" className="icon icon-sm" />
@@ -77,7 +77,7 @@ export function ToolsPage() {
             <span className="muted">
               Collez un abstract, un paragraphe ou un e-mail : chaque correction est expliquée, vous l’acceptez ou la refusez.
             </span>
-            <span className="tool-card-cta">
+            <span className="tool-tile-cta">
               Corriger un texte <Icon name="arrowRight" className="icon icon-sm" />
             </span>
           </span>

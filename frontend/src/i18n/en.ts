@@ -1377,6 +1377,22 @@ export const EN: Record<string, string> = {
   "Lisez chaque correction expliquée": "Read each explained correction",
   "Acceptez, refusez, puis copiez le texte final": "Accept, reject, then copy the final text",
   "Tungsten · domaine public": "Tungsten · public domain",
+  "Offre établissement": "Institution plan",
+  "Toute votre université en anglais académique": "Your whole university in academic English",
+  "Parcours pour les enseignants": "Learning paths for teaching staff",
+  "Rapports de progression": "Progress reports",
+  "Glossaire de l’établissement": "Institution glossary",
+  "Découvrir l’offre": "Discover the plan",
+  "Commencez ici": "Start here",
+  "Connaissez votre niveau d’anglais académique": "Find out your academic English level",
+  "Le test adaptatif mesure votre compréhension, votre vocabulaire et votre grammaire, puis construit votre parcours.": "The adaptive test measures your comprehension, vocabulary and grammar, then builds your learning path.",
+  "Passer le test de niveau": "Take the level test",
+  "Gardez votre progression sur tous vos appareils": "Keep your progress on all your devices",
+  "Créez votre compte pour enregistrer vos cours, vos résultats et vos conversations avec les agents IA.": "Create your account to save your courses, results and conversations with the AI agents.",
+  "Préparez votre prochaine conférence internationale": "Prepare your next international conference",
+  "Plan de présentation, phrases clés et questions du public : l’agent Recherche & publication vous accompagne.": "Talk outline, key phrases and audience questions: the Research & publication agent helps you.",
+  "Essayer l’outil": "Try the tool",
+  "Votre discipline": "Your subject",
 };
 
 /** Textes avec une partie variable : $1, $2… reprennent les parties capturées. */

@@ -1,3 +1,5 @@
+import { AGENT_ICONS } from "../data/agents";
+
 /** Icônes au trait (24×24, stroke = currentColor). */
 const PATHS = {
   mic: "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z M19 11a7 7 0 0 1-14 0 M12 18v3",
@@ -44,9 +46,23 @@ const PATHS = {
   cog: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M12 2v3 M12 19v3 M4.9 4.9l2.1 2.1 M17 17l2.1 2.1 M2 12h3 M19 12h3 M4.9 19.1 7 17 M17 7l2.1-2.1",
   stetho: "M5 3v5a5 5 0 0 0 10 0V3 M10 13v2a5 5 0 0 0 10 0v-1 M20 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
   refresh: "M21 12a9 9 0 1 1-2.6-6.4L21 8 M21 3v5h-5",
+  bulb: "M9 18h6 M10 21h4 M12 3a6 6 0 0 0-3.6 10.8c.6.5.6 1.1.6 1.7V16h6v-.5c0-.6 0-1.2.6-1.7A6 6 0 0 0 12 3Z",
+  presentation: "M2 4h20 M4 4v11h16V4 M12 15v3 M8 21l4-3 4 3 M7.5 11l3-3 2.5 2.5L16.5 7",
+  chat: "M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.3A8.4 8.4 0 1 1 21 11.5Z M8.5 11.5h.01 M12.5 11.5h.01 M16.5 11.5h.01",
+  checkSquare: "M4 4h16v16H4z M8 12l3 3 5-6",
+  gauge: "M3.5 17a9 9 0 1 1 17 0 M12 14l4.5-5 M12 15.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z",
+  bookOpen: "M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z",
+  bolt: "M13 2 4 14h7l-1 8 9-12h-7l1-8Z",
+  flame: "M12 22a7 7 0 0 0 7-7c0-4-3-6.5-4-10-2 2-3 4-3 6-1-1-1.5-2-1.5-3.5C8 9.5 5 12 5 15a7 7 0 0 0 7 7Z",
+  megaphone: "M3 10v4a1 1 0 0 0 1 1h3l7 4V5L7 9H4a1 1 0 0 0-1 1Z M17.5 8.5a5 5 0 0 1 0 7 M7 15l1.5 6h3L10 15.5",
 } as const;
 
 export type IconName = keyof typeof PATHS;
+
+/** Icône d’un agent IA (voir data/agents.ts). */
+export function AgentIcon({ id, className = "icon" }: { id: string; className?: string }) {
+  return <Icon name={AGENT_ICONS[id] ?? "sparkle"} className={className} />;
+}
 
 export function Icon({ name, className = "icon", label }: { name: IconName; className?: string; label?: string }) {
   return (

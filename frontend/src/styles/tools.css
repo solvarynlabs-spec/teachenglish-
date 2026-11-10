@@ -368,13 +368,13 @@
 
 /* ---------- Page « Outils IA » : cartes photo ---------- */
 
-.tool-cards {
+.tool-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: var(--sp-4);
 }
 
-.tool-card {
+.tool-tile {
   display: grid;
   grid-template-rows: 150px 1fr;
   overflow: hidden;
@@ -390,35 +390,35 @@
   transition: transform var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
 }
 
-.tool-card:hover {
+.tool-tile:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-2);
 }
 
-.tool-card:focus-visible {
+.tool-tile:focus-visible {
   outline: 3px solid var(--agent);
   outline-offset: 2px;
 }
 
-.tool-card-photo {
+.tool-tile-photo {
   position: relative;
   overflow: hidden;
 }
 
-.tool-card-photo img {
+.tool-tile-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.tool-card-photo::after {
+.tool-tile-photo::after {
   content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--agent) 85%, #000) 100%);
 }
 
-.tool-card-photo .studio-kicker {
+.tool-tile-photo .studio-kicker {
   position: absolute;
   left: var(--sp-4);
   bottom: var(--sp-3);
@@ -426,7 +426,7 @@
   color: #fff;
 }
 
-.tool-card-body {
+.tool-tile-body {
   display: grid;
   align-content: start;
   gap: var(--sp-2);
@@ -434,7 +434,7 @@
   border-top: 4px solid var(--agent);
 }
 
-.tool-card-body strong {
+.tool-tile-body strong {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
@@ -442,7 +442,7 @@
   color: var(--agent);
 }
 
-.tool-card-body .agent-icon {
+.tool-tile-body .agent-icon {
   width: 30px;
   height: 30px;
   border-color: transparent;
@@ -450,7 +450,7 @@
   color: var(--agent);
 }
 
-.tool-card-cta {
+.tool-tile-cta {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -460,7 +460,7 @@
   color: var(--agent);
 }
 
-.tool-card-wide {
+.tool-tile-wide {
   grid-column: 1 / -1;
   grid-template-rows: none;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
@@ -574,7 +574,7 @@
 
 @media (max-width: 860px) {
   .studio,
-  .tool-card-wide {
+  .tool-tile-wide {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -610,5 +610,224 @@
     width: calc(100% + 2 * var(--sp-4));
     margin: calc(-1 * var(--sp-4)) calc(-1 * var(--sp-4)) var(--sp-4);
     height: 140px;
+  }
+}
+
+/* ==========================================================================
+   Tableau de bord : icônes des agents et panneaux promotionnels
+   ========================================================================== */
+
+/* Icônes des outils aux couleurs de chaque agent */
+.tool-card.has-photo .tool-icon {
+  background: var(--agent, var(--primary));
+}
+
+.tool-card.has-photo li .icon {
+  color: var(--agent, var(--primary));
+}
+
+.agent-chip .agent-icon .icon,
+.tool-tile-body .agent-icon .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.fav-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--agent, var(--primary)) 12%, #fff);
+  color: var(--agent, var(--primary));
+}
+
+/* Panneau de la barre latérale : photo visible, texte lisible, bouton d’action */
+.side-promo {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.side-promo::before {
+  content: none;
+}
+
+.side-promo-media {
+  position: relative;
+  height: 112px;
+}
+
+.side-promo-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.side-promo-tag {
+  position: absolute;
+  left: var(--sp-2);
+  bottom: var(--sp-2);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.side-promo-credit {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.side-promo-body {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+}
+
+.side-promo-title {
+  margin: 0;
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.side-promo-points {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11px;
+  color: var(--navy-text);
+}
+
+.side-promo-points li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.side-promo-points .icon {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  color: var(--cyan);
+}
+
+.side-promo-cta {
+  justify-content: center;
+  border-color: #fff;
+  background: #fff;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.side-promo-cta:hover {
+  background: var(--primary-50);
+}
+
+/* Bannière promotionnelle du tableau de bord */
+.promo-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--primary-100);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(120deg, var(--primary-50) 0%, #fff 70%);
+  box-shadow: var(--shadow-1);
+}
+
+.promo-banner-copy {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--sp-2);
+  padding: var(--sp-5) var(--sp-6);
+}
+
+.promo-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.promo-banner h2 {
+  margin: 0;
+  color: var(--navy);
+  font-size: var(--fs-xl);
+  line-height: 1.25;
+}
+
+.promo-banner p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.promo-cta {
+  margin-top: var(--sp-1);
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+
+.promo-cta:hover:not(:disabled) {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.promo-banner-media {
+  position: relative;
+  min-height: 190px;
+  clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.promo-banner-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 700px) {
+  .promo-banner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .promo-banner-media {
+    order: -1;
+    min-height: 150px;
+    clip-path: none;
+  }
+
+  .promo-banner-copy {
+    padding: var(--sp-4);
   }
 }

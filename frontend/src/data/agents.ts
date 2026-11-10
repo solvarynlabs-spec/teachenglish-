@@ -1,13 +1,14 @@
+import type { IconName } from "../components/Icon";
 import type { Term } from "../types";
 
-/** Les 6 agents IA de la plateforme. */
-export const AGENT_ICONS: Record<string, string> = {
-  speaking: "♫",
-  expliquer: "◉",
-  enseignant: "▤",
-  simulateur: "⚑",
-  recherche: "◎",
-  quiz: "?",
+/** Icône (SVG) de chacun des 6 agents IA. */
+export const AGENT_ICONS: Record<string, IconName> = {
+  speaking: "mic",
+  expliquer: "bulb",
+  enseignant: "presentation",
+  simulateur: "chat",
+  recherche: "pen",
+  quiz: "checkSquare",
 };
 
 /** Anciens agents → agent actuel (liens et préférences enregistrées avant le passage à 6 agents). */

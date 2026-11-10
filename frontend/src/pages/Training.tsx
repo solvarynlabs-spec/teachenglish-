@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Icon } from "../components/Icon";
+import { AgentIcon, Icon } from "../components/Icon";
 import { ReportButton } from "../components/ReportButton";
 import { AppShell } from "../components/AppShell";
 import { AgentStudio } from "../components/AgentStudio";
 import { themeOf } from "../data/agentThemes";
-import { AGENT_ICONS, COACH_SHORTCUTS, SUGGESTIONS, promptForTerm, resolveAgent } from "../data/agents";
+import { COACH_SHORTCUTS, SUGGESTIONS, promptForTerm, resolveAgent } from "../data/agents";
 import { ApiError, api, streamChat } from "../lib/api";
 import { initAvatar } from "../lib/avatar";
 import { renderMarkdown, stripMarkdown } from "../lib/markdown";
@@ -305,7 +305,7 @@ export function TrainingPage() {
               onClick={() => selectAgent(a.id)}
             >
               <span className="agent-icon" aria-hidden="true">
-                {AGENT_ICONS[a.id] ?? "✦"}
+                <AgentIcon id={a.id} className="icon icon-sm" />
               </span>
               {a.name}
             </button>

@@ -1,12 +1,13 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { formatDate } from "../components/AccountDialog";
 import { AppShell } from "../components/AppShell";
 import { LearningPathView } from "../components/LearningPath";
 import { MyPrograms } from "../components/Coordination";
 import { Achievements, ActivityHistory, RecentExercises, SkillIndicators } from "../components/DashboardSections";
-import { Icon, type IconName } from "../components/Icon";
-import { AGENT_ICONS } from "../data/agents";
+import { AgentIcon, Icon, type IconName } from "../components/Icon";
+import { themeOf } from "../data/agentThemes";
+import { PromoBanner } from "../components/Promo";
 import { api } from "../lib/api";
 import { initials } from "../lib/profile";
 import { useApp } from "../state/AppContext";
@@ -112,11 +113,11 @@ function StatCard({
   );
 }
 
-const TOOLS: { agent: string; title: string; text: string; points: string[]; tone: string; icon: IconName; cta: string; photo: string }[] = [
-  { agent: "recherche", title: "Recherche & publication", text: "Thèse, abstract, conférence", points: ["Structurer un abstract", "Répondre aux relecteurs", "Préparer la soutenance"], tone: "purple", icon: "pen", cta: "Accéder", photo: "/static/img/cours/research-and-publications.jpg" },
-  { agent: "enseignant", title: "Séance amphi", text: "Concevoir un cours en anglais", points: ["Plan de 20–30 min", "Formules de transition", "Mini-évaluation"], tone: "blue", icon: "layers", cta: "Utiliser", photo: "/static/img/cours/lecturing-in-english.jpg" },
-  { agent: "speaking", title: "Speaking 3D", text: "Coach oral avec dictée", points: ["Ouvrir un cours", "Questions d’étudiants", "Voix du coach"], tone: "green", icon: "mic", cta: "Utiliser", photo: "/static/img/cours/classroom-interaction.jpg" },
-  { agent: "quiz", title: "Quiz", text: "Exercices corrigés", points: ["Vocabulaire de discipline", "Signposting", "Feedback immédiat"], tone: "orange", icon: "quiz", cta: "Créer", photo: "/static/img/cours/economics-social-sciences.jpg" },
+const TOOLS: { agent: string; title: string; text: string; points: string[]; cta: string }[] = [
+  { agent: "recherche", title: "Recherche & publication", text: "Thèse, abstract, conférence", points: ["Structurer un abstract", "Répondre aux relecteurs", "Préparer la soutenance"], cta: "Accéder" },
+  { agent: "enseignant", title: "Séance amphi", text: "Concevoir un cours en anglais", points: ["Plan de 20–30 min", "Formules de transition", "Mini-évaluation"], cta: "Utiliser" },
+  { agent: "speaking", title: "Speaking 3D", text: "Coach oral avec dictée", points: ["Ouvrir un cours", "Questions d’étudiants", "Voix du coach"], cta: "Utiliser" },
+  { agent: "quiz", title: "Quiz", text: "Exercices corrigés", points: ["Vocabulaire de discipline", "Signposting", "Feedback immédiat"], cta: "Créer" },
 ];
 
 export function DashboardPage() {
@@ -153,7 +154,7 @@ export function DashboardPage() {
   const diag = profile?.diagnostic;
   const name = user?.display_name || profile?.name || "";
   const firstName = name ? name : "et bienvenue";
-  const discipline = domainLabel(profile?.domain) || "votre discipline";
+  const discipline = domainLabel(profile?.domain) || "Votre discipline";
   const target = nextLevel(diag?.cefr);
   const favorites = progress
     ? Object.entries(progress.messages_by_agent)
@@ -179,7 +180,7 @@ export function DashboardPage() {
               <h1>
                 Votre parcours en <span>anglais académique</span>
                 <br />
-                pour la <span className="cyan">{discipline.toLowerCase()}</span> continue ici.
+                continue ici.
               </h1>
               <p className="dash-lead">Apprenez, progressez, publiez… et ouvrez-vous sur le monde.</p>
               <div className="cta-row">
@@ -206,7 +207,7 @@ export function DashboardPage() {
           </section>
 
           <section className="stat-grid" aria-label="Résumé">
-            <StatCard icon="chart" title="Mon niveau" to="/test-de-niveau">
+            <StatCard icon="gauge" title="Mon niveau" to="/test-de-niveau">
               {diag ? (
                 <>
                   <p className="stat-big">
@@ -225,7 +226,7 @@ export function DashboardPage() {
                 </>
               )}
             </StatCard>
-            <StatCard icon="book" title="Leçons terminées" tone="purple" to="/cours">
+            <StatCard icon="bookOpen" title="Leçons terminées" tone="purple" to="/cours">
               {board ? (
                 <>
                   <p className="stat-big">
@@ -250,7 +251,7 @@ export function DashboardPage() {
                 <p className="stat-big">—</p>
               )}
             </StatCard>
-            <StatCard icon="clock" title="Quota du jour" tone="green">
+            <StatCard icon="bolt" title="Quota du jour" tone="green">
               {usage ? (
                 <>
                   <p className="stat-big">
@@ -268,7 +269,7 @@ export function DashboardPage() {
                 </>
               )}
             </StatCard>
-            <StatCard icon="rocket" title="Régularité" tone="orange">
+            <StatCard icon="flame" title="Régularité" tone="orange">
               {board ? (
                 <>
                   <p className="stat-big">
@@ -287,6 +288,8 @@ export function DashboardPage() {
               )}
             </StatCard>
           </section>
+
+          <PromoBanner hasLevel={Boolean(diag)} signedIn={Boolean(user)} />
 
           <section className="panel-card">
             <div className="panel-card-head">
@@ -310,13 +313,17 @@ export function DashboardPage() {
             </div>
             <div className="tool-grid">
               {TOOLS.map((tool) => (
-                <article key={tool.agent} className="tool-card has-photo">
+                <article
+                  key={tool.agent}
+                  className="tool-card has-photo"
+                  style={{ "--agent": themeOf(tool.agent).accent } as CSSProperties}
+                >
                   <span className="tool-photo">
-                    <img src={tool.photo} alt="" loading="lazy" decoding="async" />
+                    <img src={themeOf(tool.agent).photo} alt="" loading="lazy" decoding="async" />
                   </span>
                   <div className="tool-card-head">
                     <span className="tool-icon">
-                      <Icon name={tool.icon} />
+                      <AgentIcon id={tool.agent} />
                     </span>
                     <div>
                       <strong>{tool.title}</strong>
@@ -358,7 +365,7 @@ export function DashboardPage() {
               </div>
               <div className="progress-mini">
                 {[
-                  { icon: "mail" as IconName, label: "Conversations", value: progress?.conversations ?? "—" },
+                  { icon: "chat" as IconName, label: "Conversations", value: progress?.conversations ?? "—" },
                   { icon: "calendar" as IconName, label: "Jours actifs", value: progress?.active_days ?? "—" },
                   { icon: "target" as IconName, label: "Tests passés", value: user ? progress?.diagnostics_count ?? "—" : diag ? 1 : 0 },
                 ].map((s) => (
@@ -449,7 +456,9 @@ export function DashboardPage() {
                 {favorites.map(({ agent, count }) => (
                   <li key={agent!.id}>
                     <button type="button" onClick={() => openTool(agent!.id)}>
-                      <span className="fav-icon">{AGENT_ICONS[agent!.id] ?? "✦"}</span>
+                      <span className="fav-icon" style={{ "--agent": themeOf(agent!.id).accent } as CSSProperties}>
+                        <AgentIcon id={agent!.id} className="icon icon-sm" />
+                      </span>
                       <span>
                         <strong>{agent!.name}</strong>
                         <small>{count} message(s)</small>

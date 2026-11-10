@@ -4,6 +4,7 @@ import { initials } from "../lib/profile";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 import { LogoMark, Wordmark } from "./Art";
+import { SidePromo } from "./Promo";
 import { Icon, type IconName } from "./Icon";
 import { LangSwitch } from "./LangSwitch";
 import { NotificationBell } from "./NotificationBell";
@@ -94,14 +95,7 @@ function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }
           </NavLink>
         ))}
       </nav>
-      <div className="side-promo">
-        <p className="side-promo-title">L’anglais académique, une clé pour votre rayonnement international</p>
-        <p className="side-promo-text">Ensemble pour une université algérienne plus connectée.</p>
-        <img className="side-promo-photo" src="/static/img/maqam-echahid.jpg" alt="Le Maqam Echahid, à Alger" loading="lazy" decoding="async" />
-        <a className="side-promo-credit" href="https://commons.wikimedia.org/wiki/File:Maqam_Echahid_Algiers.jpg" target="_blank" rel="noreferrer">
-          Photo : Magharebia · CC BY 2.0
-        </a>
-      </div>
+      <SidePromo onNavigate={onNavigate} />
     </aside>
   );
 }
