@@ -65,6 +65,18 @@ def _flag(value: str | None) -> bool:
     return (value or "").strip().lower() in {"1", "true", "yes", "on"}
 
 
+
+def normalize_database_url(url: str | None) -> str | None:
+    """Accepte l’adresse telle que la donnent Neon, Render ou Supabase (postgres:// ou postgresql://) :
+    SQLAlchemy a besoin du pilote psycopg 3 explicite."""
+    if not url:
+        return None
+    url = url.strip()
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
 @lru_cache
 def get_settings() -> Settings:
     db_path = _resolve_path(os.getenv("TIE_DB_PATH", "teachinenglish.db"))
@@ -73,7 +85,7 @@ def get_settings() -> Settings:
         app_version="1.0.0",
         default_model=os.getenv("TIE_DEFAULT_MODEL", "qwen2.5:7b"),
         db_path=db_path,
-        database_url=os.getenv("TIE_DATABASE_URL") or f"sqlite:///{db_path.as_posix()}",
+        database_url=normalize_database_url(os.getenv("TIE_DATABASE_URL")) or f"sqlite:///{db_path.as_posix()}",
         ollama_host=os.getenv("TIE_OLLAMA_HOST") or None,
         static_dir=BASE_DIR / "static",
         frontend_dist=_resolve_path(os.getenv("TIE_FRONTEND_DIST", "frontend/dist")),

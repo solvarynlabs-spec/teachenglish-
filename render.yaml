@@ -1,0 +1,33 @@
+# API Python de TeachInEnglish sur Render (offre gratuite), avec la base Neon et l'IA Groq.
+# L'interface reste sur Hostinger (frontend/server.mjs) et relaie /api vers ce service.
+# Render : New > Blueprint > ce dépôt. Les valeurs « sync: false » sont demandées à la création.
+services:
+  - type: web
+    name: teachinenglish-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: TIE_DATABASE_URL # adresse de connexion Neon (postgresql://…)
+        sync: false
+      - key: TIE_PUBLIC_URL
+        value: https://teachinenglish.solvaryncareerdz.com
+      - key: TIE_COOKIE_SECURE
+        value: "true"
+      - key: TIE_LOG_FORMAT
+        value: json
+      - key: TIE_LLM_PROVIDER
+        value: groq
+      - key: TIE_DEFAULT_MODEL
+        value: openai/gpt-oss-120b
+      - key: TIE_LLM_API_KEY # clé Groq (gsk_…)
+        sync: false
+      - key: TIE_GOOGLE_CLIENT_ID
+        sync: false
+      - key: TIE_GOOGLE_CLIENT_SECRET
+        sync: false

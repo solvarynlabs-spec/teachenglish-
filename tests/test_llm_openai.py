@@ -92,3 +92,21 @@ def test_public_limits_tell_where_the_ai_runs(monkeypatch):
         data = client.get("/api/limits").json()
     assert data["ai_provider"] == "external"
     assert data["ai_provider_name"] == "Groq"
+
+
+@pytest.mark.parametrize(
+    "given, expected",
+    [
+        ("postgresql://u:p@ep-x.eu-central-1.aws.neon.tech/neondb?sslmode=require",
+         "postgresql+psycopg://u:p@ep-x.eu-central-1.aws.neon.tech/neondb?sslmode=require"),
+        ("postgres://u:p@host/db", "postgresql+psycopg://u:p@host/db"),
+        ("postgresql+psycopg://u:p@host/db", "postgresql+psycopg://u:p@host/db"),
+        ("  postgresql://u:p@host/db \n", "postgresql+psycopg://u:p@host/db"),
+        ("", None),
+        (None, None),
+    ],
+)
+def test_database_url_from_neon_is_accepted_as_given(given, expected):
+    from app.core.config import normalize_database_url
+
+    assert normalize_database_url(given) == expected
