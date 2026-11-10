@@ -1,0 +1,27 @@
+# Serveur unique (Oracle Cloud « Always Free », ARM 4 OCPU / 24 Go) : l'IA tourne sur la même machine.
+# S'ajoute au docker-compose.yml principal :
+#   docker compose -f docker-compose.yml -f deploy/oracle/docker-compose.oracle.yml --env-file .env.production up -d --build
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    environment:
+      OLLAMA_KEEP_ALIVE: 24h
+      OLLAMA_NUM_PARALLEL: "2"
+    volumes:
+      - ollama:/root/.ollama
+    # Jamais exposé : seule l'application le joint, sur le réseau interne.
+    expose:
+      - "11434"
+
+  app:
+    environment:
+      TIE_OLLAMA_HOST: http://ollama:11434
+      TIE_OLLAMA_API_KEY: ""
+      TIE_OLLAMA_TIMEOUT: "300"
+    depends_on:
+      - ollama
+
+volumes:
+  ollama:
