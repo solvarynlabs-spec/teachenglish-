@@ -120,8 +120,8 @@ export const server = http.createServer((req, res) => {
   else res.writeHead(405).end();
 });
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  server.listen(PORT, () => {
-    console.log(JSON.stringify({ level: "info", message: `TeachInEnglish sur le port ${PORT}, API : ${BACKEND?.origin ?? "non configurée"}` }));
-  });
-}
+// Démarrage sans condition : Hostinger lance ce fichier via son propre chargeur (process.argv[1] n’est pas ce
+// fichier) et exige un appel à listen() dans les 3 secondes.
+server.listen(PORT, () => {
+  console.log(JSON.stringify({ level: "info", message: `TeachInEnglish sur le port ${PORT}, API : ${BACKEND?.origin ?? "non configurée"}` }));
+});
