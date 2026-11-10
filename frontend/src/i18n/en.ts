@@ -1411,6 +1411,23 @@ export const EN: Record<string, string> = {
   "publier dans des revues internationales": "publish in international journals",
   "encadrer vos doctorants": "supervise your PhD students",
   "Navigation principale (mobile)": "Main navigation (mobile)",
+  "Six agents spécialisés et un coach oral 3D, adaptés à votre discipline et utilisables dès aujourd’hui.": "Six specialised agents and a 3D speaking coach, adapted to your subject and ready to use today.",
+  "Entraînement oral avec un avatar 3D, dictée vocale et voix du coach.": "Speaking practice with a 3D avatar, voice dictation and the coach’s voice.",
+  "Grammaire, terminologie de discipline, faux amis et traductions, avec exemples.": "Grammar, subject terminology, false friends and translations, with examples.",
+  "Plan de cours minuté, formules de transition et mini-évaluation.": "Timed lesson plan, transition phrases and a short assessment.",
+  "Un étudiant virtuel vous questionne ; votre réponse est notée sur six critères.": "A virtual student questions you; your answer is scored on six criteria.",
+  "Abstract, article, réponse aux relecteurs, soutenance et conférence.": "Abstract, article, response to reviewers, thesis defence and conference.",
+  "QCM, textes à trous et traduction, corrigés question par question.": "Multiple choice, gap fills and translation, corrected question by question.",
+  "Essayer": "Try it",
+  "Parlons de votre projet": "Let’s talk about your project",
+  "Universités": "Universities",
+  "Licences en volume, espace et glossaire dédiés": "Volume licences, dedicated space and glossary",
+  "300 messages IA par jour, suivi de progression détaillé": "300 AI messages a day, detailed progress tracking",
+  "Séance 1-to-1 avec un expert : cours ou soutenance": "1-to-1 session with an expert: lesson or thesis defence",
+  "Écrivez-nous": "Write to us",
+  "Tous les champs sont obligatoires, sauf l’établissement.": "All fields are required except the institution.",
+  "Envoyer le message": "Send the message",
+  "Envoi…": "Sending…",
 };
 
 /** Textes avec une partie variable : $1, $2… reprennent les parties capturées. */

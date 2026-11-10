@@ -1,7 +1,8 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { BrandLink } from "../components/AppShell";
-import { Icon, type IconName } from "../components/Icon";
+import { AgentIcon, Icon, type IconName } from "../components/Icon";
+import { AGENT_THEMES } from "../data/agentThemes";
 import { LangSwitch } from "../components/LangSwitch";
 import { CAMPUS_SLIDES, SlideFoot, Slideshow, useTicker } from "../components/Slideshow";
 import { api } from "../lib/api";
@@ -15,6 +16,15 @@ const FEATURES: { icon: IconName; title: string; text: string }[] = [
 ];
 
 const HERO_GOALS = ["enseigner en amphi", "publier dans des revues internationales", "présenter en conférence", "encadrer vos doctorants"];
+
+const LANDING_TOOLS = [
+  { id: "speaking", name: "Speaking 3D", text: "Entraînement oral avec un avatar 3D, dictée vocale et voix du coach." },
+  { id: "expliquer", name: "Expliquer", text: "Grammaire, terminologie de discipline, faux amis et traductions, avec exemples." },
+  { id: "enseignant", name: "Séance amphi", text: "Plan de cours minuté, formules de transition et mini-évaluation." },
+  { id: "simulateur", name: "Simulateur d’enseignement", text: "Un étudiant virtuel vous questionne ; votre réponse est notée sur six critères." },
+  { id: "recherche", name: "Recherche & publication", text: "Abstract, article, réponse aux relecteurs, soutenance et conférence." },
+  { id: "quiz", name: "Quiz", text: "QCM, textes à trous et traduction, corrigés question par question." },
+];
 
 const NAV_LINKS = [
   { href: "#top", label: "Accueil" },
@@ -94,9 +104,35 @@ const WHY: { icon: IconName; title: string; text: string }[] = [
   { icon: "rocket", title: "Un accompagnement continu", text: "Test de positionnement, feuille de route et progression suivie dans le temps." },
 ];
 
+/** Ajoute la classe « is-visible » quand l’élément arrive à l’écran (une seule fois). */
+function useReveal<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (!("IntersectionObserver" in window)) {
+      el.classList.add("is-visible");
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          el.classList.add("is-visible");
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return ref;
+}
+
 function ContactSection({ topic, setTopic }: { topic: string; setTopic: (t: string) => void }) {
   const [state, setState] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const revealRef = useReveal<HTMLElement>();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -116,15 +152,49 @@ function ContactSection({ topic, setTopic }: { topic: string; setTopic: (t: stri
   }
 
   return (
-    <section className="mk-section mk-contact" id="contact" aria-labelledby="contact-title">
-      <div className="mk-contact-intro">
-        <h2 id="contact-title">Contact & devis</h2>
-        <p className="muted">
-          Abonnement Premium, licences pour votre université ou séance individuelle : écrivez-nous, nous vous répondons par
-          e-mail.
-        </p>
+    <section className="mk-section lp-contact" id="contact" aria-labelledby="contact-title" ref={revealRef}>
+      <div className="lp-contact-intro">
+        <img src="/static/img/campus/universite-bejaia.jpg" alt="" loading="lazy" decoding="async" />
+        <div className="lp-contact-copy">
+          <span className="lp-contact-kicker">
+            <Icon name="mail" className="icon icon-sm" /> Parlons de votre projet
+          </span>
+          <h2 id="contact-title">Contact & devis</h2>
+          <p>
+            Abonnement Premium, licences pour votre université ou séance individuelle : écrivez-nous, nous vous répondons par
+            e-mail.
+          </p>
+          <ul className="lp-contact-points">
+            <li>
+              <Icon name="building" className="icon icon-sm" />
+              <span>
+                <strong>Universités</strong>
+                <small>Licences en volume, espace et glossaire dédiés</small>
+              </span>
+            </li>
+            <li>
+              <Icon name="rocket" className="icon icon-sm" />
+              <span>
+                <strong>Abonnement Premium</strong>
+                <small>300 messages IA par jour, suivi de progression détaillé</small>
+              </span>
+            </li>
+            <li>
+              <Icon name="users" className="icon icon-sm" />
+              <span>
+                <strong>Séance individuelle</strong>
+                <small>Séance 1-to-1 avec un expert : cours ou soutenance</small>
+              </span>
+            </li>
+          </ul>
+        </div>
+        <span className="photo-credit">Université de Béjaïa · Photo : Vermondo · CC BY-SA 3.0</span>
       </div>
-      <form className="form mk-contact-form panel-card" onSubmit={submit}>
+      <form className="form lp-contact-form" onSubmit={submit}>
+        <div className="lp-contact-form-head">
+          <strong>Écrivez-nous</strong>
+          <small>Tous les champs sont obligatoires, sauf l’établissement.</small>
+        </div>
         <div className="field-row">
           <label className="field">
             Nom
@@ -156,10 +226,15 @@ function ContactSection({ topic, setTopic }: { topic: string; setTopic: (t: stri
           Message
           <textarea className="textarea" name="message" required minLength={10} maxLength={4000} rows={4} />
         </label>
-        <button type="submit" className="btn btn-primary" disabled={busy}>
-          Envoyer <Icon name="send" className="icon icon-sm" />
+        <button type="submit" className="btn btn-primary lp-send" disabled={busy}>
+          {busy ? <span className="spinner" aria-hidden="true" /> : null}
+          {busy ? "Envoi…" : "Envoyer le message"} <Icon name="send" className="icon icon-sm" />
         </button>
-        {state && <p className={state.ok ? "notice notice-ok" : "form-error"}>{state.text}</p>}
+        {state && (
+          <p className={state.ok ? "notice notice-ok lp-contact-result" : "form-error lp-contact-result"} role="status">
+            {state.ok && <Icon name="check" className="icon icon-sm" />} {state.text}
+          </p>
+        )}
       </form>
     </section>
   );
@@ -171,6 +246,7 @@ export function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const slide = useTicker(CAMPUS_SLIDES.length, 7000);
   const goal = useTicker(HERO_GOALS.length, 3000);
+  const toolsRef = useReveal<HTMLDivElement>();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -337,24 +413,36 @@ export function LandingPage() {
           <div className="mk-section-head">
             <div>
               <h2 id="tools-title">Des outils IA pour enseigner en anglais</h2>
-              <p className="muted">Un coach oral 3D et des agents spécialisés, utilisables dès aujourd’hui.</p>
+              <p className="muted">Six agents spécialisés et un coach oral 3D, adaptés à votre discipline et utilisables dès aujourd’hui.</p>
             </div>
           </div>
-          <div className="mk-tools-grid">
-            {[
-              { icon: "mic" as IconName, title: "Speaking 3D", text: "Entraînement oral avec dictée vocale et voix du coach." },
-              { icon: "pen" as IconName, title: "Recherche & publication", text: "Abstracts, soutenance, réponses aux relecteurs." },
-              { icon: "quiz" as IconName, title: "Quiz", text: "Exercices de vocabulaire et de signposting, avec correction." },
-              { icon: "layers" as IconName, title: "Séance amphi", text: "Plan de cours, transitions, mini-évaluations." },
-            ].map((t) => (
-              <div key={t.title} className="mk-tool">
-                <span className="mk-tool-icon">
-                  <Icon name={t.icon} />
-                </span>
-                <strong>{t.title}</strong>
-                <p>{t.text}</p>
-              </div>
-            ))}
+          <div className="lp-tools" ref={toolsRef}>
+            {LANDING_TOOLS.map((t, i) => {
+              const theme = AGENT_THEMES[t.id];
+              return (
+                <Link
+                  key={t.id}
+                  to={`/formation?agent=${t.id}`}
+                  className="lp-tool"
+                  style={{ "--agent": theme.accent, "--agent-soft": theme.soft, "--i": i } as CSSProperties}
+                >
+                  <span className="lp-tool-photo">
+                    <img src={theme.photo} alt="" loading="lazy" decoding="async" />
+                    <span className="lp-tool-kicker">{theme.kicker}</span>
+                  </span>
+                  <span className="lp-tool-body">
+                    <span className="lp-tool-icon">
+                      <AgentIcon id={t.id} />
+                    </span>
+                    <strong>{t.name}</strong>
+                    <span className="lp-tool-text">{t.text}</span>
+                    <span className="lp-tool-cta">
+                      Essayer <Icon name="arrowRight" className="icon icon-sm" />
+                    </span>
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         </section>
 

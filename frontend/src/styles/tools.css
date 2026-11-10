@@ -1262,7 +1262,8 @@ span.mk-only-wide {
 }
 
 @media (max-width: 620px) {
-  .mk-only-wide {
+  .mk-only-wide,
+  span.mk-only-wide {
     display: none;
   }
 
@@ -1516,5 +1517,484 @@ span.mk-only-wide {
   .lp-hero .hero2-slides img.is-active {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Site public : section « Outils IA » (6 agents, apparition au défilement, survol animé)
+   ========================================================================== */
+
+.lp-tools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-5);
+}
+
+.lp-tool {
+  position: relative;
+  display: grid;
+  grid-template-rows: 150px 1fr;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  color: var(--text);
+  text-decoration: none;
+  box-shadow: var(--shadow-1);
+  transition:
+    transform 0.35s var(--ease),
+    box-shadow 0.35s var(--ease),
+    border-color 0.35s var(--ease);
+}
+
+/* Apparition une à une */
+.lp-tools .lp-tool {
+  opacity: 0;
+  transform: translateY(28px) scale(0.98);
+}
+
+.lp-tools.is-visible .lp-tool {
+  opacity: 1;
+  transform: none;
+  /* « backwards » : l’animation rend la main à la fin, pour que le survol puisse soulever la carte. */
+  animation: lp-tool-in 0.6s var(--ease) backwards;
+  animation-delay: calc(var(--i) * 0.09s);
+}
+
+@keyframes lp-tool-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.lp-tools.is-visible .lp-tool:hover,
+.lp-tools.is-visible .lp-tool:focus-visible {
+  border-color: color-mix(in srgb, var(--agent) 45%, transparent);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--agent) 22%, transparent);
+  transform: translateY(-6px);
+}
+
+.lp-tool:focus-visible {
+  outline: 3px solid var(--agent);
+  outline-offset: 3px;
+}
+
+/* Reflet qui balaie la carte au survol */
+.lp-tool::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.lp-tool:hover::after {
+  transform: translateX(120%);
+  transition: transform 0.9s var(--ease);
+}
+
+.lp-tool-photo {
+  position: relative;
+  overflow: hidden;
+}
+
+.lp-tool-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s var(--ease);
+}
+
+.lp-tool:hover .lp-tool-photo img {
+  transform: scale(1.08);
+}
+
+.lp-tool-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 35%, color-mix(in srgb, var(--agent) 88%, #000) 100%);
+}
+
+.lp-tool-kicker {
+  position: absolute;
+  left: var(--sp-4);
+  bottom: var(--sp-3);
+  z-index: 1;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.lp-tool-body {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--sp-2);
+  padding: var(--sp-6) var(--sp-5) var(--sp-5);
+  border-top: 4px solid var(--agent);
+}
+
+.lp-tool-icon {
+  position: absolute;
+  top: -26px;
+  right: var(--sp-5);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--agent);
+  color: #fff;
+  box-shadow: var(--shadow-1);
+  transition: transform 0.4s var(--ease);
+}
+
+.lp-tool:hover .lp-tool-icon {
+  transform: rotate(-8deg) scale(1.1);
+}
+
+.lp-tool-body strong {
+  font-size: var(--fs-lg);
+  color: var(--navy);
+}
+
+.lp-tool-text {
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.lp-tool-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: var(--sp-1);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--agent);
+}
+
+.lp-tool-cta .icon {
+  transition: transform 0.3s var(--ease);
+}
+
+.lp-tool:hover .lp-tool-cta .icon {
+  transform: translateX(5px);
+}
+
+@media (max-width: 1000px) {
+  .lp-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .lp-tools {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-4);
+  }
+
+  .lp-tool {
+    grid-template-rows: 130px 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-tools .lp-tool {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+  }
+
+  .lp-tool::after,
+  .lp-tool-photo img,
+  .lp-tool-icon,
+  .lp-tool-cta .icon {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Site public : section « Contact & devis »
+   ========================================================================== */
+
+.lp-contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: var(--sp-6);
+  align-items: stretch;
+}
+
+.lp-contact-intro {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 460px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--navy);
+  color: #fff;
+  isolation: isolate;
+  box-shadow: var(--shadow-2);
+}
+
+.lp-contact-intro > img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: hero2-kenburns 18s ease-in-out infinite alternate;
+}
+
+.lp-contact-intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(14, 24, 42, 0.25) 0%, rgba(14, 24, 42, 0.85) 45%, rgba(14, 24, 42, 0.96) 100%);
+}
+
+.lp-contact-copy {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-6);
+}
+
+.lp-contact-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.lp-contact-copy h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+
+.lp-contact-copy > p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.lp-contact-points {
+  display: grid;
+  gap: var(--sp-2);
+  margin: var(--sp-2) 0 var(--sp-3);
+  padding: 0;
+  list-style: none;
+}
+
+.lp-contact-points li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(6px);
+  transition: background 0.3s, transform 0.3s var(--ease);
+}
+
+.lp-contact-points li:hover {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateX(4px);
+}
+
+.lp-contact-points .icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--primary);
+}
+
+.lp-contact-points span {
+  display: grid;
+}
+
+.lp-contact-points strong {
+  font-size: var(--fs-sm);
+  color: #fff;
+}
+
+.lp-contact-points small {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.lp-contact-form {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--sp-4);
+  padding: var(--sp-6);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--primary);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: var(--shadow-2);
+}
+
+.lp-contact-form-head {
+  display: grid;
+  gap: 2px;
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.lp-contact-form-head strong {
+  font-size: var(--fs-lg);
+  color: var(--navy);
+}
+
+.lp-contact-form-head small {
+  color: var(--muted);
+}
+
+.lp-contact-form .input,
+.lp-contact-form .select,
+.lp-contact-form .textarea {
+  background: var(--surface-raised);
+  transition: border-color 0.2s, box-shadow 0.25s, background 0.2s;
+}
+
+.lp-contact-form .input:focus,
+.lp-contact-form .select:focus,
+.lp-contact-form .textarea:focus {
+  background: #fff;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(31, 95, 191, 0.15);
+}
+
+.lp-send {
+  position: relative;
+  overflow: hidden;
+  justify-content: center;
+  min-height: 46px;
+  font-weight: 700;
+}
+
+.lp-send::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: lp-send-shine 3.5s ease-in-out 1.5s infinite;
+}
+
+@keyframes lp-send-shine {
+  0%, 60% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+.lp-send:hover:not(:disabled) .icon {
+  animation: lp-send-fly 0.6s var(--ease);
+}
+
+@keyframes lp-send-fly {
+  0% { transform: none; }
+  50% { transform: translate(6px, -6px); opacity: 0; }
+  51% { transform: translate(-6px, 6px); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+
+.lp-contact-result {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  animation: hero2-word 0.4s var(--ease) both;
+}
+
+/* Apparition au défilement : le panneau photo à gauche, puis le formulaire */
+.lp-contact .lp-contact-intro,
+.lp-contact .lp-contact-form {
+  opacity: 0;
+}
+
+.lp-contact.is-visible .lp-contact-intro,
+.lp-contact.is-visible .lp-contact-form {
+  opacity: 1;
+  animation: lp-slide-in 0.7s var(--ease) backwards;
+}
+
+.lp-contact.is-visible .lp-contact-intro {
+  --from: -36px;
+}
+
+.lp-contact.is-visible .lp-contact-form {
+  --from: 36px;
+  animation-delay: 0.15s;
+}
+
+@keyframes lp-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .lp-contact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lp-contact-intro {
+    min-height: 380px;
+  }
+
+  .lp-contact.is-visible .lp-contact-intro,
+  .lp-contact.is-visible .lp-contact-form {
+    --from: 0px;
+  }
+}
+
+@media (max-width: 620px) {
+  .lp-contact-copy,
+  .lp-contact-form {
+    padding: var(--sp-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-contact .lp-contact-intro,
+  .lp-contact .lp-contact-form {
+    opacity: 1;
+    animation: none !important;
+  }
+
+  .lp-contact-intro > img,
+  .lp-send::after {
+    animation: none;
   }
 }
