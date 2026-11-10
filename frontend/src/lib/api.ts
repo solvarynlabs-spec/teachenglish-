@@ -135,7 +135,13 @@ export const api = {
   adminErrors: () => request<{ total_since_start: number; recent: ServerError[] }>("/api/admin/errors"),
   reportAI: (report: { source: string; agent_id?: string; excerpt: string; reason: string; comment: string }) =>
     request<unknown>("/api/ai-reports", { method: "POST", body: report }),
-  publicLimits: () => request<{ voice_max_seconds: number; correction_max_chars: number }>("/api/limits"),
+  publicLimits: () =>
+    request<{
+      voice_max_seconds: number;
+      correction_max_chars: number;
+      ai_provider?: "self_hosted" | "external";
+      ai_provider_name?: string;
+    }>("/api/limits"),
   notifications: () => request<NotificationList>("/api/notifications"),
   readNotification: (id: number) => request<NotificationList>(`/api/notifications/${id}/read`, { method: "POST" }),
   readAllNotifications: () => request<NotificationList>("/api/notifications/read-all", { method: "POST" }),

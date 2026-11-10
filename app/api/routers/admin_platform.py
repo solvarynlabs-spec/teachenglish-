@@ -17,6 +17,7 @@ from app.db import get_db
 from app.models import AIFeedbackReport, AIInteraction, DiagnosticResult, LessonAttempt, Message, User
 from app.services import content, disciplines
 from app.services.limits import get_limits, save_limits
+from app.services.llm import provider_info
 from app.services.plans import effective_plan
 from app.services.roles import audit
 
@@ -90,7 +91,11 @@ class UserLimitIn(BaseModel):
 def public_limits(db: Session = Depends(get_db, scope="function")):
     """Limits the interface needs to know (no personal data)."""
     limits = get_limits(db)
-    return {"voice_max_seconds": limits["voice_max_seconds"], "correction_max_chars": limits["correction_max_chars"]}
+    return {
+        "voice_max_seconds": limits["voice_max_seconds"],
+        "correction_max_chars": limits["correction_max_chars"],
+        **provider_info(),
+    }
 
 
 @router.get("/admin/limits")

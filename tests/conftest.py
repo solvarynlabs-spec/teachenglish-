@@ -47,6 +47,9 @@ def isolated_db(tmp_path, monkeypatch):
     monkeypatch.setenv("TIE_FRONTEND_DIST", str(tmp_path / "no-build"))  # tests never depend on a local build
     monkeypatch.setenv("TIE_GUEST_DAILY_MESSAGES", "1000")  # quota tests lower it explicitly
     monkeypatch.setenv("TIE_PURGE_INTERVAL_HOURS", "0")  # tests call the purge explicitly
+    # The developer's .env (Google credentials, AI provider…) must not leak into the tests.
+    for name in ("TIE_GOOGLE_CLIENT_ID", "TIE_GOOGLE_CLIENT_SECRET", "TIE_LLM_PROVIDER", "TIE_LLM_API_KEY", "TIE_PUBLIC_URL"):
+        monkeypatch.delenv(name, raising=False)
     guest_counter.reset()
     email_limiter._failures.clear()
     contact_limiter._failures.clear()

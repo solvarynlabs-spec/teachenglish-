@@ -1,10 +1,25 @@
+import { useEffect, useState } from "react";
+import { api } from "../lib/api";
 import { PanelPage } from "./AccountPages";
 
 /**
  * Politique de confidentialité — décrit le traitement réellement effectué par l'application.
  * Les mentions entre crochets sont à compléter par l'éditeur, et le texte à faire valider juridiquement.
  */
+/** Où tourne l’IA (configuration du serveur) : sur nos serveurs, ou chez un fournisseur externe comme Groq. */
+export function useAiProvider() {
+  const [provider, setProvider] = useState<{ external: boolean; name: string } | null>(null);
+  useEffect(() => {
+    api.publicLimits().then(
+      (l) => setProvider({ external: l.ai_provider === "external", name: l.ai_provider_name ?? "" }),
+      () => setProvider(null)
+    );
+  }, []);
+  return provider;
+}
+
 export function PrivacyPage() {
+  const provider = useAiProvider();
   return (
     <PanelPage wide>
       <article className="legal">
@@ -58,11 +73,21 @@ export function PrivacyPage() {
         </ul>
 
         <h2>Intelligence artificielle</h2>
-        <p>
-          Les réponses sont générées par un modèle de langage hébergé sur nos serveurs (Ollama). Vos messages ne sont pas
-          transmis à un fournisseur d’IA tiers et ne servent pas à entraîner de modèle. La dictée vocale utilise le service de
-          reconnaissance vocale de votre navigateur (Chrome, Edge…), soumis aux conditions de son éditeur.
-        </p>
+        {provider?.external ? (
+          <p>
+            Les réponses sont générées par un modèle de langage fourni par <strong>{provider.name}</strong>, un prestataire
+            externe : le texte de vos messages, de vos textes à corriger et de vos réponses au test lui est transmis pour
+            produire la réponse, avec votre discipline et votre profil, mais jamais votre nom, votre e-mail ni l’audio. Ce
+            traitement est soumis aux conditions de ce prestataire. La dictée vocale utilise le service de reconnaissance vocale
+            de votre navigateur (Chrome, Edge…), soumis aux conditions de son éditeur.
+          </p>
+        ) : (
+          <p>
+            Les réponses sont générées par un modèle de langage hébergé sur nos serveurs (Ollama). Vos messages ne sont pas
+            transmis à un fournisseur d’IA tiers et ne servent pas à entraîner de modèle. La dictée vocale utilise le service de
+            reconnaissance vocale de votre navigateur (Chrome, Edge…), soumis aux conditions de son éditeur.
+          </p>
+        )}
 
         <h2>Durées de conservation</h2>
         <ul>

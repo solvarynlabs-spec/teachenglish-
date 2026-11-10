@@ -31,10 +31,18 @@ modèle et contrôle sa réponse. Le navigateur n’a jamais accès au modèle n
 Changer de modèle : installez-le (`ollama pull qwen2.5:14b` par exemple), puis modifiez `TIE_DEFAULT_MODEL` et
 redémarrez l’application. Un modèle plus grand corrige et évalue mieux mais demande plus de mémoire GPU.
 
-Changer de fournisseur (API externe) : tout passe par la classe `LLMClient` de `app/services/llm.py`
-(méthodes `chat`, `chat_stream`, `list_models`). Il suffit d’en écrire une autre implémentation et de la renvoyer
-dans `get_llm_client()` ; le reste du code n’en dépend pas. Avant d’envoyer des données à un fournisseur externe,
-mettez à jour la politique de confidentialité (§8.1 et §8.2).
+Utiliser une API externe compatible OpenAI (Groq, gratuit dans une limite d’usage ; OpenRouter…) :
+
+```
+TIE_LLM_PROVIDER=groq
+TIE_LLM_API_KEY=gsk_...                       # clé créée sur https://console.groq.com
+TIE_DEFAULT_MODEL=llama-3.3-70b-versatile     # un modèle listé par GET /api/models
+```
+
+`app/services/llm.py` contient les deux clients (`LLMClient` pour Ollama, `OpenAICompatibleClient` pour les API
+compatibles OpenAI) ; `get_llm_client()` choisit selon `TIE_LLM_PROVIDER`. Avec un fournisseur externe, les textes des
+utilisateurs lui sont transmis : la page Confidentialité et la page d’accueil l’indiquent automatiquement
+(`ai_provider` dans `GET /api/limits`). Le serveur n’a alors plus besoin de GPU ni de 8 Go de mémoire.
 
 ## 3. Les 6 agents
 

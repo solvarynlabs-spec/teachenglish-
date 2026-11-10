@@ -50,6 +50,10 @@ class Settings:
     # Connexion avec Google (OAuth) : désactivée tant que l'identifiant et le secret ne sont pas définis
     google_client_id: str | None = None
     google_client_secret: str | None = None
+    # Fournisseur de l'IA : « ollama » (serveur local ou GPU) ou « openai » (API compatible OpenAI : Groq, OpenRouter…)
+    llm_provider: str = "ollama"
+    llm_base_url: str = "https://api.groq.com/openai/v1"
+    llm_api_key: str | None = None
 
 
 def _resolve_path(value: str) -> Path:
@@ -94,4 +98,7 @@ def get_settings() -> Settings:
         log_level=os.getenv("TIE_LOG_LEVEL", "INFO").upper(),
         google_client_id=os.getenv("TIE_GOOGLE_CLIENT_ID") or None,
         google_client_secret=os.getenv("TIE_GOOGLE_CLIENT_SECRET") or None,
+        llm_provider=(os.getenv("TIE_LLM_PROVIDER") or "ollama").strip().lower(),
+        llm_base_url=(os.getenv("TIE_LLM_BASE_URL") or "https://api.groq.com/openai/v1").rstrip("/"),
+        llm_api_key=os.getenv("TIE_LLM_API_KEY") or None,
     )

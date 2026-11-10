@@ -7,6 +7,7 @@ import { LangSwitch } from "../components/LangSwitch";
 import { CAMPUS_SLIDES, SlideFoot, Slideshow, useTicker } from "../components/Slideshow";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
+import { useAiProvider } from "./Privacy";
 
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
   { icon: "grad", title: "Parcours par discipline", text: "8 spécialités universitaires" },
@@ -247,6 +248,15 @@ export function LandingPage() {
   const slide = useTicker(CAMPUS_SLIDES.length, 7000);
   const goal = useTicker(HERO_GOALS.length, 3000);
   const toolsRef = useReveal<HTMLDivElement>();
+  const aiProvider = useAiProvider();
+  // Quand l’IA est fournie par un prestataire externe (Groq…), on ne promet pas « sans fournisseur tiers ».
+  const why = aiProvider?.external
+    ? WHY.map((w) =>
+        w.icon === "shield"
+          ? { ...w, text: "Pensée pour les enseignants et les universités algériennes, avec un contenu adapté à chaque discipline." }
+          : w
+      )
+    : WHY;
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -496,7 +506,7 @@ export function LandingPage() {
               <figcaption>Amphithéâtre de l’Université de Médéa · Photo : Vikoula5, CC BY-SA 3.0</figcaption>
             </figure>
           </div>
-          {WHY.map((w) => (
+          {why.map((w) => (
             <div key={w.title} className="mk-why-item">
               <span className="mk-why-icon">
                 <Icon name={w.icon} />
