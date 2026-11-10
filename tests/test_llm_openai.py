@@ -23,7 +23,10 @@ def test_list_models_and_auth_header():
     def handler(request: httpx.Request):
         assert request.headers["authorization"] == "Bearer gsk_test"
         assert request.url.path == "/openai/v1/models"
-        return httpx.Response(200, json={"data": [{"id": "llama-3.3-70b-versatile"}, {"id": "qwen/qwen3-32b"}]})
+        return httpx.Response(200, json={"data": [
+            {"id": "llama-3.3-70b-versatile"}, {"id": "qwen/qwen3-32b"},
+            {"id": "whisper-large-v3"}, {"id": "meta-llama/llama-prompt-guard-2-22m"},
+        ]})
 
     client = make_client(handler)
     assert client.list_models() == ["llama-3.3-70b-versatile", "qwen/qwen3-32b"]

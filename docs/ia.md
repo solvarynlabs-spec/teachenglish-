@@ -36,7 +36,7 @@ Utiliser une API externe compatible OpenAI (Groq, gratuit dans une limite d’us
 ```
 TIE_LLM_PROVIDER=groq
 TIE_LLM_API_KEY=gsk_...                       # clé créée sur https://console.groq.com
-TIE_DEFAULT_MODEL=llama-3.3-70b-versatile     # un modèle listé par GET /api/models
+TIE_DEFAULT_MODEL=openai/gpt-oss-120b         # un modèle listé par GET /api/models
 ```
 
 `app/services/llm.py` contient les deux clients (`LLMClient` pour Ollama, `OpenAICompatibleClient` pour les API

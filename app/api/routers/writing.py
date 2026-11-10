@@ -65,16 +65,20 @@ def correct(
             )
 
     model = get_settings().default_model
-    try:
-        raw = llm.chat(model=model, messages=engine.correction_messages(text, domain))
-    except Exception as exc:
-        raise HTTPException(
-            status_code=503, detail="La correction par l’IA est indisponible pour le moment. Réessayez dans un instant."
-        ) from exc
-    try:
-        result = engine.parse_correction(text, raw)
-    except engine.CorrectionError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    # Un modèle renvoie parfois une réponse vide ou un JSON tronqué : un second essai suffit le plus souvent.
+    for attempt in range(2):
+        try:
+            raw = llm.chat(model=model, messages=engine.correction_messages(text, domain))
+        except Exception as exc:
+            raise HTTPException(
+                status_code=503, detail="La correction par l’IA est indisponible pour le moment. Réessayez dans un instant."
+            ) from exc
+        try:
+            result = engine.parse_correction(text, raw)
+            break
+        except engine.CorrectionError as exc:
+            if attempt == 1:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     # Usage is counted against the daily quota; the text itself is not kept.
     if user is None:

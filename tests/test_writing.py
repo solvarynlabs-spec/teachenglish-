@@ -125,3 +125,11 @@ def test_sentence_level_rewrites_are_split_into_word_level_corrections():
     # Accepting only one part keeps the rest of the sentence untouched.
     only_first = engine.apply_corrections(text, result["corrections"], {result["corrections"][0]["id"]})
     assert only_first == "The results show that our method is very good and it work in a lot of case."
+
+
+def test_correct_retries_once_after_an_unusable_reply(client, fake_llm):
+    replies = iter(["", REPLY])  # first reply empty (seen with some hosted models), second one valid
+    fake_llm.chat = lambda model, messages: next(replies)
+    response = client.post("/api/writing/correct", json={"text": TEXT})
+    assert response.status_code == 200
+    assert len(response.json()["corrections"]) == 5

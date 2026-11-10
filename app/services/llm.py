@@ -10,6 +10,7 @@ import ollama
 from app.core.config import get_settings
 
 MODELS_CACHE_TTL = 30.0
+NON_CHAT_MODELS = ("whisper", "orpheus", "guard", "tts", "embed", "playai")
 
 
 class LLMClient:
@@ -57,7 +58,12 @@ class OpenAICompatibleClient:
     def list_models(self) -> list[str]:
         response = self._http.get("/models")
         response.raise_for_status()
-        models = sorted(item["id"] for item in response.json().get("data", []) if item.get("id"))
+        # Only chat models: the provider also lists speech (whisper, orpheus…), moderation (guard) and embedding models.
+        models = sorted(
+            item["id"]
+            for item in response.json().get("data", [])
+            if item.get("id") and not any(word in item["id"].lower() for word in NON_CHAT_MODELS)
+        )
         self._models_cache = (time.monotonic(), models)
         return models
 
