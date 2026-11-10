@@ -19,6 +19,29 @@ L’interface de développement transmet `/api` à l’API (`TIE_BACKEND_URL`, p
 Elle écoute aussi sur le réseau local : depuis un téléphone, ouvrez `http://<adresse-IP-du-PC>:5173` (autorisez
 Node.js dans le pare-feu Windows). La dictée vocale demande HTTPS hors `localhost`.
 
+## 1 bis. Hébergement gratuit (en service) : Hostinger + Render + Neon + Groq
+
+C’est la configuration actuelle de `https://teachinenglish.solvaryncareerdz.com` :
+
+| Rôle | Service | Configuration |
+|---|---|---|
+| Interface + relais `/api` | Hostinger, hébergement Node.js | `frontend/server.mjs` (`npm start`), déployé à chaque `git push` ; variable `BACKEND_URL` |
+| API Python | Render, offre gratuite (Francfort) | `render.yaml` (Docker) ; secrets saisis dans Render > Environment |
+| Base de données | Neon, offre gratuite (Francfort) | adresse `postgresql://…` dans `TIE_DATABASE_URL` (acceptée telle quelle) |
+| IA | Groq, offre gratuite | `TIE_LLM_PROVIDER=groq`, `TIE_LLM_API_KEY`, `TIE_DEFAULT_MODEL=openai/gpt-oss-120b` |
+
+Le navigateur ne parle qu’au domaine Hostinger : le relais transmet `/api`, `/static`, `/healthz`… à Render sans mise en
+tampon (réponses de l’IA en flux) ; les cookies de session et la connexion Google restent sur le domaine public.
+
+Limites de l’offre gratuite : l’API Render se met en veille après 15 minutes sans visite (premier chargement
+d’environ 30 secondes) ; Groq limite le nombre de requêtes par minute et par jour.
+
+Premier administrateur : créer son compte sur le site, puis, depuis un poste ayant le code et l’adresse Neon :
+
+```powershell
+$env:TIE_DATABASE_URL="postgresql://…neon.tech/neondb?sslmode=require"; .venv\Scripts\python.exe -m app.cli make-admin vous@exemple.dz
+```
+
 ## 2. Production : architecture
 
 - **VPS** (2 vCPU, 4 Go de RAM suffisent) : Caddy (HTTPS automatique) → application → PostgreSQL, via
