@@ -1,7 +1,8 @@
 /**
  * Petit rendu Markdown sûr pour les réponses du LLM (portage de static/markdown.js).
  * Le texte est échappé AVANT toute mise en forme : aucun HTML venant du modèle n'est interprété.
- * Couvre : titres, listes (puces / numérotées), citations, blocs de code, `code`, **gras**, *italique*.
+ * Couvre : titres, listes (puces / numérotées), citations, tableaux, séparateurs (---), blocs de code, `code`,
+ * **gras**, *italique*, et les sauts de ligne <br> que les modèles placent dans les cellules de tableau.
  */
 
 export function escapeHtml(value: unknown): string {
@@ -18,10 +19,44 @@ const HTML_ESCAPES: Record<string, string> = {
 
 function renderInline(text: string): string {
   return escapeHtml(text)
+    .replace(/&lt;br\s*\/?&gt;/gi, "<br>")
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/__([^_]+)__/g, "<strong>$1</strong>")
     .replace(/(^|[^*\w])\*([^*\s][^*]*)\*(?!\*)/g, "$1<em>$2</em>");
+}
+
+/** Ligne de séparation d’un tableau : « |---|:---:| ». */
+const TABLE_SEPARATOR = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+/** Séparateur horizontal : « --- », « *** » ou « ___ ». */
+const RULE = /^\s*([-*_])(\s*\1){2,}\s*$/;
+
+function tableCells(line: string): string[] {
+  return line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split(/(?<!\\)\|/)
+    .map((cell) => cell.trim().replace(/\\\|/g, "|"));
+}
+
+/** Tableau Markdown (« | a | b | » puis « |---|---| ») → tableau HTML, défilant sur petit écran. */
+function renderTable(rows: string[]): string {
+  const hasHeader = rows.length > 1 && TABLE_SEPARATOR.test(rows[1]);
+  const header = hasHeader ? tableCells(rows[0]) : null;
+  const body = rows
+    .slice(hasHeader ? 2 : 0)
+    .filter((row) => !TABLE_SEPARATOR.test(row))
+    .map(tableCells);
+  const width = Math.max(header?.length ?? 0, ...body.map((cells) => cells.length));
+  const cells = (row: string[], tag: "th" | "td") =>
+    Array.from({ length: width }, (_, i) => `<${tag}>${renderInline(row[i] ?? "")}</${tag}>`).join("");
+  return [
+    '<div class="md-table"><table>',
+    header ? `<thead><tr>${cells(header, "th")}</tr></thead>` : "",
+    `<tbody>${body.map((row) => `<tr>${cells(row, "td")}</tr>`).join("")}</tbody>`,
+    "</table></div>",
+  ].join("");
 }
 
 export function renderMarkdown(source: string): string {
@@ -31,6 +66,7 @@ export function renderMarkdown(source: string): string {
   let paragraph: string[] = [];
   let inCode = false;
   let code: string[] = [];
+  let table: string[] = [];
 
   const flushParagraph = () => {
     if (paragraph.length) {
@@ -44,9 +80,16 @@ export function renderMarkdown(source: string): string {
       list = null;
     }
   };
+  const flushTable = () => {
+    if (table.length) {
+      html.push(renderTable(table));
+      table = [];
+    }
+  };
 
   for (const line of lines) {
     if (/^\s*```/.test(line)) {
+      flushTable();
       if (inCode) {
         html.push(`<pre><code>${escapeHtml(code.join("\n"))}</code></pre>`);
         code = [];
@@ -62,13 +105,24 @@ export function renderMarkdown(source: string): string {
       code.push(line);
       continue;
     }
+    if (/^\s*\|/.test(line)) {
+      flushParagraph();
+      closeList();
+      table.push(line);
+      continue;
+    }
+    flushTable();
 
     const heading = line.match(/^\s*(#{1,6})\s+(.*)$/);
     const bullet = line.match(/^\s*[-*•]\s+(.*)$/);
     const ordered = line.match(/^\s*\d+[.)]\s+(.*)$/);
     const quote = line.match(/^\s*>\s?(.*)$/);
 
-    if (!line.trim()) {
+    if (RULE.test(line)) {
+      flushParagraph();
+      closeList();
+      html.push("<hr>");
+    } else if (!line.trim()) {
       // Une ligne vide ne ferme pas la liste : « 1. … ⏎⏎ 2. … » reste une seule liste numérotée.
       flushParagraph();
     } else if (heading) {
@@ -96,6 +150,7 @@ export function renderMarkdown(source: string): string {
   }
 
   if (inCode) html.push(`<pre><code>${escapeHtml(code.join("\n"))}</code></pre>`);
+  flushTable();
   flushParagraph();
   closeList();
   return html.join("");
@@ -105,6 +160,11 @@ export function renderMarkdown(source: string): string {
 export function stripMarkdown(source: string): string {
   return String(source || "")
     .replace(/```[\s\S]*?```/g, " ")
+    .split("\n")
+    .filter((line) => !TABLE_SEPARATOR.test(line) && !RULE.test(line))
+    .map((line) => (/^\s*\|/.test(line) ? tableCells(line).join(" · ") : line))
+    .join("\n")
+    .replace(/<br\s*\/?>/gi, " ")
     .replace(/^\s*#{1,6}\s+/gm, "")
     .replace(/^\s*[-*•]\s+/gm, "")
     .replace(/^\s*>\s?/gm, "")

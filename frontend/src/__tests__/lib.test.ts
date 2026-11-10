@@ -71,3 +71,39 @@ describe("renderMarkdown lists", () => {
     expect(html).toBe("<ol><li>un</li><li>deux</li></ol><p>Fin.</p>");
   });
 });
+
+describe("renderMarkdown tables and rules", () => {
+  const reply = [
+    "Intro",
+    "---",
+    "| FR | EN |",
+    "|----|----|",
+    "| transition pédagogique | signposting |",
+    "| cours magistral | lecture <br> talk |",
+    "",
+    "After",
+  ].join("\n");
+
+  it("renders a real table instead of pipes and dashes", () => {
+    const html = renderMarkdown(reply);
+    expect(html).toContain('<div class="md-table"><table><thead><tr><th>FR</th><th>EN</th></tr></thead>');
+    expect(html).toContain("<td>transition pédagogique</td><td>signposting</td>");
+    expect(html).toContain("<td>lecture <br> talk</td>");
+    expect(html).toContain("<hr>");
+    expect(html).not.toContain("|");
+    expect(html).not.toContain("----");
+  });
+
+  it("keeps model HTML escaped inside tables", () => {
+    const html = renderMarkdown('| a |\n|---|\n| <script>alert(1)</script> **x** |');
+    expect(html).not.toContain("<script>");
+    expect(html).toContain("&lt;script&gt;");
+    expect(html).toContain("<strong>x</strong>");
+  });
+
+  it("strips tables and rules for speech", () => {
+    const text = stripMarkdown(reply);
+    expect(text).not.toMatch(/\||---/);
+    expect(text).toContain("transition pédagogique · signposting");
+  });
+});

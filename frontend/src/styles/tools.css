@@ -1998,3 +1998,47 @@ span.mk-only-wide {
     animation: none;
   }
 }
+
+/* Réponses de l’IA : tableaux et séparateurs Markdown */
+.message-body .md-table {
+  max-width: 100%;
+  margin: var(--sp-3) 0;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.message-body .md-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-xs);
+}
+
+.message-body .md-table th,
+.message-body .md-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.message-body .md-table th {
+  background: var(--agent-soft, var(--surface-raised));
+  color: var(--agent, var(--primary));
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.message-body .md-table tbody tr:nth-child(even) {
+  background: var(--surface-raised);
+}
+
+.message-body .md-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.message-body hr {
+  margin: var(--sp-4) 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
