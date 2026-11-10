@@ -92,6 +92,7 @@ export function DiagnosticPage() {
           />
         ) : (
           <section className="panel glass rise" aria-labelledby="diag-title">
+            <img className="panel-photo" src="/static/img/pages/test-de-niveau.jpg" alt="" decoding="async" />
             <Link to="/profil" className="btn btn-text back-link">
               <Icon name="arrowLeft" /> Profil
             </Link>

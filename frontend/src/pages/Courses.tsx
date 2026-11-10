@@ -47,6 +47,7 @@ export function CoursesPage() {
     <AppShell>
       <PageHeader
         icon="book"
+        photo={{ src: "/static/img/pages/cours.jpg", credit: "Dr. Marcus Gossler · CC BY-SA 3.0" }}
         title="Mes cours"
         subtitle="Continuez votre apprentissage et atteignez vos objectifs académiques."
       />

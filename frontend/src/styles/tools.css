@@ -1,0 +1,614 @@
+/* ==========================================================================
+   Outils IA : chaque agent a sa couleur (--agent), sa photo et ses outils.
+   Chargé après srs-theme.css.
+   ========================================================================== */
+
+.training {
+  --agent: var(--primary);
+  --agent-soft: var(--primary-50);
+}
+
+/* ---------- Rangée des agents : une couleur par agent ---------- */
+
+.agent-chip .agent-icon {
+  color: var(--chip, var(--primary));
+}
+
+.agent-chip:hover {
+  border-color: var(--chip, var(--primary));
+}
+
+.agent-chip[aria-selected="true"] {
+  border-color: var(--chip, var(--primary));
+  background: var(--chip, var(--primary));
+}
+
+/* ---------- Studio : en-tête photo + outil ---------- */
+
+/* Les studios ont la hauteur de leur outil ; la conversation garde une hauteur fixe en dessous. */
+.training:not([data-agent="speaking"]) {
+  height: auto;
+}
+
+.training:not([data-agent="speaking"]) .workspace {
+  grid-template-rows: auto auto auto 540px;
+}
+
+.training:not([data-agent="speaking"]) .rail {
+  max-height: calc(100vh - var(--nav-h) - 2 * var(--sp-6));
+  position: sticky;
+  top: var(--sp-4);
+}
+
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
+.studio-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 250px;
+  color: #fff;
+  isolation: isolate;
+}
+
+.studio-hero > img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.studio-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--agent) 30%, transparent) 0%,
+    color-mix(in srgb, var(--agent) 82%, #0b1424) 72%
+  );
+}
+
+.studio-hero-copy {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-5) var(--sp-5) var(--sp-6);
+}
+
+.studio-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.studio-hero-copy h1 {
+  color: #fff;
+  font-size: var(--fs-2xl);
+  line-height: 1.15;
+  border: 0;
+  padding: 0;
+}
+
+.studio-hero-copy p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: var(--fs-sm);
+}
+
+.studio-steps {
+  display: grid;
+  gap: 6px;
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-xs);
+}
+
+.studio-steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.studio-steps span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--agent);
+  font-weight: 800;
+  font-size: 11px;
+}
+
+.studio-tool {
+  min-width: 0;
+  overflow-y: auto;
+  padding: var(--sp-4) var(--sp-5);
+  border-top: 4px solid var(--agent);
+}
+
+.studio-form {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.studio-form .field {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.studio-form .input:focus,
+.studio-form .select:focus,
+.studio-form .textarea:focus {
+  border-color: var(--agent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--agent) 18%, transparent);
+}
+
+.studio-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--sp-3);
+}
+
+.segmented {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.segmented legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.segmented > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.segmented button,
+.doc-tile {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.segmented button:hover,
+.doc-tile:hover {
+  border-color: var(--agent);
+  color: var(--agent);
+}
+
+.segmented button[aria-pressed="true"] {
+  border-color: var(--agent);
+  background: var(--agent);
+  color: #fff;
+}
+
+.doc-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.doc-tile {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--radius-md);
+  text-align: left;
+}
+
+.doc-tile[aria-checked="true"] {
+  border-color: var(--agent);
+  background: var(--agent-soft);
+  color: var(--agent);
+  box-shadow: inset 0 0 0 1px var(--agent);
+}
+
+.studio-criteria {
+  padding: var(--sp-3);
+  border-radius: var(--radius-md);
+  background: var(--agent-soft);
+  font-size: var(--fs-xs);
+}
+
+.studio-criteria > span {
+  font-weight: 600;
+  color: var(--agent);
+}
+
+.studio-criteria ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px var(--sp-3);
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-criteria li::before {
+  content: "★ ";
+  color: var(--agent);
+}
+
+.studio-submit {
+  justify-self: start;
+  border-color: var(--agent);
+  background: var(--agent);
+  color: #fff;
+}
+
+.studio-submit:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--agent) 85%, #000);
+}
+
+/* ---------- Conversation aux couleurs de l’agent ---------- */
+
+.training .message-user {
+  background: var(--agent);
+}
+
+.training .message-assistant {
+  border-left: 3px solid var(--agent);
+}
+
+.training .message-assistant .message-label {
+  color: var(--agent);
+  opacity: 1;
+}
+
+.training .send-btn {
+  border-color: var(--agent);
+  background: var(--agent);
+}
+
+.training .chat-empty h2 {
+  color: var(--agent);
+}
+
+.training .suggestions .chip:hover {
+  border-color: var(--agent);
+  color: var(--agent);
+}
+
+/* Expliquer : fiche, mots clés surlignés */
+[data-agent="expliquer"] .message-assistant .message-body strong {
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--agent-soft);
+  color: var(--agent);
+}
+
+/* Séance amphi : plan de cours, titres et puces à la couleur de l’agent */
+[data-agent="enseignant"] .message-assistant {
+  background: var(--surface);
+}
+
+[data-agent="enseignant"] .message-assistant .message-body :is(h1, h2, h3, h4) {
+  margin-top: var(--sp-3);
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--agent-soft);
+  color: var(--agent);
+}
+
+[data-agent="enseignant"] .message-assistant .message-body li::marker {
+  color: var(--agent);
+  font-weight: 700;
+}
+
+/* Simulateur : l’étudiant parle dans une bulle, comme en salle */
+[data-agent="simulateur"] .message-assistant {
+  border-left: 0;
+  border-radius: 18px 18px 18px 4px;
+  background: var(--agent-soft);
+  border-color: color-mix(in srgb, var(--agent) 25%, transparent);
+}
+
+[data-agent="simulateur"] .message-assistant .message-label::before {
+  content: "🎓 ";
+}
+
+/* Recherche : rendu « page d’article » */
+[data-agent="recherche"] .message-assistant {
+  max-width: min(94%, 780px);
+  padding: var(--sp-4) var(--sp-5);
+  border-left: 0;
+  border-top: 3px solid var(--agent);
+  background: #fff;
+  box-shadow: var(--shadow-1);
+}
+
+[data-agent="recherche"] .message-assistant .message-body {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: #1b2a40;
+}
+
+/* Quiz : cartes de question */
+[data-agent="quiz"] .message-assistant {
+  border: 1px dashed color-mix(in srgb, var(--agent) 55%, transparent);
+  border-left: 4px solid var(--agent);
+  background: var(--agent-soft);
+}
+
+[data-agent="quiz"] .message-assistant .message-body strong {
+  color: var(--agent);
+}
+
+/* ---------- Page « Outils IA » : cartes photo ---------- */
+
+.tool-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: var(--sp-4);
+}
+
+.tool-card {
+  display: grid;
+  grid-template-rows: 150px 1fr;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+  transition: transform var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+}
+
+.tool-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-2);
+}
+
+.tool-card:focus-visible {
+  outline: 3px solid var(--agent);
+  outline-offset: 2px;
+}
+
+.tool-card-photo {
+  position: relative;
+  overflow: hidden;
+}
+
+.tool-card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tool-card-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--agent) 85%, #000) 100%);
+}
+
+.tool-card-photo .studio-kicker {
+  position: absolute;
+  left: var(--sp-4);
+  bottom: var(--sp-3);
+  z-index: 1;
+  color: #fff;
+}
+
+.tool-card-body {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  border-top: 4px solid var(--agent);
+}
+
+.tool-card-body strong {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-lg);
+  color: var(--agent);
+}
+
+.tool-card-body .agent-icon {
+  width: 30px;
+  height: 30px;
+  border-color: transparent;
+  background: var(--agent-soft);
+  color: var(--agent);
+}
+
+.tool-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: var(--sp-1);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--agent);
+}
+
+.tool-card-wide {
+  grid-column: 1 / -1;
+  grid-template-rows: none;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+}
+
+/* ---------- En-têtes de page avec photo ---------- */
+
+.page-photo-header {
+  margin-bottom: var(--sp-5);
+  min-height: 200px;
+}
+
+.page-photo-header .photo-banner-copy {
+  padding: var(--sp-6) var(--sp-8);
+}
+
+.page-photo-header .page-icon {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.page-photo-header .photo-banner-copy h1 {
+  border: 0;
+  padding: 0;
+}
+
+.page-photo-header .back-link-inline {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.page-photo-header .page-actions {
+  position: absolute;
+  right: var(--sp-6);
+  top: var(--sp-6);
+}
+
+/* Correction de texte : couleur propre */
+.writing-page {
+  --agent: #0f6b5c;
+  --agent-soft: #e6f3f0;
+}
+
+.writing-page .writing-editor {
+  border-top: 4px solid var(--agent);
+}
+
+.writing-page .writing-editor .btn-primary,
+.writing-page .writing-final .btn-primary {
+  border-color: var(--agent);
+  background: var(--agent);
+}
+
+.writing-page .panel-card h2 {
+  color: var(--agent);
+}
+
+.writing-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-3);
+  margin: 0 0 var(--sp-4);
+  padding: 0;
+  list-style: none;
+}
+
+.writing-steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+}
+
+.writing-steps span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--agent-soft);
+  color: var(--agent);
+  font-weight: 800;
+}
+
+/* Test de niveau : photo en tête du panneau d’introduction */
+.panel-photo {
+  display: block;
+  width: calc(100% + 2 * var(--sp-8));
+  height: 180px;
+  margin: calc(-1 * var(--sp-8)) calc(-1 * var(--sp-8)) var(--sp-5);
+  object-fit: cover;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1240px) {
+  .training:not([data-agent="speaking"]) .workspace {
+    grid-template-rows: auto auto auto 480px;
+  }
+
+  .training:not([data-agent="speaking"]) .rail {
+    position: static;
+    max-height: 420px;
+  }
+}
+
+@media (max-width: 860px) {
+  .studio,
+  .tool-card-wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .studio-hero {
+    min-height: 200px;
+  }
+
+  .studio-steps {
+    display: none;
+  }
+
+  .studio-tool {
+    padding: var(--sp-4);
+  }
+
+  .doc-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .writing-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page-photo-header .photo-banner-copy {
+    padding: var(--sp-5);
+  }
+
+  .page-photo-header .page-actions {
+    position: static;
+  }
+
+  .panel-photo {
+    width: calc(100% + 2 * var(--sp-4));
+    margin: calc(-1 * var(--sp-4)) calc(-1 * var(--sp-4)) var(--sp-4);
+    height: 140px;
+  }
+}

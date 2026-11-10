@@ -242,13 +242,41 @@ export function PageHeader({
   icon,
   actions,
   back,
+  photo,
 }: {
   title: ReactNode;
   subtitle?: ReactNode;
   icon?: IconName;
   actions?: ReactNode;
   back?: { to: string; label: string };
+  /** Photo d’en-tête (et son crédit : « Auteur · licence »). */
+  photo?: { src: string; credit: string };
 }) {
+  if (photo) {
+    return (
+      <section className="photo-banner page-photo-header">
+        <img src={photo.src} alt="" decoding="async" />
+        <div className="photo-banner-copy">
+          {back && (
+            <Link to={back.to} className="back-link-inline">
+              <Icon name="arrowLeft" className="icon icon-sm" /> {back.label}
+            </Link>
+          )}
+          <div className="page-title-row">
+            {icon && (
+              <span className="page-icon" aria-hidden="true">
+                <Icon name={icon} />
+              </span>
+            )}
+            <h1>{title}</h1>
+          </div>
+          {subtitle && <p>{subtitle}</p>}
+        </div>
+        {actions && <div className="page-actions">{actions}</div>}
+        <span className="photo-credit">Photo : {photo.credit}</span>
+      </section>
+    );
+  }
   return (
     <div className="page-header">
       <div className="page-header-main">

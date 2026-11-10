@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { ReportButton } from "../components/ReportButton";
 import { AppShell } from "../components/AppShell";
+import { AgentStudio } from "../components/AgentStudio";
+import { themeOf } from "../data/agentThemes";
 import { AGENT_ICONS, COACH_SHORTCUTS, SUGGESTIONS, promptForTerm, resolveAgent } from "../data/agents";
 import { ApiError, api, streamChat } from "../lib/api";
 import { initAvatar } from "../lib/avatar";
@@ -144,6 +146,8 @@ export function TrainingPage() {
     [agents, agentId]
   );
   const isSpeaking = agent?.id === "speaking";
+  const theme = themeOf(agent?.id);
+  const disciplineLabel = catalog.domains.find((d) => d.id === domain)?.label ?? domain;
   // Réponses en anglais (dictée EN) : coach oral et simulateur d’enseignement.
   const englishAnswers = isSpeaking || agent?.id === "simulateur";
 
@@ -218,15 +222,15 @@ export function TrainingPage() {
     inputRef.current?.focus();
   }
 
-  async function send(event?: FormEvent) {
+  async function send(event?: FormEvent, text?: string) {
     event?.preventDefault();
-    const message = input.trim();
+    const message = (text ?? input).trim();
     if (!message || busy || !agent) return;
 
     tts.stop();
     dictation.stop();
     setError("");
-    setInput("");
+    if (text === undefined) setInput("");
     setBusy(true);
     const userMsg: ChatMessage = { id: nextId.current++, role: "user", content: message };
     const replyId = nextId.current++;
@@ -286,7 +290,7 @@ export function TrainingPage() {
 
   return (
     <AppShell wide>
-    <div className="training">
+    <div className="training" data-agent={agent?.id} style={{ "--agent": theme.accent, "--agent-soft": theme.soft } as CSSProperties}>
       <div className="workspace">
         <div className="agent-strip" role="tablist" aria-label="Agents IA">
           {agents.map((a) => (
@@ -295,6 +299,7 @@ export function TrainingPage() {
               type="button"
               role="tab"
               className="agent-chip"
+              style={{ "--chip": themeOf(a.id).accent } as CSSProperties}
               aria-selected={a.id === agent?.id}
               title={a.description}
               onClick={() => selectAgent(a.id)}
@@ -360,6 +365,7 @@ export function TrainingPage() {
           </div>
         </header>
 
+        {isSpeaking ? (
         <section className={`stage${tts.speaking ? " is-speaking" : ""}`} aria-label="Coach 3D">
           <img className="stage-photo" src="/static/img/room-stage.jpg" alt="" decoding="async" />
           <span className="stage-shade" aria-hidden="true" />
@@ -430,6 +436,18 @@ export function TrainingPage() {
             </button>
           </div>
         </section>
+        ) : (
+          agent && (
+            <AgentStudio
+              key={agent.id}
+              agentId={agent.id}
+              agentName={agent.name}
+              discipline={disciplineLabel}
+              busy={busy}
+              onSend={(prompt) => send(undefined, prompt)}
+            />
+          )
+        )}
 
         <section className="chat glass" aria-label="Conversation">
           <div className="chat-log" ref={chatRef} aria-live="polite">
@@ -448,7 +466,7 @@ export function TrainingPage() {
             ) : (
               messages.map((m) => (
                 <article key={m.id} className={`message message-${m.role}${m.failed ? " is-failed" : ""}`}>
-                  <span className="message-label">{m.role === "user" ? "Vous" : agent?.name}</span>
+                  <span className="message-label">{m.role === "user" ? theme.userLabel : theme.aiLabel}</span>
                   {m.role === "assistant" ? (
                     m.pending ? (
                       <div className="typing" aria-label="Réponse en cours">

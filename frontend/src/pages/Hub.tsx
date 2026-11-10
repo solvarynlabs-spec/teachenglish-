@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AppShell, PageHeader } from "../components/AppShell";
 import { Icon } from "../components/Icon";
 import { AGENT_ICONS, promptForTerm } from "../data/agents";
+import { themeOf } from "../data/agentThemes";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 import type { Term } from "../types";
@@ -22,22 +23,65 @@ export function ToolsPage() {
     <AppShell>
       <PageHeader
         icon="sparkle"
+        photo={{ src: "/static/img/campus/amphi-medea.jpg", credit: "Vikoula5 · CC BY-SA 3.0" }}
         title="Outils IA"
-        subtitle="Des assistants spécialisés en anglais pédagogique et académique, adaptés à votre discipline."
+        subtitle="Six assistants spécialisés en anglais pédagogique et académique, adaptés à votre discipline, et un correcteur de texte."
       />
-      <div className="agents-grid">
-        {catalog.agents.map((agent) => (
-          <button key={agent.id} type="button" className="agent-card panel-card" onClick={() => open(agent.id)}>
-            <span className="agent-card-icon" aria-hidden="true">
-              {AGENT_ICONS[agent.id] ?? "✦"}
+      <div className="tool-cards">
+        {catalog.agents.map((agent) => {
+          const theme = themeOf(agent.id);
+          return (
+            <button
+              key={agent.id}
+              type="button"
+              className="tool-card"
+              style={{ "--agent": theme.accent, "--agent-soft": theme.soft } as CSSProperties}
+              onClick={() => open(agent.id)}
+            >
+              <span className="tool-card-photo">
+                <img src={theme.photo} alt="" loading="lazy" decoding="async" />
+                <span className="studio-kicker">{theme.kicker}</span>
+              </span>
+              <span className="tool-card-body">
+                <strong>
+                  <span className="agent-icon" aria-hidden="true">
+                    {AGENT_ICONS[agent.id] ?? "✦"}
+                  </span>
+                  {agent.name}
+                </strong>
+                <span className="muted">{theme.tagline}</span>
+                <span className="tool-card-cta">
+                  Ouvrir l’outil <Icon name="arrowRight" className="icon icon-sm" />
+                </span>
+              </span>
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          className="tool-card tool-card-wide"
+          style={{ "--agent": "#0f6b5c", "--agent-soft": "#e6f3f0" } as CSSProperties}
+          onClick={() => navigate("/correction")}
+        >
+          <span className="tool-card-photo">
+            <img src="/static/img/outils/correction.jpg" alt="" loading="lazy" decoding="async" />
+            <span className="studio-kicker">Écrit académique</span>
+          </span>
+          <span className="tool-card-body">
+            <strong>
+              <span className="agent-icon" aria-hidden="true">
+                <Icon name="pen" className="icon icon-sm" />
+              </span>
+              Correction de texte
+            </strong>
+            <span className="muted">
+              Collez un abstract, un paragraphe ou un e-mail : chaque correction est expliquée, vous l’acceptez ou la refusez.
             </span>
-            <strong>{agent.name}</strong>
-            <span className="muted">{agent.description}</span>
-            <span className="agent-card-cta">
-              Ouvrir <Icon name="arrowRight" className="icon icon-sm" />
+            <span className="tool-card-cta">
+              Corriger un texte <Icon name="arrowRight" className="icon icon-sm" />
             </span>
-          </button>
-        ))}
+          </span>
+        </button>
       </div>
     </AppShell>
   );
@@ -86,6 +130,7 @@ export function LibraryPage() {
     <AppShell>
       <PageHeader
         icon="library"
+        photo={{ src: "/static/img/pages/bibliotheque.jpg", credit: "Szalax · CC0" }}
         title="Bibliothèque terminologique"
         subtitle="Les équivalents FR ↔ EN de référence, par discipline — ceux que les agents IA utilisent."
       />

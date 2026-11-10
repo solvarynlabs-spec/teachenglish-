@@ -92,11 +92,26 @@ export function WritingPage() {
 
   return (
     <AppShell wide>
+      <div className="writing-page">
       <PageHeader
         icon="pen"
+        photo={{ src: "/static/img/outils/correction.jpg", credit: "Alison wood · CC BY 3.0" }}
         title="Correction de texte"
         subtitle="Collez un paragraphe, un abstract ou un e-mail académique : l’IA propose des corrections que vous acceptez ou refusez une par une."
       />
+      {!result && (
+        <ol className="writing-steps">
+          <li>
+            <span>1</span> Collez votre texte en anglais
+          </li>
+          <li>
+            <span>2</span> Lisez chaque correction expliquée
+          </li>
+          <li>
+            <span>3</span> Acceptez, refusez, puis copiez le texte final
+          </li>
+        </ol>
+      )}
       {!result ? (
         <section className="panel-card writing-editor">
           <div className="field-row">
@@ -273,6 +288,7 @@ export function WritingPage() {
           )}
         </div>
       )}
+      </div>
     </AppShell>
   );
 }
