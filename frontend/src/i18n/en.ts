@@ -1406,6 +1406,11 @@ export const EN: Record<string, string> = {
   "Continuer mon parcours": "Continue my path",
   "À mesurer": "To be measured",
   "Série": "Streak",
+  "La plateforme d’anglais académique des universités algériennes": "The academic English platform for Algerian universities",
+  "Formez-vous pour": "Train to",
+  "publier dans des revues internationales": "publish in international journals",
+  "encadrer vos doctorants": "supervise your PhD students",
+  "Navigation principale (mobile)": "Main navigation (mobile)",
 };
 
 /** Textes avec une partie variable : $1, $2… reprennent les parties capturées. */

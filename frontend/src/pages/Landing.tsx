@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { BrandLink } from "../components/AppShell";
 import { Icon, type IconName } from "../components/Icon";
 import { LangSwitch } from "../components/LangSwitch";
+import { CAMPUS_SLIDES, SlideFoot, Slideshow, useTicker } from "../components/Slideshow";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 
@@ -11,6 +12,17 @@ const FEATURES: { icon: IconName; title: string; text: string }[] = [
   { icon: "sparkle", title: "6 agents IA", text: "explication, simulation de cours, quiz…" },
   { icon: "target", title: "Test adaptatif", text: "niveau CECRL indicatif" },
   { icon: "building", title: "Espaces universités", text: "membres, glossaire, suivi" },
+];
+
+const HERO_GOALS = ["enseigner en amphi", "publier dans des revues internationales", "présenter en conférence", "encadrer vos doctorants"];
+
+const NAV_LINKS = [
+  { href: "#top", label: "Accueil" },
+  { href: "#specialisations", label: "Formations" },
+  { href: "#outils", label: "Outils IA" },
+  { href: "#tarifs", label: "Tarifs" },
+  { href: "#pourquoi", label: "À propos" },
+  { href: "#contact", label: "Contact" },
 ];
 
 const SPECIALTIES: { icon: IconName; title: string; text: string; domain: string; tone: string; photo: string }[] = [
@@ -156,6 +168,21 @@ function ContactSection({ topic, setTopic }: { topic: string; setTopic: (t: stri
 export function LandingPage() {
   const { user, openAccount } = useApp();
   const [topic, setTopic] = useState("premium");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const slide = useTicker(CAMPUS_SLIDES.length, 7000);
+  const goal = useTicker(HERO_GOALS.length, 3000);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [menuOpen]);
+
+  function account(tab: "login" | "register") {
+    setMenuOpen(false);
+    openAccount(tab);
+  }
 
   function choose(plan: Plan) {
     if (plan.action === "register") {
@@ -169,90 +196,117 @@ export function LandingPage() {
 
   return (
     <div className="marketing">
-      <header className="mk-nav">
+      <header className={`mk-nav${menuOpen ? " is-open" : ""}`}>
         <div className="mk-nav-inner">
           <BrandLink dark />
           <nav className="mk-links" aria-label="Navigation principale">
-            <a href="#top" className="is-current">
-              Accueil
-            </a>
-            <a href="#specialisations">Formations</a>
-            <a href="#outils">Outils IA</a>
-            <a href="#tarifs">Tarifs</a>
-            <a href="#pourquoi">À propos</a>
-            <a href="#contact">Contact</a>
+            {NAV_LINKS.map((l, i) => (
+              <a key={l.href} href={l.href} className={i === 0 ? "is-current" : undefined}>
+                {l.label}
+              </a>
+            ))}
           </nav>
           <div className="mk-actions">
-            <LangSwitch dark />
+            <span className="mk-only-wide">
+              <LangSwitch dark />
+            </span>
             {user ? (
               <Link to="/tableau-de-bord" className="btn btn-primary btn-sm">
                 Mon tableau de bord
               </Link>
             ) : (
               <>
-                <button type="button" className="btn btn-sm mk-btn-outline" onClick={() => openAccount("login")}>
+                <button type="button" className="btn btn-sm mk-btn-outline" onClick={() => account("login")}>
                   Se connecter
                 </button>
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => openAccount("register")}>
+                <button type="button" className="btn btn-primary btn-sm mk-only-wide" onClick={() => account("register")}>
                   S’inscrire
                 </button>
               </>
             )}
+            <button
+              type="button"
+              className="mk-burger"
+              aria-expanded={menuOpen}
+              aria-controls="mk-mobile-menu"
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              <Icon name={menuOpen ? "x" : "menu"} label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"} />
+            </button>
           </div>
         </div>
+        {menuOpen && (
+          <div className="mk-mobile-menu" id="mk-mobile-menu">
+            <nav aria-label="Navigation principale (mobile)">
+              {NAV_LINKS.map((l) => (
+                <a key={l.href} href={l.href} onClick={() => setMenuOpen(false)}>
+                  {l.label} <Icon name="chevronRight" className="icon icon-sm" />
+                </a>
+              ))}
+            </nav>
+            <div className="mk-mobile-foot">
+              <LangSwitch dark />
+              {!user && (
+                <button type="button" className="btn btn-primary" onClick={() => account("register")}>
+                  Créer un compte gratuit
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </header>
 
       <main id="main">
-        <section className="mk-hero" id="top">
-          <div className="mk-hero-copy">
-            <p className="mk-pill">
-              <Icon name="grad" className="icon icon-sm" /> La plateforme d’anglais académique pour les professeurs universitaires
-            </p>
-            <h1>
-              Maîtrisez l’anglais académique,
-              <br />
-              <span>boostez votre carrière</span>
-            </h1>
-            <p className="mk-lead">
-              Une plateforme complète, conçue pour les enseignants universitaires algériens qui veulent enseigner, publier et
-              collaborer à l’international.
-            </p>
-            <ul className="mk-features">
-              {FEATURES.map((f) => (
-                <li key={f.title}>
-                  <Icon name={f.icon} />
-                  <span>
-                    <strong>{f.title}</strong>
-                    <small>{f.text}</small>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <div className="cta-row">
-              <Link to={user ? "/tableau-de-bord" : "/profil"} className="btn btn-primary btn-lg">
-                Commencer maintenant <Icon name="arrowRight" className="icon icon-sm" />
-              </Link>
-              <a href="#outils" className="btn btn-outline btn-lg">
-                <Icon name="play" className="icon icon-sm" /> Découvrir la plateforme
-              </a>
-            </div>
-          </div>
-          <div className="mk-hero-visual" aria-hidden="true">
-            <img className="mk-hero-photo" src="/static/img/campus/universite-alger.jpg" alt="" decoding="async" />
-            <p className="mk-script">
-              From French System
-              <br />
-              to Global Opportunities
-            </p>
-            <div className="mk-hero-card">
-              <span className="flag-dz" />
-              <div>
-                <strong>Une solution locale pour un défi national</strong>
-                <small>Pensée pour et avec les universités algériennes.</small>
+        <section className="lp-hero" id="top">
+          <Slideshow slides={CAMPUS_SLIDES} active={slide} />
+          <span className="lp-hero-shade" aria-hidden="true" />
+          <div className="lp-hero-inner">
+            <div className="lp-hero-copy">
+              <p className="lp-pill">
+                <span className="flag-dz" aria-hidden="true" /> La plateforme d’anglais académique des universités algériennes
+              </p>
+              <h1>
+                Maîtrisez l’anglais académique, <span className="hero2-shine">boostez votre carrière</span>
+              </h1>
+              <p className="lp-goal">
+                Formez-vous pour{" "}
+                <span className="hero2-goal-word" key={goal}>
+                  {HERO_GOALS[goal]}
+                </span>
+              </p>
+              <p className="lp-lead">
+                Une plateforme complète, conçue pour les enseignants universitaires algériens qui veulent enseigner, publier et
+                collaborer à l’international.
+              </p>
+              <div className="lp-cta">
+                <Link to={user ? "/tableau-de-bord" : "/profil"} className="btn btn-lg hero2-primary">
+                  Commencer maintenant <Icon name="arrowRight" className="icon icon-sm" />
+                </Link>
+                <a href="#outils" className="btn btn-lg hero2-ghost">
+                  <Icon name="play" className="icon icon-sm" /> Découvrir la plateforme
+                </a>
               </div>
             </div>
-            <span className="mk-hero-credit">Université d’Alger · Photo : Cherif Meriam, CC BY-SA 4.0</span>
+            <div className="lp-hero-side">
+              <p className="mk-script lp-script">
+                From French System
+                <br />
+                to Global Opportunities
+              </p>
+              <ul className="lp-features">
+                {FEATURES.map((f, i) => (
+                  <li key={f.title} style={{ animationDelay: `${-i * 1.5}s` }}>
+                    <Icon name={f.icon} className="icon icon-sm" />
+                    <span>
+                      <strong>{f.title}</strong>
+                      <small>{f.text}</small>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
+          <SlideFoot slides={CAMPUS_SLIDES} active={slide} />
         </section>
 
         <section className="mk-section" id="specialisations" aria-labelledby="spec-title">

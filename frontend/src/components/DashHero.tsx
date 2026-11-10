@@ -1,28 +1,14 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "./Icon";
+import { CAMPUS_SLIDES, SlideFoot, Slideshow, useTicker } from "./Slideshow";
 
 /**
  * Bandeau d’accueil du tableau de bord : diaporama de photos d’universités algériennes (zoom lent et fondu),
  * accroche animée et indicateurs flottants. Les animations s’arrêtent si l’utilisateur réduit les mouvements.
  */
-const SLIDES = [
-  { src: "/static/img/campus/amphi-medea.jpg", place: "Université de Médéa", credit: "Vikoula5 · CC BY-SA 3.0" },
-  { src: "/static/img/campus/universite-alger.jpg", place: "Université d’Alger", credit: "Cherif Meriam · CC BY-SA 4.0" },
-  { src: "/static/img/campus/usthb.jpg", place: "USTHB, Bab Ezzouar", credit: "K1saïd2005 · CC BY-SA 3.0" },
-];
+const SLIDES = [CAMPUS_SLIDES[1], CAMPUS_SLIDES[0], CAMPUS_SLIDES[2]];
 
 const GOALS = ["enseigner en amphi", "publier vos recherches", "présenter en conférence", "animer vos TD"];
-
-function useTicker(length: number, ms: number) {
-  const [index, setIndex] = useState(0);
-  useEffect(() => {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => setIndex((i) => (i + 1) % length), ms);
-    return () => window.clearInterval(timer);
-  }, [length, ms]);
-  return index;
-}
 
 export function DashHero({
   name,
@@ -44,11 +30,7 @@ export function DashHero({
 
   return (
     <section className="hero2" aria-label="Accueil">
-      <div className="hero2-slides" aria-hidden="true">
-        {SLIDES.map((s, i) => (
-          <img key={s.src} src={s.src} alt="" className={i === slide ? "is-active" : undefined} decoding="async" />
-        ))}
-      </div>
+      <Slideshow slides={SLIDES} active={slide} />
       <span className="hero2-shade" aria-hidden="true" />
 
       <div className="hero2-copy">
@@ -102,16 +84,7 @@ export function DashHero({
         </li>
       </ul>
 
-      <div className="hero2-foot">
-        <span className="hero2-dots" aria-hidden="true">
-          {SLIDES.map((s, i) => (
-            <i key={s.src} className={i === slide ? "is-active" : undefined} />
-          ))}
-        </span>
-        <span className="hero2-credit">
-          {SLIDES[slide].place} · Photo : {SLIDES[slide].credit}
-        </span>
-      </div>
+      <SlideFoot slides={SLIDES} active={slide} />
     </section>
   );
 }
