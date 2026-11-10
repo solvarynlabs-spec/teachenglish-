@@ -1327,7 +1327,7 @@ span.mk-only-wide {
   align-items: center;
   gap: var(--sp-2);
   margin: 0;
-  padding: 4px 14px 4px 4px;
+  padding: 6px 14px 6px 6px;
   border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.1);
@@ -1338,8 +1338,12 @@ span.mk-only-wide {
 }
 
 .lp-pill .flag-dz {
-  width: 24px;
-  height: 24px;
+  width: 27px;
+  height: 18px;
+  margin-left: 6px;
+  border-radius: 3px;
+  background-size: 100% 100%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55);
 }
 
 .lp-hero h1 {
