@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Icon } from "../components/Icon";
+import { Icon, type IconName } from "../components/Icon";
 import { AppShell } from "../components/AppShell";
 import { api } from "../lib/api";
 import { useDictation } from "../lib/speech";
@@ -10,6 +10,23 @@ import type { AttemptState, DiagnosticQuestion, DiagnosticTask } from "../types"
 const KEYS = ["a", "b", "c", "d"];
 const MAX_PLAYS = 2;
 const ATTEMPT_KEY = "teachinenglish_diagnostic_attempt";
+
+/** Les cinq compétences évaluées par les questions, puis les deux productions (facultatives). */
+const TEST_SKILLS: { id: string; label: string; text: string; icon: IconName; color: string }[] = [
+  { id: "grammar", label: "Grammaire", text: "Temps, accords, structures de phrase", icon: "pen", color: "#1f5fbf" },
+  { id: "vocab", label: "Vocabulaire académique", text: "Termes de cours et de recherche", icon: "book", color: "#6b3fa0" },
+  { id: "reading", label: "Compréhension écrite", text: "Extraits d’articles et de supports", icon: "file", color: "#0e6e8c" },
+  { id: "listening", label: "Compréhension orale", text: "Extraits lus à voix haute (2 écoutes)", icon: "volume", color: "#0f7b5f" },
+  { id: "amphi", label: "Expressions d’enseignement", text: "Formules d’amphi et de TD", icon: "presentation", color: "#b4461b" },
+];
+const PRODUCTIONS: { id: string; label: string; text: string; icon: IconName }[] = [
+  { id: "writing", label: "Expression écrite", text: "Un court texte sur votre discipline", icon: "pen" },
+  { id: "speaking", label: "Expression orale", text: "Une minute pour expliquer un concept", icon: "mic" },
+];
+
+function skillColor(skill: string) {
+  return TEST_SKILLS.find((s) => s.id === skill)?.color ?? "#1f5fbf";
+}
 
 function countWords(text: string) {
   return (text.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g) ?? []).length;
@@ -71,7 +88,7 @@ export function DiagnosticPage() {
 
   return (
     <AppShell>
-      <div className="panel-page">
+      <div className="lt">
         {question ? (
           <QuestionStep
             key={question.id}
@@ -91,54 +108,113 @@ export function DiagnosticPage() {
             }
           />
         ) : (
-          <section className="panel glass rise" aria-labelledby="diag-title">
-            <img className="panel-photo" src="/static/img/pages/test-de-niveau.jpg" alt="" decoding="async" />
-            <Link to="/profil" className="btn btn-text back-link">
-              <Icon name="arrowLeft" /> Profil
-            </Link>
-            <p className="eyebrow">Étape 2 sur 4 · Test de positionnement</p>
-            <h1 id="diag-title">Évaluons votre anglais académique</h1>
-            {profile?.audience && (
-              <p className="muted">
-                {audienceLabel(profile.audience)} · {domainLabel(profile.domain)}
-              </p>
-            )}
-            <ul className="diag-facts">
-              <li>
-                <strong>15 questions</strong> sur 5 compétences : grammaire, vocabulaire académique, compréhension écrite,
-                compréhension orale et expressions d’enseignement.
-              </li>
-              <li>
-                <strong>Expression écrite et orale</strong> : un court texte et une minute à l’oral, évalués par l’IA.
-                Ces deux épreuves sont facultatives.
-              </li>
-              <li>
-                <strong>Adaptatif</strong> : la difficulté s’ajuste à vos réponses, de A2 à C1.
-              </li>
-              <li>
-                <strong>10 à 15 minutes</strong>, sans retour en arrière. Le rapport et le corrigé s’affichent à la fin.
-              </li>
-            </ul>
-            <p className="muted small">
-              Le résultat est une <strong>estimation</strong> de votre niveau (CECRL), pas une certification officielle.
-              Les réponses écrites et orales sont transmises au modèle d’IA de la plateforme pour être évaluées ; aucun
-              enregistrement audio n’est conservé, seule la transcription est envoyée.
-            </p>
-            <div className="cta-row">
-              <button type="button" className="btn btn-primary btn-lg" onClick={() => run(api.startDiagnostic, "Impossible de démarrer le test.")} disabled={busy}>
-                {busy && <span className="spinner" aria-hidden="true" />}
-                Commencer le test <Icon name="arrowRight" />
-              </button>
-            </div>
-          </section>
+          <Intro
+            busy={busy}
+            profileLine={profile?.audience ? `${audienceLabel(profile.audience)} · ${domainLabel(profile.domain)}` : ""}
+            onStart={() => run(api.startDiagnostic, "Impossible de démarrer le test.")}
+          />
         )}
         {error && (
-          <p className="form-error diag-error" role="alert">
+          <p className="form-error lt-error" role="alert">
             {error}
           </p>
         )}
       </div>
     </AppShell>
+  );
+}
+
+/* ---------- Accueil du test ---------- */
+
+function Intro({ busy, profileLine, onStart }: { busy: boolean; profileLine: string; onStart: () => void }) {
+  return (
+    <div className="lt-intro">
+      <section className="lt-hero" aria-labelledby="diag-title">
+        <img src="/static/img/pages/test-de-niveau.jpg" alt="" decoding="async" />
+        <div className="lt-hero-copy">
+          <Link to="/profil" className="lt-back">
+            <Icon name="arrowLeft" className="icon icon-sm" /> Profil
+          </Link>
+          <span className="lt-kicker">Étape 2 sur 4 · Test de positionnement</span>
+          <h1 id="diag-title">Évaluons votre anglais académique</h1>
+          {profileLine && <p className="lt-profile">{profileLine}</p>}
+          <ul className="lt-facts" aria-label="Le test en bref">
+            <li>
+              <Icon name="quiz" className="icon icon-sm" /> <strong>15</strong> questions
+            </li>
+            <li>
+              <Icon name="clock" className="icon icon-sm" /> <strong>10–15</strong> min
+            </li>
+            <li>
+              <Icon name="gauge" className="icon icon-sm" /> adaptatif <strong>A2 → C1</strong>
+            </li>
+          </ul>
+          <button type="button" className="btn btn-lg lt-start" onClick={onStart} disabled={busy}>
+            {busy && <span className="spinner" aria-hidden="true" />}
+            Commencer le test <Icon name="arrowRight" />
+          </button>
+        </div>
+        <span className="photo-credit">Photo : Nillerdk · CC BY-SA 3.0</span>
+      </section>
+
+      <section className="lt-section" aria-labelledby="lt-skills-title">
+        <h2 id="lt-skills-title">Ce qui est évalué</h2>
+        <ul className="lt-skills">
+          {TEST_SKILLS.map((s, i) => (
+            <li key={s.id} style={{ "--skill": s.color, "--i": i } as CSSProperties}>
+              <span className="lt-skill-icon">
+                <Icon name={s.icon} />
+              </span>
+              <strong>{s.label}</strong>
+              <small>{s.text}</small>
+            </li>
+          ))}
+        </ul>
+        <ul className="lt-productions">
+          {PRODUCTIONS.map((p) => (
+            <li key={p.id}>
+              <Icon name={p.icon} className="icon icon-sm" />
+              <span>
+                <strong>{p.label}</strong> <em>facultatif</em>
+                <small>{p.text}, évalué par l’IA</small>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="lt-section lt-rules" aria-label="Avant de commencer">
+        <p>
+          <Icon name="refresh" className="icon icon-sm" /> La difficulté s’ajuste à chaque réponse. Pas de retour en arrière :
+          répondez à votre premier réflexe.
+        </p>
+        <p>
+          <Icon name="shield" className="icon icon-sm" /> Le résultat est une <strong>estimation</strong> de votre niveau
+          (CECRL), pas une certification. Vos réponses écrites et orales sont transmises au modèle d’IA pour être évaluées ;
+          aucun enregistrement audio n’est conservé, seule la transcription est envoyée.
+        </p>
+      </section>
+    </div>
+  );
+}
+
+/* ---------- Barre de progression ---------- */
+
+function Progress({ index, total, color, label }: { index: number; total: number; color: string; label: string }) {
+  return (
+    <div className="lt-progress" style={{ "--skill": color } as CSSProperties}>
+      <div className="lt-progress-top">
+        <span className="lt-skill-chip">{label}</span>
+        <span className="lt-count">
+          <strong>{index}</strong> / {total}
+        </span>
+      </div>
+      <div className="lt-segments" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={index - 1} aria-label="Progression du test">
+        {Array.from({ length: total }, (_, i) => (
+          <span key={i} className={i < index - 1 ? "is-done" : i === index - 1 ? "is-current" : undefined} />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -178,15 +254,23 @@ function useReadAloud() {
 
 function QuestionStep({ question, busy, onChoose }: { question: DiagnosticQuestion; busy: boolean; onChoose: (choiceId: string) => void }) {
   const audio = useReadAloud();
+  const [picked, setPicked] = useState<string | null>(null);
+  const color = skillColor(question.skill);
 
   const choose = useCallback(
     (choiceId: string) => {
-      if (busy) return;
+      if (busy || picked) return;
       audio.stop();
+      setPicked(choiceId);
       onChoose(choiceId);
     },
-    [audio, busy, onChoose]
+    [audio, busy, picked, onChoose]
   );
+
+  // Une réponse refusée (erreur réseau) peut être redonnée.
+  useEffect(() => {
+    if (!busy) setPicked(null);
+  }, [busy]);
 
   // Raccourcis clavier : A / B / C ou 1 / 2 / 3
   useEffect(() => {
@@ -203,29 +287,14 @@ function QuestionStep({ question, busy, onChoose }: { question: DiagnosticQuesti
   }, [question, choose]);
 
   return (
-    <section className="panel glass diag-panel" aria-labelledby="diag-question" aria-busy={busy}>
-      <div className="diag-head">
-        <span className={`badge skill-badge skill-${question.skill}`}>{question.skill_label}</span>
-        <span className="muted">
-          Question {question.index} / {question.total}
-        </span>
-      </div>
-      <div
-        className="meter"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={question.total}
-        aria-valuenow={question.index - 1}
-        aria-label="Progression du test"
-      >
-        <span style={{ width: `${((question.index - 1) / question.total) * 100}%` }} />
-      </div>
+    <section className="lt-card" style={{ "--skill": color } as CSSProperties} aria-labelledby="diag-question" aria-busy={busy}>
+      <Progress index={question.index} total={question.total} color={color} label={question.skill_label} />
 
       {question.script && (
-        <div className="diag-listen">
+        <div className="lt-listen">
           <button
             type="button"
-            className="diag-play"
+            className={`lt-play${audio.playing ? " is-playing" : ""}`}
             onClick={() => (audio.playing ? audio.stop() : audio.play(question.script!))}
             disabled={!audio.supported || (!audio.playing && audio.plays >= MAX_PLAYS)}
             aria-label={audio.playing ? "Arrêter l’écoute" : "Écouter l’enregistrement"}
@@ -234,35 +303,53 @@ function QuestionStep({ question, busy, onChoose }: { question: DiagnosticQuesti
           </button>
           <div>
             <strong>{audio.playing ? "Écoute en cours…" : "Écoutez l’extrait, puis répondez"}</strong>
-            <span className="muted">
+            <span>
               {audio.supported
                 ? `${Math.max(0, MAX_PLAYS - audio.plays)} écoute(s) restante(s)`
                 : "Votre navigateur ne lit pas l’audio : utilisez Chrome ou Edge."}
             </span>
           </div>
+          {audio.playing && (
+            <span className="lt-wave" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+          )}
         </div>
       )}
       {question.passage && (
-        <blockquote className="diag-passage" lang="en">
+        <blockquote className="lt-passage" lang="en">
           {question.passage}
         </blockquote>
       )}
 
-      <h1 id="diag-question" className="diag-prompt">
+      <h1 id="diag-question" className="lt-prompt">
         {question.prompt}
       </h1>
 
-      <div className="diag-choices" role="group" aria-labelledby="diag-question">
+      <div className="lt-choices" role="group" aria-labelledby="diag-question">
         {question.choices.map((choice, i) => (
-          <button key={`${question.id}-${choice.id}`} type="button" className="diag-choice" onClick={() => choose(choice.id)} disabled={busy}>
-            <span className="diag-key" aria-hidden="true">
-              {KEYS[i].toUpperCase()}
+          <button
+            key={`${question.id}-${choice.id}`}
+            type="button"
+            className={`lt-choice${picked === choice.id ? " is-picked" : ""}`}
+            style={{ "--i": i } as CSSProperties}
+            onClick={() => choose(choice.id)}
+            disabled={busy || (picked !== null && picked !== choice.id)}
+            aria-pressed={picked === choice.id}
+          >
+            <span className="lt-key" aria-hidden="true">
+              {picked === choice.id && busy ? <span className="spinner" /> : KEYS[i].toUpperCase()}
             </span>
             <span lang="en">{choice.text}</span>
           </button>
         ))}
       </div>
-      <p className="diag-hint muted">Astuce : touches A, B, C du clavier.</p>
+      <p className="lt-hint">
+        <Icon name="sparkle" className="icon icon-sm" /> Astuce : touches A, B, C du clavier.
+      </p>
     </section>
   );
 }
@@ -277,6 +364,7 @@ function ProductionStep({ task, busy, onSubmit }: { task: DiagnosticTask; busy: 
   const dictation = useDictation(setText);
   const [seconds, setSeconds] = useState(0);
   const words = countWords(text);
+  const color = speaking ? "#0f7b5f" : "#6b3fa0";
 
   useEffect(() => {
     if (!dictation.listening) return;
@@ -293,26 +381,24 @@ function ProductionStep({ task, busy, onSubmit }: { task: DiagnosticTask; busy: 
     if (dictation.listening && seconds >= maxSeconds) dictation.stop();
   }, [seconds, maxSeconds, dictation]);
 
+  const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  const ready = words >= task.min_words;
+
   return (
-    <section className="panel glass diag-panel" aria-labelledby="diag-task" aria-busy={busy}>
-      <div className="diag-head">
-        <span className={`badge skill-badge skill-${task.skill}`}>{task.skill_label}</span>
-        <span className="muted">
-          Production {task.index} / {task.total}
-        </span>
-      </div>
-      <h1 id="diag-task" className="diag-prompt">
+    <section className="lt-card" style={{ "--skill": color } as CSSProperties} aria-labelledby="diag-task" aria-busy={busy}>
+      <Progress index={task.index} total={task.total} color={color} label={`${task.skill_label} · facultatif`} />
+      <h1 id="diag-task" className="lt-prompt">
         {speaking ? "Expliquez un concept à l’oral" : "Présentez votre discipline par écrit"}
       </h1>
-      <p className="diag-task-text" lang="en">
-        {task.prompt}
+      <p className="lt-task" lang="en">
+        <Icon name={speaking ? "mic" : "pen"} className="icon icon-sm" /> {task.prompt}
       </p>
 
       {speaking && (
-        <div className="diag-speak">
+        <div className="lt-speak">
           <button
             type="button"
-            className={`diag-mic${dictation.listening ? " is-on" : ""}`}
+            className={`lt-mic${dictation.listening ? " is-on" : ""}`}
             onClick={() => (dictation.listening ? dictation.stop() : dictation.start("en-GB", textRef.current))}
             disabled={!dictation.supported || busy}
             aria-label={dictation.listening ? "Arrêter l’enregistrement" : "Parler"}
@@ -321,9 +407,11 @@ function ProductionStep({ task, busy, onSubmit }: { task: DiagnosticTask; busy: 
           </button>
           <div>
             <strong>{dictation.listening ? "Je vous écoute…" : "Appuyez et parlez en anglais"}</strong>
-            <span className="muted">
-              {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")} / {Math.floor(maxSeconds / 60)}:
-              {String(maxSeconds % 60).padStart(2, "0")} · la transcription s’affiche ci-dessous et reste modifiable.
+            <span>
+              {clock(seconds)} / {clock(maxSeconds)} · la transcription s’affiche ci-dessous et reste modifiable.
+            </span>
+            <span className="lt-timebar" aria-hidden="true">
+              <i style={{ width: `${Math.min(100, (seconds / maxSeconds) * 100)}%` }} />
             </span>
           </div>
           {!dictation.supported && (
@@ -333,7 +421,7 @@ function ProductionStep({ task, busy, onSubmit }: { task: DiagnosticTask; busy: 
         </div>
       )}
 
-      <label className="field">
+      <label className="field lt-answer">
         {speaking ? "Transcription de votre réponse" : "Votre texte"}
         <textarea
           className="textarea"
@@ -346,17 +434,22 @@ function ProductionStep({ task, busy, onSubmit }: { task: DiagnosticTask; busy: 
           spellCheck={false}
         />
       </label>
-      <div className="diag-actions">
-        <span className={`word-count${words >= task.min_words ? " ok" : ""}`}>
-          {words} / {task.min_words} mots minimum
+      <div className="lt-words" aria-live="polite">
+        <span className="lt-words-bar" aria-hidden="true">
+          <i className={ready ? "is-ok" : undefined} style={{ width: `${Math.min(100, (words / task.min_words) * 100)}%` }} />
         </span>
+        <span className={ready ? "is-ok" : undefined}>
+          {ready && <Icon name="check" className="icon icon-sm" />} {words} / {task.min_words} mots minimum
+        </span>
+      </div>
+      <div className="lt-actions">
         <button type="button" className="btn btn-text" disabled={busy} onClick={() => onSubmit("")}>
           Passer cette épreuve
         </button>
         <button
           type="button"
-          className="btn btn-primary"
-          disabled={busy || words < task.min_words}
+          className="btn lt-send"
+          disabled={busy || !ready}
           onClick={() => {
             dictation.stop();
             onSubmit(text);

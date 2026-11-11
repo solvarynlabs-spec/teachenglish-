@@ -196,6 +196,9 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
         />
       </form>
       <div className="top-right">
+        <Link to="/bibliotheque" className="icon-btn top-search-link" aria-label="Rechercher un terme" title="Rechercher un terme">
+          <Icon name="search" />
+        </Link>
         <Link to="/" className="btn btn-ghost btn-sm back-to-site" title="Retour au site">
           <Icon name="arrowLeft" className="icon icon-sm" />
           <span>Retour au site</span>

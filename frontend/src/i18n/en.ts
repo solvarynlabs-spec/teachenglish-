@@ -1428,6 +1428,23 @@ export const EN: Record<string, string> = {
   "Tous les champs sont obligatoires, sauf l’établissement.": "All fields are required except the institution.",
   "Envoyer le message": "Send the message",
   "Envoi…": "Sending…",
+  "Temps, accords, structures de phrase": "Tenses, agreement, sentence structure",
+  "Termes de cours et de recherche": "Teaching and research terms",
+  "Extraits d’articles et de supports": "Excerpts from articles and teaching materials",
+  "Extraits lus à voix haute (2 écoutes)": "Excerpts read aloud (2 plays)",
+  "Formules d’amphi et de TD": "Lecture and tutorial phrases",
+  "Un court texte sur votre discipline": "A short text about your subject",
+  "Une minute pour expliquer un concept": "One minute to explain a concept",
+  "Ce qui est évalué": "What is assessed",
+  "facultatif": "optional",
+  ", évalué par l’IA": ", assessed by the AI",
+  "Le test en bref": "The test at a glance",
+  "questions": "questions",
+  "min": "min",
+  "adaptatif": "adaptive",
+  "Avant de commencer": "Before you start",
+  "La difficulté s’ajuste à chaque réponse. Pas de retour en arrière : répondez à votre premier réflexe.": "The difficulty adapts to each answer. No going back: answer with your first instinct.",
+  "de votre niveau (CECRL), pas une certification. Vos réponses écrites et orales sont transmises au modèle d’IA pour être évaluées ; aucun enregistrement audio n’est conservé, seule la transcription est envoyée.": "of your level (CEFR), not a certification. Your written and spoken answers are sent to the AI model for assessment; no audio recording is kept, only the transcript is sent.",
 };
 
 /** Textes avec une partie variable : $1, $2… reprennent les parties capturées. */

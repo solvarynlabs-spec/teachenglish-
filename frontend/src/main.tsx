@@ -17,6 +17,7 @@ import "./styles/courses.css";
 import "./styles/campus.css";
 import "./styles/srs-theme.css";
 import "./styles/tools.css";
+import "./styles/level-test.css";
 
 /** Réaffiche toute l'application quand la langue change (l'état des pages est conservé). */
 function LocalizedApp() {

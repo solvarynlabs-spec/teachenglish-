@@ -2042,3 +2042,74 @@ span.mk-only-wide {
   border: 0;
   border-top: 1px solid var(--line);
 }
+
+/* ==========================================================================
+   Version téléphone : barre supérieure de l’application sans débordement
+   ========================================================================== */
+
+.top-search-link {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .top-search {
+    display: none;
+  }
+
+  .top-search-link {
+    display: inline-grid;
+  }
+
+  .top-right {
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .app-topbar .lang-switch button {
+    padding: 0 8px;
+  }
+
+  .app-topbar .lang-switch [class^="flag-"] {
+    display: none;
+  }
+
+  .app-topbar .back-to-site {
+    padding: 0 8px;
+  }
+
+  .app-topbar .user-chip {
+    gap: 0;
+    padding: 2px;
+  }
+
+  .app-topbar .user-chip > .icon {
+    display: none;
+  }
+}
+
+/* Écrans tactiles : pas d’effet de survol « collé » après un appui. */
+@media (hover: none) {
+  .lt-choice:hover:not(:disabled) {
+    border-color: var(--line);
+    background: var(--surface);
+    transform: none;
+    box-shadow: none;
+  }
+
+  .lt-choice:hover:not(:disabled) .lt-key {
+    background: var(--surface-raised);
+    color: var(--skill);
+  }
+}
+
+@media (max-width: 640px) {
+  /* Panneau des notifications : pleine largeur sous la barre, jamais hors de l’écran. */
+  .notif-panel {
+    position: fixed;
+    top: calc(var(--nav-h) + 6px);
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: calc(100vh - var(--nav-h) - 24px);
+  }
+}
