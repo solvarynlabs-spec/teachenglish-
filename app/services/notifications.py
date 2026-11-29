@@ -15,16 +15,26 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.data.courses import COURSES, COURSES_BY_ID
-from app.models import DiagnosticAttempt, DiagnosticResult, LessonAttempt, LessonProgress, Notification, User
+from app.models import (
+    DiagnosticAttempt,
+    DiagnosticResult,
+    LessonAttempt,
+    LessonProgress,
+    LiveSession,
+    LiveSessionAttendee,
+    Notification,
+    User,
+)
 
 KINDS = {
     "lesson_reminder": "Rappels de leçons",
     "assessment_reminder": "Rappels du test de positionnement",
     "milestone": "Étapes franchies",
     "new_course": "Nouveaux cours",
+    "live_session": "Cours en ligne",
     "announcement": "Annonces de l’administration",
 }
-OPTIONAL = ["lesson_reminder", "assessment_reminder", "milestone", "new_course"]
+OPTIONAL = ["lesson_reminder", "assessment_reminder", "milestone", "new_course", "live_session"]
 
 LESSON_IDLE_DAYS = 3
 TEST_AFTER_DAYS = 2
@@ -68,6 +78,29 @@ def notify(db: Session, user: User, kind: str, title: str, body: str = "", link:
 def generate_reminders(db: Session, user: User, now: datetime | None = None) -> None:
     now = now or datetime.now(timezone.utc)
     week = now.strftime("%G-W%V")
+
+    # Cours en ligne auquel l’apprenant est inscrit, dans les prochaines 24 heures
+    upcoming = db.scalars(
+        select(LiveSession)
+        .join(LiveSessionAttendee, LiveSessionAttendee.session_id == LiveSession.id)
+        .where(
+            LiveSessionAttendee.user_id == user.id,
+            LiveSession.status == "scheduled",
+            LiveSession.starts_at > now,
+            LiveSession.starts_at <= now + timedelta(hours=24),
+        )
+    )
+    for live in upcoming:
+        start = _aware(live.starts_at)
+        notify(
+            db,
+            user,
+            "live_session",
+            f"Bientôt : {live.title}",
+            f"Votre cours en ligne commence le {start.strftime('%d/%m à %H:%M')} (UTC). Le lien s’active 15 minutes avant.",
+            "/cours-en-ligne",
+            dedup=f"live-reminder:{live.id}",
+        )
 
     # Leçon commencée puis laissée de côté
     idle = [

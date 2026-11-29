@@ -7,6 +7,7 @@ import { CourseDetailPage, CoursesPage, LessonPage } from "./pages/Courses";
 import { DashboardPage } from "./pages/Dashboard";
 import { DiagnosticPage } from "./pages/Diagnostic";
 import { CalendarPage } from "./pages/Calendar";
+import { LivePage } from "./pages/Live";
 import { LibraryPage, ToolsPage } from "./pages/Hub";
 import { LandingPage } from "./pages/Landing";
 import { MessagesPage } from "./pages/Messages";
@@ -30,6 +31,7 @@ const TITLES: Record<string, string> = {
   "/bibliotheque": "Bibliothèque terminologique",
   "/messagerie": "Messagerie",
   "/calendrier": "Calendrier",
+  "/cours-en-ligne": "Cours en ligne",
   "/mon-universite": "Mon université",
   "/parametres": "Paramètres",
   "/profil": "Votre profil",
@@ -86,6 +88,7 @@ export function App() {
         <Route path="/bibliotheque" element={<LibraryPage />} />
         <Route path="/messagerie" element={<MessagesPage />} />
         <Route path="/calendrier" element={<CalendarPage />} />
+        <Route path="/cours-en-ligne" element={<LivePage />} />
         <Route path="/mon-universite" element={<OrganizationPage />} />
         <Route path="/etablissement" element={<Navigate to="/mon-universite" replace />} />
         <Route path="/parametres" element={<SettingsPage />} />

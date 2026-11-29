@@ -107,3 +107,19 @@ describe("renderMarkdown tables and rules", () => {
     expect(text).toContain("transition pédagogique · signposting");
   });
 });
+
+import { groupAlphabetically, initialOf, sortAlphabetically } from "../lib/alphabet";
+
+describe("alphabetical order", () => {
+  it("sorts by the English term, ignoring case and accents", () => {
+    const terms = ["lecture", "Abstract", "évaluation", "signposting", "Bibliography"];
+    expect(sortAlphabetically(terms, (t) => t)).toEqual(["Abstract", "Bibliography", "évaluation", "lecture", "signposting"]);
+  });
+
+  it("groups by initial letter, digits and symbols last", () => {
+    const groups = groupAlphabetically(["slide", "3D model", "seminar", "abstract"], (t) => t);
+    expect(groups.map((g) => g.letter)).toEqual(["A", "S", "#"]);
+    expect(groups[1].items).toEqual(["seminar", "slide"]);
+    expect(initialOf("“Quote”")).toBe("Q");
+  });
+});

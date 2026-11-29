@@ -361,6 +361,36 @@ export type CalendarEventInput = {
   scope: "personal" | "organization";
 };
 
+/* ---------- Cours en ligne (séances en direct) ---------- */
+
+export type LiveSession = {
+  id: number;
+  title: string;
+  description: string;
+  starts_at: string;
+  ends_at: string;
+  duration_min: number;
+  level: string;
+  scope: "platform" | "organization";
+  status: "scheduled" | "cancelled";
+  host: string;
+  attendees: number;
+  registered: boolean;
+  can_edit: boolean;
+  state: "upcoming" | "live" | "past" | "cancelled";
+  meeting_url: string | null;
+};
+
+export type LiveSessionInput = {
+  title: string;
+  description: string;
+  starts_at: string;
+  duration_min: number;
+  meeting_url: string;
+  level: string;
+  scope: "platform" | "organization";
+};
+
 /* ---------- Parcours personnalisé (cahier des charges §4.5) ---------- */
 
 export type PathLesson = {

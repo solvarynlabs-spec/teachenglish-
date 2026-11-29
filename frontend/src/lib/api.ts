@@ -1,4 +1,6 @@
 import type {
+  LiveSession,
+  LiveSessionInput,
   AdminOrganization,
   CalendarEvent,
   CalendarEventInput,
@@ -247,6 +249,14 @@ export const api = {
 
   calendarEvents: (start: Date, end: Date) =>
     request<CalendarEvent[]>(`/api/calendar/events?${new URLSearchParams({ start: start.toISOString(), end: end.toISOString() })}`),
+  liveSessions: (when: "upcoming" | "past" = "upcoming") =>
+    request<{ sessions: LiveSession[]; can_host: boolean }>(`/api/live-sessions?when=${when}`),
+  createLiveSession: (session: LiveSessionInput) => request<LiveSession>("/api/live-sessions", { method: "POST", body: session }),
+  setLiveSessionStatus: (id: number, status: "scheduled" | "cancelled") =>
+    request<LiveSession>(`/api/live-sessions/${id}`, { method: "PATCH", body: { status } }),
+  deleteLiveSession: (id: number) => request<unknown>(`/api/live-sessions/${id}`, { method: "DELETE" }),
+  registerLiveSession: (id: number, on: boolean) =>
+    request<LiveSession>(`/api/live-sessions/${id}/register`, { method: on ? "POST" : "DELETE" }),
   upcomingEvents: (limit = 5) => request<CalendarEvent[]>(`/api/calendar/upcoming?limit=${limit}`),
   createEvent: (event: CalendarEventInput) => request<CalendarEvent>("/api/calendar/events", { method: "POST", body: event }),
   deleteEvent: (id: number) => request<null>(`/api/calendar/events/${id}`, { method: "DELETE" }),

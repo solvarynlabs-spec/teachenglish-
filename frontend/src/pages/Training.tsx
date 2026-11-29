@@ -9,6 +9,7 @@ import { COACH_SHORTCUTS, SUGGESTIONS, promptForTerm, resolveAgent } from "../da
 import { ApiError, api, streamChat } from "../lib/api";
 import { initAvatar } from "../lib/avatar";
 import { renderMarkdown, stripMarkdown } from "../lib/markdown";
+import { sortAlphabetically } from "../lib/alphabet";
 import { useDictation, useSpeechSynthesis } from "../lib/speech";
 import { tr } from "../i18n";
 import { useApp } from "../state/AppContext";
@@ -84,7 +85,7 @@ function TermsRail({ domain, onUse }: { domain: string; onUse: (term: Term) => v
       <div className="terms-list">
         {error && <p className="muted">Impossible de charger le glossaire.</p>}
         {data && !data.terms.length && <p className="muted">Aucun terme trouvé.</p>}
-        {data?.terms.map((term) => (
+        {data && sortAlphabetically(data.terms, (t) => t.en).map((term) => (
           <button key={`${term.domain}-${term.fr}`} type="button" className="term-card" onClick={() => onUse(term)}>
             <strong>
               {term.fr} <em>↔ {term.en}</em>

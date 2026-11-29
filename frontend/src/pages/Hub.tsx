@@ -4,6 +4,7 @@ import { AppShell, PageHeader } from "../components/AppShell";
 import { AgentIcon, Icon } from "../components/Icon";
 import { promptForTerm } from "../data/agents";
 import { themeOf } from "../data/agentThemes";
+import { ALPHABET, groupAlphabetically } from "../lib/alphabet";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 import type { Term } from "../types";
@@ -125,6 +126,13 @@ export function LibraryPage() {
   }
 
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  // Ordre alphabétique du terme anglais, avec une rubrique par lettre.
+  const groups = terms ? groupAlphabetically(terms, (t) => t.en) : [];
+  const present = new Set(groups.map((g) => g.letter));
+
+  function jumpTo(letter: string) {
+    document.getElementById(`lettre-${letter}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   return (
     <AppShell>
@@ -168,26 +176,40 @@ export function LibraryPage() {
             {domain && ` · ${domainLabel(domain)}`}
             {query && ` · « ${query} »`}
           </p>
-          <ul className="term-table">
-            {terms?.map((term) => (
-              <li key={`${term.domain}-${term.fr}-${term.source ?? ""}`}>
-                <div>
-                  <strong>{term.en}</strong>
-                  <span className="muted">{term.fr}</span>
-                </div>
-                <p>{term.definition_fr}</p>
-                {term.example_en && <p className="term-example">“{term.example_en}”</p>}
-                <div className="term-meta">
-                  <span className="badge badge-accent">{domainLabel(term.domain)}</span>
-                  {term.source === "org" && <span className="badge badge-success">Établissement</span>}
-                  <button type="button" className="btn btn-text btn-sm" onClick={() => practise(term)}>
-                    S’entraîner <Icon name="arrowRight" className="icon icon-sm" />
-                  </button>
-                </div>
-              </li>
-            ))}
-            {terms && !terms.length && <li className="empty-note">Aucun terme ne correspond à cette recherche.</li>}
-          </ul>
+          {groups.length > 1 && (
+            <nav className="az-bar" aria-label="Aller à la lettre">
+              {ALPHABET.map((letter) => (
+                <button key={letter} type="button" disabled={!present.has(letter)} onClick={() => jumpTo(letter)}>
+                  {letter}
+                </button>
+              ))}
+            </nav>
+          )}
+          {groups.map((group) => (
+            <section key={group.letter} className="az-group" id={`lettre-${group.letter}`} aria-label={`Lettre ${group.letter}`}>
+              <h3 className="az-letter">{group.letter}</h3>
+              <ul className="term-table">
+                {group.items.map((term) => (
+                  <li key={`${term.domain}-${term.fr}-${term.source ?? ""}`}>
+                    <div>
+                      <strong>{term.en}</strong>
+                      <span className="muted">{term.fr}</span>
+                    </div>
+                    <p>{term.definition_fr}</p>
+                    {term.example_en && <p className="term-example">“{term.example_en}”</p>}
+                    <div className="term-meta">
+                      <span className="badge badge-accent">{domainLabel(term.domain)}</span>
+                      {term.source === "org" && <span className="badge badge-success">Établissement</span>}
+                      <button type="button" className="btn btn-text btn-sm" onClick={() => practise(term)}>
+                        S’entraîner <Icon name="arrowRight" className="icon icon-sm" />
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          {terms && !terms.length && <p className="empty-note">Aucun terme ne correspond à cette recherche.</p>}
         </section>
       </div>
     </AppShell>

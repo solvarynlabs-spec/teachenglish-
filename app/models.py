@@ -366,3 +366,36 @@ class OrgProgram(Base):
     archived: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
     created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class LiveSession(Base):
+    """A live online class (video meeting link) scheduled by an instructor, coordinator or administrator.
+
+    org_id NULL: open to every signed-in user; otherwise reserved to the members of that institution.
+    """
+
+    __tablename__ = "live_sessions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    org_id: Mapped[int | None] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    title: Mapped[str] = mapped_column(String(160))
+    description: Mapped[str] = mapped_column(String(1000), default="")
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    duration_min: Mapped[int] = mapped_column(Integer, default=60)
+    meeting_url: Mapped[str] = mapped_column(String(500))
+    level: Mapped[str] = mapped_column(String(8), default="")  # "", A2, B1, B2, C1, C2
+    status: Mapped[str] = mapped_column(String(16), default="scheduled", server_default="scheduled")  # scheduled | cancelled
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class LiveSessionAttendee(Base):
+    """A learner registered to a live session (reminder the day before, attendance count)."""
+
+    __tablename__ = "live_session_attendees"
+    __table_args__ = (UniqueConstraint("session_id", "user_id", name="uq_live_attendee"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    session_id: Mapped[int] = mapped_column(ForeignKey("live_sessions.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
