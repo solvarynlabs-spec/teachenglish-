@@ -371,7 +371,8 @@ export type LiveSession = {
   ends_at: string;
   duration_min: number;
   level: string;
-  scope: "platform" | "organization";
+  scope: LiveAudience;
+  invitees: string[];
   status: "scheduled" | "cancelled";
   host: string;
   attendees: number;
@@ -381,6 +382,8 @@ export type LiveSession = {
   meeting_url: string | null;
 };
 
+export type LiveAudience = "platform" | "organization" | "invited";
+
 export type LiveSessionInput = {
   title: string;
   description: string;
@@ -388,8 +391,12 @@ export type LiveSessionInput = {
   duration_min: number;
   meeting_url: string;
   level: string;
-  scope: "platform" | "organization";
+  scope: LiveAudience;
+  invitees: number[];
+  instant: boolean;
 };
+
+export type LivePerson = { id: number; name: string; email: string; role: string };
 
 /* ---------- Parcours personnalisé (cahier des charges §4.5) ---------- */
 

@@ -1,4 +1,5 @@
 import type {
+  LivePerson,
   LiveSession,
   LiveSessionInput,
   AdminOrganization,
@@ -251,6 +252,8 @@ export const api = {
     request<CalendarEvent[]>(`/api/calendar/events?${new URLSearchParams({ start: start.toISOString(), end: end.toISOString() })}`),
   liveSessions: (when: "upcoming" | "past" = "upcoming") =>
     request<{ sessions: LiveSession[]; can_host: boolean }>(`/api/live-sessions?when=${when}`),
+  livePeople: (q = "") =>
+    request<{ people: LivePerson[]; scope: "platform" | "organization" | "none" }>(`/api/live-sessions/people?q=${encodeURIComponent(q)}`),
   createLiveSession: (session: LiveSessionInput) => request<LiveSession>("/api/live-sessions", { method: "POST", body: session }),
   setLiveSessionStatus: (id: number, status: "scheduled" | "cancelled") =>
     request<LiveSession>(`/api/live-sessions/${id}`, { method: "PATCH", body: { status } }),

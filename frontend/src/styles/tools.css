@@ -2418,3 +2418,195 @@ span.mk-only-wide {
   margin-top: 3px;
   color: var(--primary);
 }
+
+/* Cours en ligne : réunion instantanée, « Avec qui ? », choix des personnes */
+.live-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.live-header-actions .btn {
+  border: 0;
+}
+
+.live-header-actions .btn-primary {
+  background: #fff;
+  color: var(--navy);
+}
+
+.live-form.is-instant {
+  border-top-color: #d92d20;
+}
+
+.live-form-head {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: flex-start;
+}
+
+.live-form-head p {
+  margin: 2px 0 0;
+}
+
+.live-form-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+}
+
+.live-form.is-instant .live-form-icon {
+  background: #d92d20;
+  animation: lt-ring 1.8s ease-out infinite;
+  --skill: #d92d20;
+}
+
+.live-audience,
+.live-link {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.live-audience legend,
+.live-link legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.live-audience-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.live-audience-options button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.live-audience-options button[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary-50);
+  color: var(--primary);
+}
+
+.people-picker {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+.people-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.people-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px 3px 3px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: #fff;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.people-chips .avatar-initials,
+.people-results .avatar-initials {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+
+.people-chips button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  cursor: pointer;
+}
+
+.people-results {
+  display: grid;
+  gap: 2px;
+  max-height: 220px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.people-results label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 6px var(--sp-2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.people-results label:hover {
+  background: var(--surface);
+}
+
+.people-results span:last-child {
+  display: grid;
+  min-width: 0;
+}
+
+.people-results strong {
+  font-size: var(--fs-sm);
+}
+
+.people-results small {
+  overflow: hidden;
+  font-size: 11px;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 620px) {
+  .live-header-actions {
+    width: 100%;
+  }
+
+  .live-header-actions .btn {
+    flex: 1 1 160px;
+    justify-content: center;
+  }
+}

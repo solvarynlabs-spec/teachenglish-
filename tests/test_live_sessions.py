@@ -126,3 +126,58 @@ def test_instructor_role_can_schedule(client, other_client):
     make_instructor(other_client, client, "formateur@univ.dz")
     assert other_client.get("/api/live-sessions").json()["can_host"] is True
     assert other_client.post("/api/live-sessions", json=session_payload()).status_code == 201
+
+
+def test_instant_meeting_with_chosen_people(client, other_client):
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    register(client)
+    cli_main(["make-admin", "prof@univ.dz"])
+    guest = register(other_client, email="doc@univ.dz", display_name="Mme Haddad")
+
+    # The admin finds people by name or e-mail
+    found = client.get("/api/live-sessions/people", params={"q": "hadd"}).json()
+    assert found["scope"] == "platform" and [p["email"] for p in found["people"]] == ["doc@univ.dz"]
+    assert other_client.get("/api/live-sessions/people").status_code == 403  # learners cannot invite
+
+    assert client.post("/api/live-sessions", json=session_payload(scope="invited", invitees=[])).status_code == 422
+    meeting = client.post(
+        "/api/live-sessions",
+        json={"title": "Point rapide", "scope": "invited", "invitees": [guest["id"]], "instant": True, "meeting_url": "",
+              "starts_at": at(0)},
+    )
+    assert meeting.status_code == 201
+    created = meeting.json()
+    assert created["state"] == "live" and created["scope"] == "invited"
+    assert created["meeting_url"].startswith("https://meet.jit.si/TeachInEnglish-")
+    assert created["invitees"] == ["Mme Haddad"]
+
+    # The invited person is notified, registered automatically and can join now
+    titles = [n["title"] for n in other_client.get("/api/notifications").json()["items"]]
+    assert "Dr. Benali vous invite : Point rapide" in titles
+    seen = other_client.get("/api/live-sessions").json()["sessions"][0]
+    assert seen["registered"] is True and seen["meeting_url"] == created["meeting_url"] and seen["invitees"] == []
+
+    # Anyone else does not see it
+    with TestClient(create_app()) as outsider:
+        register(outsider, email="autre@univ.dz")
+        assert outsider.get("/api/live-sessions").json()["sessions"] == []
+
+
+def test_coordinators_invite_only_their_institution(client, other_client):
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    member = setup_org(client, other_client)  # client = org admin, other_client = member (doc@univ.dz)
+    cli_main(["make-admin", "prof@univ.dz"])
+    client.patch(f"/api/admin/users/{member['id']}", json={"role": "coordinator"})
+    with TestClient(create_app()) as outsider:
+        stranger = register(outsider, email="autre@ailleurs.dz", display_name="Externe")
+    found = other_client.get("/api/live-sessions/people").json()
+    assert found["scope"] == "organization"
+    assert {p["email"] for p in found["people"]} == {"prof@univ.dz"}
+    refused = other_client.post("/api/live-sessions", json=session_payload(scope="invited", invitees=[stranger["id"]]))
+    assert refused.status_code == 422

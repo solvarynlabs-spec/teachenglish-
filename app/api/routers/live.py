@@ -1,21 +1,24 @@
 """Cours en ligne : séances en direct (lien de visioconférence) planifiées par les formateurs.
 
-- Formateurs et administrateurs : séances ouvertes à tous les comptes, ou réservées à leur établissement.
-- Coordinateurs : séances réservées à leur établissement.
+- Formateurs et administrateurs : séances ouvertes à tous les comptes, réservées à leur établissement, ou aux
+  personnes choisies (invitations). Réunion instantanée possible (commence tout de suite).
+- Coordinateurs : séances réservées à leur établissement ou à des membres choisis.
+- Sans lien fourni, un salon Jitsi Meet (gratuit, sans compte) est créé automatiquement.
 - Tous les comptes : liste des séances visibles, inscription (rappel la veille), lien « Rejoindre ».
 """
+import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Literal
 from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, field_validator, model_validator
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import and_, delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, require_roles
 from app.db import get_db
-from app.models import LiveSession, LiveSessionAttendee, Membership, User
+from app.models import LiveSession, LiveSessionAttendee, LiveSessionInvite, Membership, User
 from app.services.notifications import notify
 from app.services.roles import audit
 
@@ -24,6 +27,13 @@ router = APIRouter(prefix="/api/live-sessions")
 HOSTS = ("instructor", "coordinator", "admin")
 JOIN_EARLY = timedelta(minutes=15)  # le lien s’active 15 minutes avant le début
 LEVELS = ("", "A2", "B1", "B2", "C1", "C2")
+MAX_INVITEES = 100
+
+
+def jitsi_room() -> str:
+    """Salon de visioconférence Jitsi Meet gratuit, au nom imprévisible."""
+    token = secrets.token_urlsafe(9).replace("_", "").replace("-", "")
+    return f"https://meet.jit.si/TeachInEnglish-{token}"
 
 
 def _utc(value: datetime) -> datetime:
@@ -35,9 +45,11 @@ class SessionIn(BaseModel):
     description: str = Field(default="", max_length=1000)
     starts_at: datetime
     duration_min: int = Field(default=60, ge=15, le=240)
-    meeting_url: str = Field(min_length=10, max_length=500)
+    meeting_url: str = Field(default="", max_length=500)  # vide : salon Jitsi créé automatiquement
     level: str = Field(default="", max_length=8)
-    scope: Literal["platform", "organization"] = "platform"
+    scope: Literal["platform", "organization", "invited"] = "platform"
+    invitees: list[int] = Field(default_factory=list, max_length=MAX_INVITEES)
+    instant: bool = False  # réunion instantanée : commence maintenant
 
     @field_validator("title", "description", "meeting_url", "level")
     @classmethod
@@ -46,9 +58,12 @@ class SessionIn(BaseModel):
 
     @model_validator(mode="after")
     def _check(self) -> "SessionIn":
-        url = urlparse(self.meeting_url)
-        if url.scheme != "https" or not url.netloc:
-            raise ValueError("Le lien de la visioconférence doit commencer par https:// (Google Meet, Zoom, Jitsi…).")
+        if self.meeting_url:
+            url = urlparse(self.meeting_url)
+            if url.scheme != "https" or not url.netloc:
+                raise ValueError("Le lien de la visioconférence doit commencer par https:// (Google Meet, Zoom, Jitsi…).")
+        if self.scope == "invited" and not self.invitees:
+            raise ValueError("Choisissez au moins une personne à inviter.")
         if self.level not in LEVELS:
             raise ValueError("Niveau inconnu.")
         self.starts_at = _utc(self.starts_at)
@@ -64,10 +79,26 @@ def _aware(value: datetime) -> datetime:
 
 
 def _visible(user: User):
-    conditions = [LiveSession.org_id.is_(None)]
+    """Séances ouvertes à tous, celles de l’établissement, celles où l’on est invité, et les siennes."""
+    invited = select(LiveSessionInvite.session_id).where(LiveSessionInvite.user_id == user.id)
+    conditions = [
+        LiveSession.audience == "platform",
+        LiveSession.id.in_(invited),
+        LiveSession.created_by == user.id,
+    ]
     if user.membership:
-        conditions.append(LiveSession.org_id == user.membership.org_id)
+        conditions.append(and_(LiveSession.audience == "organization", LiveSession.org_id == user.membership.org_id))
     return or_(*conditions)
+
+
+def _candidates(user: User):
+    """Personnes qu’un organisateur peut inviter : tout compte actif pour un administrateur, sinon son établissement."""
+    stmt = select(User).where(User.status == "active", User.id != user.id)
+    if user.role != "admin":
+        if not user.membership:
+            return None
+        stmt = stmt.join(Membership, Membership.user_id == User.id).where(Membership.org_id == user.membership.org_id)
+    return stmt
 
 
 def _can_edit(session: LiveSession, user: User) -> bool:
@@ -99,7 +130,19 @@ def _out(session: LiveSession, user: User, db: Session, now: datetime) -> dict:
         "ends_at": end,
         "duration_min": session.duration_min,
         "level": session.level,
-        "scope": "organization" if session.org_id else "platform",
+        "scope": session.audience,
+        "invitees": (
+            [
+                u.display_name or u.email
+                for u in db.scalars(
+                    select(User)
+                    .join(LiveSessionInvite, LiveSessionInvite.user_id == User.id)
+                    .where(LiveSessionInvite.session_id == session.id)
+                )
+            ]
+            if _can_edit(session, user)
+            else []
+        ),
         "status": session.status,
         "host": (host.display_name or "Formateur") if host else "Formateur",
         "attendees": attendees,
@@ -139,45 +182,94 @@ def list_sessions(
     return {"sessions": rows, "can_host": user.role in HOSTS}
 
 
+@router.get("/people")
+def people(
+    q: str = Query("", max_length=80),
+    user: User = Depends(require_roles(*HOSTS)),
+    db: Session = Depends(get_db, scope="function"),
+):
+    """Personnes à inviter (recherche par nom ou e-mail)."""
+    stmt = _candidates(user)
+    if stmt is None:
+        return {"people": [], "scope": "none"}
+    term = q.strip().lower()
+    if term:
+        like = f"%{term}%"
+        stmt = stmt.where(or_(func.lower(User.display_name).like(like), func.lower(User.email).like(like)))
+    rows = db.scalars(stmt.order_by(User.display_name, User.email).limit(30))
+    return {
+        "people": [
+            {"id": u.id, "name": u.display_name or u.email.split("@")[0], "email": u.email, "role": u.role} for u in rows
+        ],
+        "scope": "platform" if user.role == "admin" else "organization",
+    }
+
+
 @router.post("", status_code=201)
 def create_session(
     payload: SessionIn,
     user: User = Depends(require_roles(*HOSTS)),
     db: Session = Depends(get_db, scope="function"),
 ):
-    if payload.starts_at < datetime.now(timezone.utc) - timedelta(minutes=5):
+    now = datetime.now(timezone.utc)
+    starts_at = now if payload.instant else payload.starts_at
+    if starts_at < now - timedelta(minutes=5):
         raise HTTPException(status_code=422, detail="La séance doit commencer dans le futur.")
+    audience = payload.scope
+    if user.role == "coordinator" and audience == "platform":
+        audience = "organization"  # un coordinateur organise pour son établissement
     org_id = None
-    if payload.scope == "organization" or user.role == "coordinator":
+    if audience == "organization":
         if not user.membership:
             raise HTTPException(status_code=422, detail="Rejoignez d’abord un établissement pour lui réserver une séance.")
         org_id = user.membership.org_id
+
+    invitees: list[User] = []
+    if audience == "invited":
+        candidates = _candidates(user)
+        allowed = (
+            {u.id: u for u in db.scalars(candidates.where(User.id.in_(payload.invitees)))} if candidates is not None else {}
+        )
+        if set(payload.invitees) - set(allowed):
+            raise HTTPException(status_code=422, detail="Certaines personnes ne peuvent pas être invitées (hors de votre établissement).")
+        invitees = list(allowed.values())
+
     session = LiveSession(
         org_id=org_id,
+        audience=audience,
         created_by=user.id,
         title=payload.title,
         description=payload.description,
-        starts_at=payload.starts_at,
+        starts_at=starts_at,
         duration_min=payload.duration_min,
-        meeting_url=payload.meeting_url,
+        meeting_url=payload.meeting_url or jitsi_room(),
         level=payload.level,
     )
     db.add(session)
     db.flush()
-    audit(db, user, "live_session.create", "live_session", session.id, scope=payload.scope, starts_at=payload.starts_at.isoformat())
-    # Séance d’établissement : les membres sont prévenus.
-    if org_id is not None:
-        members = db.scalars(select(User).join(Membership, Membership.user_id == User.id).where(Membership.org_id == org_id, User.id != user.id))
-        for member in members:
-            notify(
-                db,
-                member,
-                "live_session",
-                f"Nouveau cours en ligne : {session.title}",
-                f"Le {payload.starts_at.strftime('%d/%m/%Y à %H:%M')} (UTC). Inscrivez-vous pour recevoir un rappel.",
-                "/cours-en-ligne",
-                dedup=f"live-new:{session.id}",
+    for person in invitees:
+        db.add(LiveSessionInvite(session_id=session.id, user_id=person.id))
+        db.add(LiveSessionAttendee(session_id=session.id, user_id=person.id))  # inscrit d’office : rappel, compteur
+    audit(db, user, "live_session.create", "live_session", session.id, scope=audience, instant=payload.instant,
+          invitees=len(invitees), starts_at=starts_at.isoformat())
+
+    host = user.display_name or "Un formateur"
+    when = "maintenant" if payload.instant else "le " + starts_at.strftime("%d/%m/%Y à %H:%M") + " (UTC)"
+    if audience == "invited":
+        recipients = invitees
+        title = f"{host} vous invite : {session.title}"
+    elif audience == "organization":
+        recipients = list(
+            db.scalars(
+                select(User).join(Membership, Membership.user_id == User.id).where(Membership.org_id == org_id, User.id != user.id)
             )
+        )
+        title = f"Nouveau cours en ligne : {session.title}"
+    else:
+        recipients, title = [], ""
+    follow = " Rejoignez-la depuis « Cours en ligne »." if payload.instant else " Inscrivez-vous pour recevoir un rappel."
+    for person in recipients:
+        notify(db, person, "live_session", title, f"Réunion en ligne {when}.{follow}", "/cours-en-ligne", dedup=f"live-new:{session.id}")
     return _out(session, user, db, datetime.now(timezone.utc))
 
 

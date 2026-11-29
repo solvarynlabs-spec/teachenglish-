@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AppShell, PageHeader } from "../components/AppShell";
-import { Icon } from "../components/Icon";
+import { Icon, type IconName } from "../components/Icon";
 import { api } from "../lib/api";
 import { locale } from "../i18n";
 import { useApp } from "../state/AppContext";
-import type { LiveSession, LiveSessionInput } from "../types";
+import type { LiveAudience, LivePerson, LiveSession, LiveSessionInput } from "../types";
 
 const LEVELS = ["", "A2", "B1", "B2", "C1", "C2"];
 const DURATIONS = [30, 45, 60, 90, 120];
@@ -19,54 +19,187 @@ function dateParts(iso: string) {
   };
 }
 
-/* ---------- Formulaire de planification (formateurs, coordinateurs, administrateurs) ---------- */
+/* ---------- Choix des personnes invitées ---------- */
 
-function ScheduleForm({ onCreated, onCancel }: { onCreated: (s: LiveSession) => void; onCancel: () => void }) {
+function PeoplePicker({ selected, onChange }: { selected: LivePerson[]; onChange: (people: LivePerson[]) => void }) {
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<LivePerson[] | null>(null);
+  const [scope, setScope] = useState<"platform" | "organization" | "none">("organization");
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      api.livePeople(query).then(
+        (res) => {
+          setResults(res.people);
+          setScope(res.scope);
+        },
+        () => setResults([])
+      );
+    }, query ? 250 : 0);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  const chosen = new Set(selected.map((p) => p.id));
+  const toggle = (person: LivePerson) =>
+    onChange(chosen.has(person.id) ? selected.filter((p) => p.id !== person.id) : [...selected, person]);
+
+  return (
+    <div className="people-picker">
+      {selected.length > 0 && (
+        <ul className="people-chips" aria-label="Personnes invitées">
+          {selected.map((person) => (
+            <li key={person.id}>
+              <span className="avatar-initials" aria-hidden="true">
+                {person.name.slice(0, 1).toUpperCase()}
+              </span>
+              {person.name}
+              <button type="button" onClick={() => toggle(person)} aria-label={`Retirer ${person.name}`}>
+                <Icon name="x" className="icon icon-sm" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <label className="search people-search">
+        <Icon name="search" className="icon icon-sm" />
+        <span className="sr-only">Rechercher une personne</span>
+        <input
+          className="input"
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={scope === "platform" ? "Nom ou e-mail d’un utilisateur…" : "Nom ou e-mail d’un membre de votre établissement…"}
+          autoComplete="off"
+        />
+      </label>
+      {scope === "none" ? (
+        <p className="muted small">Rejoignez un établissement pour inviter ses membres.</p>
+      ) : results === null ? (
+        <p className="muted small">Chargement…</p>
+      ) : results.length === 0 ? (
+        <p className="muted small">Aucune personne trouvée.</p>
+      ) : (
+        <ul className="people-results">
+          {results.map((person) => (
+            <li key={person.id}>
+              <label>
+                <input type="checkbox" checked={chosen.has(person.id)} onChange={() => toggle(person)} />
+                <span className="avatar-initials" aria-hidden="true">
+                  {person.name.slice(0, 1).toUpperCase()}
+                </span>
+                <span>
+                  <strong>{person.name}</strong>
+                  <small>{person.email}</small>
+                </span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Réunion instantanée ou séance planifiée ---------- */
+
+type Mode = "instant" | "planned";
+
+export function ScheduleForm({ mode, onCreated, onCancel }: { mode: Mode; onCreated: (s: LiveSession) => void; onCancel: () => void }) {
   const { user } = useApp();
+  const coordinator = user?.role === "coordinator";
+  const instant = mode === "instant";
+  const [audience, setAudience] = useState<LiveAudience>(instant ? "invited" : coordinator ? "organization" : "platform");
+  const [people, setPeople] = useState<LivePerson[]>([]);
+  const [ownLink, setOwnLink] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const coordinator = user?.role === "coordinator";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (audience === "invited" && people.length === 0) {
+      setError("Choisissez au moins une personne à inviter.");
+      return;
+    }
     const data = new FormData(event.currentTarget);
     const local = String(data.get("starts_at") || "");
     const payload: LiveSessionInput = {
       title: String(data.get("title") || ""),
       description: String(data.get("description") || ""),
-      starts_at: local ? new Date(local).toISOString() : "",
+      starts_at: instant ? new Date().toISOString() : local ? new Date(local).toISOString() : "",
       duration_min: Number(data.get("duration_min") || 60),
-      meeting_url: String(data.get("meeting_url") || ""),
+      meeting_url: ownLink ? String(data.get("meeting_url") || "") : "",
       level: String(data.get("level") || ""),
-      scope: coordinator ? "organization" : (String(data.get("scope") || "platform") as LiveSessionInput["scope"]),
+      scope: audience,
+      invitees: audience === "invited" ? people.map((p) => p.id) : [],
+      instant,
     };
     setBusy(true);
     setError("");
     try {
       onCreated(await api.createLiveSession(payload));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Planification impossible.");
+      setError(e instanceof Error ? e.message : "Création impossible.");
     } finally {
       setBusy(false);
     }
   }
 
+  const audiences: { id: LiveAudience; label: string; icon: IconName }[] = [
+    ...(coordinator ? [] : [{ id: "platform" as LiveAudience, label: "Tout le monde", icon: "globe" as IconName }]),
+    { id: "organization", label: "Mon établissement", icon: "building" },
+    { id: "invited", label: "Personnes choisies", icon: "users" },
+  ];
+
   return (
-    <form className="panel-card live-form" onSubmit={submit}>
-      <h2>Planifier un cours en ligne</h2>
+    <form className={`panel-card live-form${instant ? " is-instant" : ""}`} onSubmit={submit}>
+      <div className="live-form-head">
+        <span className="live-form-icon">
+          <Icon name={instant ? "play" : "calendar"} />
+        </span>
+        <div>
+          <h2>{instant ? "Réunion instantanée" : "Planifier un cours en ligne"}</h2>
+          <p className="muted small">
+            {instant
+              ? "La réunion commence maintenant : les personnes choisies sont prévenues et peuvent la rejoindre tout de suite."
+              : "Les participants s’inscrivent, reçoivent un rappel et rejoignent la séance 15 min avant le début."}
+          </p>
+        </div>
+      </div>
+
       <label className="field">
         Titre
-        <input className="input" name="title" required minLength={3} maxLength={160} placeholder="ex. Signposting en amphi : atelier pratique" />
+        <input
+          className="input"
+          name="title"
+          required
+          minLength={3}
+          maxLength={160}
+          defaultValue={instant ? "Réunion en ligne" : ""}
+          placeholder="ex. Signposting en amphi : atelier pratique"
+        />
       </label>
-      <label className="field">
-        Description <small>(facultatif)</small>
-        <textarea className="textarea" name="description" rows={2} maxLength={1000} placeholder="Programme, public, matériel à préparer…" />
-      </label>
+
+      <fieldset className="live-audience">
+        <legend>Avec qui ?</legend>
+        <div className="live-audience-options">
+          {audiences.map((a) => (
+            <button key={a.id} type="button" aria-pressed={audience === a.id} onClick={() => setAudience(a.id)}>
+              <Icon name={a.icon} className="icon icon-sm" /> {a.label}
+            </button>
+          ))}
+        </div>
+        {audience === "invited" && <PeoplePicker selected={people} onChange={setPeople} />}
+        {audience === "organization" && <p className="muted small">Tous les membres de votre établissement sont prévenus.</p>}
+        {audience === "platform" && <p className="muted small">Visible par tous les comptes de la plateforme.</p>}
+      </fieldset>
+
       <div className="live-form-row">
-        <label className="field">
-          Date et heure
-          <input className="input" name="starts_at" type="datetime-local" required />
-        </label>
+        {!instant && (
+          <label className="field">
+            Date et heure
+            <input className="input" name="starts_at" type="datetime-local" required />
+          </label>
+        )}
         <label className="field">
           Durée
           <select className="select" name="duration_min" defaultValue="60">
@@ -77,38 +210,57 @@ function ScheduleForm({ onCreated, onCancel }: { onCreated: (s: LiveSession) => 
             ))}
           </select>
         </label>
-        <label className="field">
-          Niveau
-          <select className="select" name="level" defaultValue="">
-            {LEVELS.map((l) => (
-              <option key={l} value={l}>
-                {l || "Tous niveaux"}
-              </option>
-            ))}
-          </select>
-        </label>
+        {!instant && (
+          <label className="field">
+            Niveau
+            <select className="select" name="level" defaultValue="">
+              {LEVELS.map((l) => (
+                <option key={l} value={l}>
+                  {l || "Tous niveaux"}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
-      <label className="field">
-        Lien de la visioconférence
-        <input className="input" name="meeting_url" type="url" required pattern="https://.*" placeholder="https://meet.google.com/… ou https://zoom.us/j/…" />
-      </label>
-      {!coordinator && (
+
+      <fieldset className="live-link">
+        <legend>Visioconférence</legend>
+        <label className="check-row">
+          <input type="radio" name="link-mode" checked={!ownLink} onChange={() => setOwnLink(false)} />
+          <span>Créer automatiquement un lien Jitsi Meet (gratuit, sans compte ni installation)</span>
+        </label>
+        <label className="check-row">
+          <input type="radio" name="link-mode" checked={ownLink} onChange={() => setOwnLink(true)} />
+          <span>Utiliser mon propre lien (Google Meet, Zoom…)</span>
+        </label>
+        {ownLink && (
+          <input className="input" name="meeting_url" type="url" required pattern="https://.*" placeholder="https://meet.google.com/…" />
+        )}
+      </fieldset>
+
+      {!instant && (
         <label className="field">
-          Ouvert à
-          <select className="select" name="scope" defaultValue="platform">
-            <option value="platform">Tous les utilisateurs de la plateforme</option>
-            <option value="organization">Les membres de mon établissement</option>
-          </select>
+          Description <small>(facultatif)</small>
+          <textarea className="textarea" name="description" rows={2} maxLength={1000} placeholder="Programme, public, matériel à préparer…" />
         </label>
       )}
+
       {error && (
         <p className="form-error" role="alert">
           {error}
         </p>
       )}
       <div className="cta-row">
-        <button type="submit" className="btn btn-primary" disabled={busy}>
-          {busy && <span className="spinner" aria-hidden="true" />} Planifier
+        <button type="submit" className={`btn ${instant ? "live-join" : "btn-primary"}`} disabled={busy}>
+          {busy && <span className="spinner" aria-hidden="true" />}
+          {instant ? (
+            <>
+              <Icon name="play" className="icon icon-sm" /> Lancer la réunion
+            </>
+          ) : (
+            "Planifier"
+          )}
         </button>
         <button type="button" className="btn btn-text" onClick={onCancel}>
           Annuler
@@ -166,7 +318,9 @@ function SessionCard({ session, onChange, onDelete }: { session: LiveSession; on
           )}
           {session.state === "cancelled" && <span className="badge badge-danger">Annulée</span>}
           {session.level && <span className="badge">{session.level}</span>}
-          <span className="badge badge-accent">{session.scope === "organization" ? "Mon établissement" : "Ouvert à tous"}</span>
+          <span className="badge badge-accent">
+            {session.scope === "organization" ? "Mon établissement" : session.scope === "invited" ? "Sur invitation" : "Ouvert à tous"}
+          </span>
         </div>
         <h3>{session.title}</h3>
         <p className="live-when">
@@ -174,6 +328,11 @@ function SessionCard({ session, onChange, onDelete }: { session: LiveSession; on
           {session.duration_min} min
         </p>
         {session.description && <p className="live-desc">{session.description}</p>}
+        {session.invitees.length > 0 && (
+          <p className="live-meta">
+            <Icon name="users" className="icon icon-sm" /> Invités : {session.invitees.join(", ")}
+          </p>
+        )}
         <p className="live-meta">
           <Icon name="user" className="icon icon-sm" /> {session.host} · <Icon name="users" className="icon icon-sm" /> {session.attendees}{" "}
           inscrit(s)
@@ -251,7 +410,7 @@ export function LivePage() {
   const [when, setWhen] = useState<"upcoming" | "past">("upcoming");
   const [sessions, setSessions] = useState<LiveSession[] | null>(null);
   const [canHost, setCanHost] = useState(false);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState<Mode | null>(null);
   const [error, setError] = useState("");
 
   const load = useCallback(() => {
@@ -288,9 +447,14 @@ export function LivePage() {
         subtitle="Des séances en direct avec un formateur : inscrivez-vous, recevez un rappel, puis rejoignez la visioconférence en un clic."
         actions={
           canHost && !creating ? (
-            <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>
-              <Icon name="plus" className="icon icon-sm" /> Planifier une séance
-            </button>
+            <div className="live-header-actions">
+              <button type="button" className="btn live-join" onClick={() => setCreating("instant")}>
+                <Icon name="play" className="icon icon-sm" /> Réunion instantanée
+              </button>
+              <button type="button" className="btn btn-primary" onClick={() => setCreating("planned")}>
+                <Icon name="calendar" className="icon icon-sm" /> Planifier une séance
+              </button>
+            </div>
           ) : undefined
         }
       />
@@ -308,9 +472,11 @@ export function LivePage() {
         <>
           {creating && (
             <ScheduleForm
-              onCancel={() => setCreating(false)}
+              key={creating}
+              mode={creating}
+              onCancel={() => setCreating(null)}
               onCreated={(session) => {
-                setCreating(false);
+                setCreating(null);
                 setWhen("upcoming");
                 setSessions((list) => [...(list ?? []), session].sort((a, b) => a.starts_at.localeCompare(b.starts_at)));
               }}

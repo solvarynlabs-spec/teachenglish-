@@ -386,6 +386,8 @@ class LiveSession(Base):
     meeting_url: Mapped[str] = mapped_column(String(500))
     level: Mapped[str] = mapped_column(String(8), default="")  # "", A2, B1, B2, C1, C2
     status: Mapped[str] = mapped_column(String(16), default="scheduled", server_default="scheduled")  # scheduled | cancelled
+    # platform: tous les comptes · organization: membres de l’établissement · invited: personnes choisies seulement
+    audience: Mapped[str] = mapped_column(String(16), default="platform", server_default="platform")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -394,6 +396,18 @@ class LiveSessionAttendee(Base):
 
     __tablename__ = "live_session_attendees"
     __table_args__ = (UniqueConstraint("session_id", "user_id", name="uq_live_attendee"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    session_id: Mapped[int] = mapped_column(ForeignKey("live_sessions.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class LiveSessionInvite(Base):
+    """A person explicitly invited to a live session (audience « invited »)."""
+
+    __tablename__ = "live_session_invites"
+    __table_args__ = (UniqueConstraint("session_id", "user_id", name="uq_live_invite"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     session_id: Mapped[int] = mapped_column(ForeignKey("live_sessions.id", ondelete="CASCADE"), index=True)
