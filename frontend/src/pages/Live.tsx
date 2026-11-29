@@ -316,6 +316,16 @@ export function LivePage() {
               }}
             />
           )}
+          {!canHost && (
+            <p className="notice live-hosting-note">
+              <Icon name="shield" className="icon icon-sm" />
+              <span>
+                {
+                  "Le bouton « Planifier une séance » apparaît ici pour les administrateurs, formateurs et coordinateurs. Votre compte est un compte apprenant : demandez le rôle Formateur à l’administration (Administration › Comptes) pour créer des séances."
+                }
+              </span>
+            </p>
+          )}
           <div className="filter-tabs" role="tablist" aria-label="Séances">
             {(
               [

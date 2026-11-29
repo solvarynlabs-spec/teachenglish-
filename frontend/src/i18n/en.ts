@@ -1482,6 +1482,7 @@ export const EN: Record<string, string> = {
   "Aucune séance prévue pour le moment. Vous serez prévenu(e) dès qu’une séance de votre établissement est planifiée.": "No session scheduled yet. You will be notified as soon as your institution schedules one.",
   "Aucune séance passée.": "No past session.",
   "Aller à la lettre": "Jump to letter",
+  "Le bouton « Planifier une séance » apparaît ici pour les administrateurs, formateurs et coordinateurs. Votre compte est un compte apprenant : demandez le rôle Formateur à l’administration (Administration › Comptes) pour créer des séances.": "The “Schedule a session” button appears here for administrators, instructors and coordinators. Your account is a learner account: ask the administration for the Instructor role (Administration › Accounts) to create sessions.",
 };
 
 /** Textes avec une partie variable : $1, $2… reprennent les parties capturées. */
