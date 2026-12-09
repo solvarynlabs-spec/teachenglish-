@@ -151,14 +151,14 @@ def test_instant_meeting_with_chosen_people(client, other_client):
     assert meeting.status_code == 201
     created = meeting.json()
     assert created["state"] == "live" and created["scope"] == "invited"
-    assert created["meeting_url"].startswith("https://meet.jit.si/TeachInEnglish-")
+    assert created["meeting_url"] is None and created["in_app"] is True  # visio dans le site
     assert created["invitees"] == ["Mme Haddad"]
 
     # The invited person is notified, registered automatically and can join now
     titles = [n["title"] for n in other_client.get("/api/notifications").json()["items"]]
     assert "Dr. Benali vous invite : Point rapide" in titles
     seen = other_client.get("/api/live-sessions").json()["sessions"][0]
-    assert seen["registered"] is True and seen["meeting_url"] == created["meeting_url"] and seen["invitees"] == []
+    assert seen["registered"] is True and seen["in_app"] is True and seen["invitees"] == []
 
     # Anyone else does not see it
     with TestClient(create_app()) as outsider:
@@ -181,3 +181,66 @@ def test_coordinators_invite_only_their_institution(client, other_client):
     assert {p["email"] for p in found["people"]} == {"prof@univ.dz"}
     refused = other_client.post("/api/live-sessions", json=session_payload(scope="invited", invitees=[stranger["id"]]))
     assert refused.status_code == 422
+
+
+def test_in_app_video_room_signalling(client, other_client):
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+    from app.services.rtc import ROOMS
+
+    ROOMS.reset()
+    register(client)
+    cli_main(["make-admin", "prof@univ.dz"])
+    guest = register(other_client, email="doc@univ.dz", display_name="Mme Haddad")
+    created = client.post(
+        "/api/live-sessions",
+        json={"title": "Visio", "scope": "invited", "invitees": [guest["id"]], "instant": True, "starts_at": at(0)},
+    ).json()
+    sid = created["id"]
+
+    # The host enters first: nobody else yet; STUN servers are provided
+    host = client.post(f"/api/live-sessions/{sid}/room/join").json()
+    assert host["peers"] == [] and host["ice_servers"][0]["urls"][0].startswith("stun:")
+
+    # The guest enters and sees the host; the host sees the guest at the next poll
+    joined = other_client.post(f"/api/live-sessions/{sid}/room/join").json()
+    assert [p["name"] for p in joined["peers"]] == ["Dr. Benali"]
+    assert [p["name"] for p in client.get(f"/api/live-sessions/{sid}/room/poll").json()["peers"]] == ["Mme Haddad"]
+
+    # Offer → answer relayed between the two browsers (the server never sees audio or video)
+    assert other_client.post(f"/api/live-sessions/{sid}/room/signal",
+                             json={"to": host["me"], "type": "offer", "data": {"sdp": "v=0 offer"}}).status_code == 204
+    inbox = client.get(f"/api/live-sessions/{sid}/room/poll").json()["messages"]
+    assert inbox == [{"type": "offer", "data": {"sdp": "v=0 offer"}, "from": joined["me"]}]
+    client.post(f"/api/live-sessions/{sid}/room/signal", json={"to": joined["me"], "type": "answer", "data": {"sdp": "v=0 answer"}})
+    assert other_client.get(f"/api/live-sessions/{sid}/room/poll").json()["messages"][0]["type"] == "answer"
+    assert client.get("/api/live-sessions").json()["sessions"][0]["in_room"] == 2
+
+    # Leaving: the other side no longer sees them; signals to them are refused
+    other_client.post(f"/api/live-sessions/{sid}/room/leave")
+    assert client.get(f"/api/live-sessions/{sid}/room/poll").json()["peers"] == []
+    assert client.post(f"/api/live-sessions/{sid}/room/signal",
+                       json={"to": joined["me"], "type": "ice", "data": {}}).status_code == 410
+
+    # Someone who is not invited cannot enter
+    with TestClient(create_app()) as outsider:
+        register(outsider, email="autre@univ.dz")
+        assert outsider.post(f"/api/live-sessions/{sid}/room/join").status_code == 404
+    ROOMS.reset()
+
+
+def test_room_opens_15_minutes_before_for_participants(client, other_client):
+    from app.services.rtc import ROOMS
+
+    ROOMS.reset()
+    register(client)
+    cli_main(["make-admin", "prof@univ.dz"])
+    register(other_client, email="doc@univ.dz")
+    later = client.post("/api/live-sessions", json={"title": "Demain", "starts_at": at(20), "scope": "platform"}).json()
+    assert later["in_app"] is True
+    assert other_client.post(f"/api/live-sessions/{later['id']}/room/join").status_code == 403
+    assert client.post(f"/api/live-sessions/{later['id']}/room/join").status_code == 200  # the host may open it early
+    external = client.post("/api/live-sessions", json=session_payload()).json()  # has a Meet link
+    assert client.post(f"/api/live-sessions/{external['id']}/room/join").status_code == 409
+    ROOMS.reset()

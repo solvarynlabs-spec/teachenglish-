@@ -3,10 +3,9 @@
 - Formateurs et administrateurs : séances ouvertes à tous les comptes, réservées à leur établissement, ou aux
   personnes choisies (invitations). Réunion instantanée possible (commence tout de suite).
 - Coordinateurs : séances réservées à leur établissement ou à des membres choisis.
-- Sans lien fourni, un salon Jitsi Meet (gratuit, sans compte) est créé automatiquement.
+- Sans lien fourni, la séance a lieu dans le site : salle de visioconférence intégrée (caméra, micro, écran).
 - Tous les comptes : liste des séances visibles, inscription (rappel la veille), lien « Rejoindre ».
 """
-import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Literal
 from urllib.parse import urlparse
@@ -20,6 +19,7 @@ from app.api.deps import get_current_user, require_roles
 from app.db import get_db
 from app.models import LiveSession, LiveSessionAttendee, LiveSessionInvite, Membership, User
 from app.services.notifications import notify
+from app.services.rtc import MAX_PARTICIPANTS, ROOMS, RoomFull, ice_servers
 from app.services.roles import audit
 
 router = APIRouter(prefix="/api/live-sessions")
@@ -29,11 +29,6 @@ JOIN_EARLY = timedelta(minutes=15)  # le lien s’active 15 minutes avant le dé
 LEVELS = ("", "A2", "B1", "B2", "C1", "C2")
 MAX_INVITEES = 100
 
-
-def jitsi_room() -> str:
-    """Salon de visioconférence Jitsi Meet gratuit, au nom imprévisible."""
-    token = secrets.token_urlsafe(9).replace("_", "").replace("-", "")
-    return f"https://meet.jit.si/TeachInEnglish-{token}"
 
 
 def _utc(value: datetime) -> datetime:
@@ -45,7 +40,7 @@ class SessionIn(BaseModel):
     description: str = Field(default="", max_length=1000)
     starts_at: datetime
     duration_min: int = Field(default=60, ge=15, le=240)
-    meeting_url: str = Field(default="", max_length=500)  # vide : salon Jitsi créé automatiquement
+    meeting_url: str = Field(default="", max_length=500)  # vide : salle de visioconférence intégrée au site
     level: str = Field(default="", max_length=8)
     scope: Literal["platform", "organization", "invited"] = "platform"
     invitees: list[int] = Field(default_factory=list, max_length=MAX_INVITEES)
@@ -149,8 +144,14 @@ def _out(session: LiveSession, user: User, db: Session, now: datetime) -> dict:
         "registered": registered is not None,
         "can_edit": _can_edit(session, user),
         "state": "cancelled" if session.status == "cancelled" else "live" if live else "past" if now > end else "upcoming",
-        # Le lien n’est donné qu’au moment de rejoindre (ou à l’organisateur).
-        "meeting_url": session.meeting_url if (live and session.status == "scheduled") or _can_edit(session, user) else None,
+        # Le lien externe n’est donné qu’au moment de rejoindre (ou à l’organisateur).
+        "meeting_url": (
+            session.meeting_url
+            if session.meeting_url and ((live and session.status == "scheduled") or _can_edit(session, user))
+            else None
+        ),
+        "in_app": not session.meeting_url,  # visioconférence dans le site
+        "in_room": ROOMS.count(session.id) if not session.meeting_url else 0,
     }
 
 
@@ -242,7 +243,7 @@ def create_session(
         description=payload.description,
         starts_at=starts_at,
         duration_min=payload.duration_min,
-        meeting_url=payload.meeting_url or jitsi_room(),
+        meeting_url=payload.meeting_url,
         level=payload.level,
     )
     db.add(session)
@@ -324,3 +325,60 @@ def unregister(session_id: int, user: User = Depends(get_current_user), db: Sess
     db.execute(delete(LiveSessionAttendee).where(LiveSessionAttendee.session_id == session.id, LiveSessionAttendee.user_id == user.id))
     db.flush()
     return _out(session, user, db, datetime.now(timezone.utc))
+
+
+# ---------- Salle de visioconférence intégrée (signalisation WebRTC) ----------
+
+
+class SignalIn(BaseModel):
+    to: int
+    type: Literal["offer", "answer", "ice", "bye"]
+    data: dict | None = None
+
+
+def _room_session(db: Session, session_id: int, user: User) -> LiveSession:
+    session = _get(db, session_id, user)
+    if session.meeting_url:
+        raise HTTPException(status_code=409, detail="Cette séance a lieu sur un lien externe.")
+    if session.status == "cancelled":
+        raise HTTPException(status_code=409, detail="Cette séance est annulée.")
+    now = datetime.now(timezone.utc)
+    start = _aware(session.starts_at)
+    end = start + timedelta(minutes=session.duration_min)
+    # L’organisateur peut ouvrir la salle à tout moment ; les autres 15 min avant le début et jusqu’à la fin.
+    if not _can_edit(session, user) and not (start - JOIN_EARLY <= now <= end + timedelta(minutes=30)):
+        raise HTTPException(status_code=403, detail="La salle ouvre 15 minutes avant le début de la séance.")
+    return session
+
+
+@router.post("/{session_id}/room/join")
+def room_join(session_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db, scope="function")):
+    session = _room_session(db, session_id, user)
+    try:
+        peers = ROOMS.join(session.id, user.id, user.display_name or user.email.split("@")[0])
+    except RoomFull:
+        raise HTTPException(status_code=409, detail=f"La salle est complète ({MAX_PARTICIPANTS} personnes au plus).")
+    return {"me": user.id, "peers": peers, "ice_servers": ice_servers(), "title": session.title, "max": MAX_PARTICIPANTS}
+
+
+@router.post("/{session_id}/room/signal", status_code=204)
+def room_signal(
+    session_id: int, payload: SignalIn, user: User = Depends(get_current_user), db: Session = Depends(get_db, scope="function")
+):
+    _get(db, session_id, user)
+    if not ROOMS.signal(session_id, user.id, payload.to, {"type": payload.type, "data": payload.data}):
+        raise HTTPException(status_code=410, detail="Cette personne a quitté la salle.")
+
+
+@router.get("/{session_id}/room/poll")
+def room_poll(session_id: int, user: User = Depends(get_current_user)):
+    result = ROOMS.poll(session_id, user.id)
+    if result is None:
+        raise HTTPException(status_code=410, detail="Vous n’êtes plus dans la salle.")
+    messages, peers = result
+    return {"messages": messages, "peers": peers}
+
+
+@router.post("/{session_id}/room/leave", status_code=204)
+def room_leave(session_id: int, user: User = Depends(get_current_user)):
+    ROOMS.leave(session_id, user.id)

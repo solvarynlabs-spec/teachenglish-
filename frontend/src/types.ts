@@ -380,7 +380,12 @@ export type LiveSession = {
   can_edit: boolean;
   state: "upcoming" | "live" | "past" | "cancelled";
   meeting_url: string | null;
+  in_app: boolean;
+  in_room: number;
 };
+
+export type RoomPeer = { id: number; name: string; joined_at: number };
+export type RoomSignal = { type: "offer" | "answer" | "ice" | "bye"; data: Record<string, unknown> | null; from: number };
 
 export type LiveAudience = "platform" | "organization" | "invited";
 

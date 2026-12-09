@@ -8,6 +8,7 @@ import { DashboardPage } from "./pages/Dashboard";
 import { DiagnosticPage } from "./pages/Diagnostic";
 import { CalendarPage } from "./pages/Calendar";
 import { LivePage } from "./pages/Live";
+import { RoomPage } from "./pages/Room";
 import { LibraryPage, ToolsPage } from "./pages/Hub";
 import { LandingPage } from "./pages/Landing";
 import { MessagesPage } from "./pages/Messages";
@@ -89,6 +90,7 @@ export function App() {
         <Route path="/messagerie" element={<MessagesPage />} />
         <Route path="/calendrier" element={<CalendarPage />} />
         <Route path="/cours-en-ligne" element={<LivePage />} />
+        <Route path="/cours-en-ligne/:sessionId/salle" element={<RoomPage />} />
         <Route path="/mon-universite" element={<OrganizationPage />} />
         <Route path="/etablissement" element={<Navigate to="/mon-universite" replace />} />
         <Route path="/parametres" element={<SettingsPage />} />

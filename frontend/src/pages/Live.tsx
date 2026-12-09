@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { AppShell, PageHeader } from "../components/AppShell";
 import { Icon, type IconName } from "../components/Icon";
 import { api } from "../lib/api";
@@ -228,7 +229,9 @@ export function ScheduleForm({ mode, onCreated, onCancel }: { mode: Mode; onCrea
         <legend>Visioconférence</legend>
         <label className="check-row">
           <input type="radio" name="link-mode" checked={!ownLink} onChange={() => setOwnLink(false)} />
-          <span>Créer automatiquement un lien Jitsi Meet (gratuit, sans compte ni installation)</span>
+          <span>
+            <strong>Dans TeachInEnglish</strong> : caméra, micro et partage d’écran directement dans la page (jusqu’à 8 personnes)
+          </span>
         </label>
         <label className="check-row">
           <input type="radio" name="link-mode" checked={ownLink} onChange={() => setOwnLink(true)} />
@@ -344,7 +347,13 @@ function SessionCard({ session, onChange, onDelete }: { session: LiveSession; on
         )}
       </div>
       <div className="live-actions">
-        {session.state === "live" && session.meeting_url && (
+        {session.in_app && (session.state === "live" || (session.can_edit && session.state === "upcoming")) && (
+          <Link className="btn btn-primary live-join" to={`/cours-en-ligne/${session.id}/salle`}>
+            <Icon name="play" className="icon icon-sm" /> {session.state === "live" ? "Rejoindre la visio" : "Ouvrir la salle"}
+            {session.in_room > 0 && <span className="live-room-count">{session.in_room}</span>}
+          </Link>
+        )}
+        {!session.in_app && session.state === "live" && session.meeting_url && (
           <a className="btn btn-primary live-join" href={session.meeting_url} target="_blank" rel="noopener noreferrer">
             <Icon name="play" className="icon icon-sm" /> Rejoindre
           </a>
@@ -369,7 +378,9 @@ function SessionCard({ session, onChange, onDelete }: { session: LiveSession; on
           </button>
         )}
         {session.state === "upcoming" && !session.can_edit && (
-          <small className="live-note">Le lien s’active 15 min avant le début.</small>
+          <small className="live-note">
+            {session.in_app ? "La visio s’ouvre 15 min avant le début." : "Le lien s’active 15 min avant le début."}
+          </small>
         )}
         {session.can_edit && (
           <div className="live-host">
@@ -411,6 +422,7 @@ export function LivePage() {
   const [sessions, setSessions] = useState<LiveSession[] | null>(null);
   const [canHost, setCanHost] = useState(false);
   const [creating, setCreating] = useState<Mode | null>(null);
+  const navigate = useNavigate();
   const [error, setError] = useState("");
 
   const load = useCallback(() => {
@@ -477,6 +489,10 @@ export function LivePage() {
               onCancel={() => setCreating(null)}
               onCreated={(session) => {
                 setCreating(null);
+                if (creating === "instant" && session.in_app) {
+                  navigate(`/cours-en-ligne/${session.id}/salle`);
+                  return;
+                }
                 setWhen("upcoming");
                 setSessions((list) => [...(list ?? []), session].sort((a, b) => a.starts_at.localeCompare(b.starts_at)));
               }}

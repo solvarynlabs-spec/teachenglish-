@@ -1,6 +1,8 @@
 import type {
   LivePerson,
   LiveSession,
+  RoomPeer,
+  RoomSignal,
   LiveSessionInput,
   AdminOrganization,
   CalendarEvent,
@@ -254,6 +256,15 @@ export const api = {
     request<{ sessions: LiveSession[]; can_host: boolean }>(`/api/live-sessions?when=${when}`),
   livePeople: (q = "") =>
     request<{ people: LivePerson[]; scope: "platform" | "organization" | "none" }>(`/api/live-sessions/people?q=${encodeURIComponent(q)}`),
+  roomJoin: (id: number) =>
+    request<{ me: number; peers: RoomPeer[]; ice_servers: RTCIceServer[]; title: string; max: number }>(
+      `/api/live-sessions/${id}/room/join`,
+      { method: "POST" }
+    ),
+  roomSignal: (id: number, to: number, type: RoomSignal["type"], data: Record<string, unknown> | null) =>
+    request<unknown>(`/api/live-sessions/${id}/room/signal`, { method: "POST", body: { to, type, data } }),
+  roomPoll: (id: number) => request<{ messages: RoomSignal[]; peers: RoomPeer[] }>(`/api/live-sessions/${id}/room/poll`),
+  roomLeave: (id: number) => request<unknown>(`/api/live-sessions/${id}/room/leave`, { method: "POST" }),
   createLiveSession: (session: LiveSessionInput) => request<LiveSession>("/api/live-sessions", { method: "POST", body: session }),
   setLiveSessionStatus: (id: number, status: "scheduled" | "cancelled") =>
     request<LiveSession>(`/api/live-sessions/${id}`, { method: "PATCH", body: { status } }),

@@ -2610,3 +2610,238 @@ span.mk-only-wide {
     justify-content: center;
   }
 }
+
+/* ==========================================================================
+   Salle de visioconférence intégrée
+   ========================================================================== */
+
+.room {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #0e1524;
+  color: #fff;
+}
+
+.room-lobby {
+  grid-template-rows: none;
+  place-content: center;
+  justify-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-6) var(--sp-4);
+  text-align: center;
+}
+
+.room-lobby h1 {
+  margin: 0;
+  color: #fff;
+}
+
+.room-lobby p {
+  max-width: 520px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.room-lobby-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #d92d20;
+  --skill: #d92d20;
+  animation: lt-ring 1.8s ease-out infinite;
+}
+
+.room-lobby-icon .icon {
+  width: 32px;
+  height: 32px;
+}
+
+.room-lobby .btn-ghost {
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #fff;
+}
+
+.room-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.room-bar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.room-note {
+  margin: var(--sp-2) var(--sp-4) 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.1);
+  font-size: var(--fs-sm);
+}
+
+.room-note.is-error {
+  background: rgba(217, 45, 32, 0.25);
+}
+
+.room-grid {
+  display: grid;
+  align-content: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+
+.room-grid.count-1 {
+  grid-template-columns: minmax(0, 900px);
+  justify-content: center;
+}
+
+.room-grid.count-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.room-tile {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+  background: #1c2638;
+}
+
+.room-tile video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #1c2638;
+}
+
+.room-tile.is-self video {
+  transform: scaleX(-1);
+}
+
+.room-avatar {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: auto;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--primary);
+  font-size: 2.2rem;
+  font-weight: 800;
+}
+
+.room-tile figcaption {
+  position: absolute;
+  left: var(--sp-2);
+  bottom: var(--sp-2);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.55);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.room-tile figcaption small {
+  font-weight: 400;
+  color: #ffd2cc;
+}
+
+.room-waiting {
+  margin: 0;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.room-controls {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4) max(var(--sp-3), env(safe-area-inset-bottom));
+  background: rgba(14, 21, 36, 0.92);
+  backdrop-filter: blur(8px);
+}
+
+.room-controls button {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 84px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.room-controls button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.room-controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.room-controls button.is-off {
+  background: #b42318;
+}
+
+.room-controls button.is-on {
+  background: var(--primary);
+}
+
+.room-controls .room-leave {
+  background: #d92d20;
+}
+
+.live-room-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  font-size: 11px;
+}
+
+@media (max-width: 620px) {
+  .room-grid,
+  .room-grid.count-2 {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--sp-2);
+  }
+
+  .room-controls button {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .room-controls span {
+    display: none;
+  }
+}
