@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>TeachInEnglish — vidéo de présentation (45 s)</title>
+<!--
+  Vidéo promotionnelle animée, faite à la main en HTML/CSS + GSAP (aucune IA générative).
+  Ouvrir dans un navigateur pour la voir (?play), ou la rendre en MP4 : python promo/render.py
+-->
+<style>
+  :root {
+    --navy: #1b2a41;
+    --navy-2: #142033;
+    --blue: #1f5fbf;
+    --blue-2: #4a7fd1;
+    --sky: #9fc0f0;
+    --ice: #dbe4f3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--navy-2); }
+  body { font-family: "Noto Sans", "Segoe UI", Verdana, sans-serif; color: #fff; }
+  .stage { position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 0%, #22365a 0%, #142033 60%, #0e1726 100%); }
+  .scene { position: absolute; inset: 0; opacity: 0; display: grid; place-items: center; }
+  .bg-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14,23,38,.92) 0%, rgba(14,23,38,.55) 55%, rgba(14,23,38,.25) 100%); }
+  .kicker { font-size: 26px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--sky); }
+  h1, h2 { letter-spacing: -0.03em; line-height: 1.04; }
+  .accent { color: var(--sky); }
+  .mask { overflow: hidden; display: block; padding-bottom: .08em; }
+  .mask > span { display: inline-block; }
+  .progress { position: absolute; left: 0; bottom: 0; height: 8px; width: 100%; transform-origin: left;
+    background: linear-gradient(90deg, #184c99, #4a7fd1, #dbe4f3); transform: scaleX(0); z-index: 50; }
+  .corner-logo { position: absolute; top: 48px; left: 64px; display: flex; align-items: center; gap: 16px; z-index: 40; opacity: 0; }
+  .corner-logo svg { width: 54px; height: 54px; }
+  .corner-logo b { font-size: 30px; text-shadow: 0 2px 12px rgba(0,0,0,.65); }
+
+  /* 1. Logo */
+  #s1 .logo-wrap { text-align: center; }
+  #s1 .cap { width: 220px; height: 220px; margin: 0 auto 40px; }
+  #s1 h1 { font-size: 150px; font-weight: 900; }
+  #s1 h1 .in { color: var(--sky); }
+  #s1 .tag { margin-top: 26px; font-size: 40px; letter-spacing: .35em; color: var(--ice); font-weight: 600; }
+
+  /* 2. Problème */
+  #s2 .copy { position: absolute; left: 140px; top: 50%; transform: translateY(-50%); width: 1300px; }
+  #s2 h2 { font-size: 104px; font-weight: 900; margin-top: 24px; }
+  #s2 .chips { display: flex; gap: 22px; margin-top: 56px; flex-wrap: wrap; }
+  #s2 .chip { padding: 20px 34px; border-radius: 999px; font-size: 36px; font-weight: 700;
+    background: rgba(255,255,255,.08); border: 2px solid rgba(219,228,243,.25); }
+
+  /* 3. Promesse */
+  #s3 .copy { text-align: center; max-width: 1500px; }
+  #s3 h2 { font-size: 112px; font-weight: 900; }
+  #s3 p { margin-top: 36px; font-size: 44px; color: var(--ice); }
+
+  /* 4. Test de niveau */
+  #s4 { grid-template-columns: 1fr 1fr; padding: 0 140px; gap: 80px; place-items: center start; }
+  #s4 h2 { font-size: 92px; font-weight: 900; margin: 20px 0 24px; }
+  #s4 p { font-size: 38px; color: var(--ice); }
+  .cefr { width: 760px; padding: 56px; border-radius: 40px; background: rgba(255,255,255,.06); border: 2px solid rgba(219,228,243,.16); }
+  .cefr-row { display: flex; gap: 14px; align-items: flex-end; height: 340px; }
+  .cefr-bar { flex: 1; border-radius: 18px 18px 8px 8px; background: rgba(159,192,240,.22); position: relative; transform-origin: bottom; }
+  .cefr-bar span { position: absolute; bottom: -62px; left: 0; right: 0; text-align: center; font-size: 34px; font-weight: 800; color: var(--ice); }
+  .cefr-bar.is-you { background: linear-gradient(180deg, #4a7fd1, #1f5fbf); box-shadow: 0 0 0 6px rgba(74,127,209,.3); }
+  .cefr-badge { margin-top: 100px; display: inline-flex; gap: 16px; align-items: center; font-size: 40px; font-weight: 800;
+    padding: 18px 30px; border-radius: 999px; background: #1f5fbf; }
+
+  /* 5. Agents IA */
+  #s5 { place-items: center; }
+  #s5 .head { position: absolute; top: 120px; left: 0; right: 0; text-align: center; }
+  #s5 h2 { font-size: 88px; font-weight: 900; margin-top: 16px; }
+  .agents { position: absolute; top: 360px; left: 140px; right: 140px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
+  .agent { position: relative; height: 290px; border-radius: 32px; overflow: hidden; border: 2px solid rgba(219,228,243,.18); }
+  .agent img { width: 100%; height: 100%; object-fit: cover; }
+  .agent::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgba(14,23,38,.92)); }
+  .agent b { position: absolute; left: 28px; bottom: 24px; z-index: 1; font-size: 40px; }
+
+  /* 6. Terminologie */
+  #s6 { grid-template-columns: 1fr 1fr; padding: 0 140px; gap: 80px; }
+  #s6 h2 { font-size: 92px; font-weight: 900; margin: 20px 0 30px; }
+  #s6 .stats { display: flex; gap: 60px; }
+  #s6 .stat b { display: block; font-size: 120px; font-weight: 900; color: var(--sky); line-height: 1; }
+  #s6 .stat span { font-size: 34px; color: var(--ice); }
+  .terms { display: grid; gap: 24px; width: 760px; }
+  .term { padding: 30px 36px; border-radius: 28px; background: #fff; color: var(--navy); display: flex; justify-content: space-between; align-items: center; }
+  .term .fr { font-size: 34px; color: #5b6880; }
+  .term .en { font-size: 44px; font-weight: 900; color: var(--blue); }
+  .term .arrow { font-size: 40px; color: #9fb0cc; }
+
+  /* 7. Cours en ligne */
+  #s7 .head { position: absolute; top: 150px; left: 140px; }
+  #s7 h2 { font-size: 88px; font-weight: 900; margin-top: 16px; }
+  .call { position: absolute; left: 140px; right: 140px; top: 400px; bottom: 160px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .tile { border-radius: 30px; display: grid; place-items: center; position: relative; overflow: hidden; }
+  .tile .av { width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center; font-size: 60px; font-weight: 900; background: rgba(255,255,255,.18); }
+  .tile .name { position: absolute; left: 22px; bottom: 20px; padding: 8px 18px; border-radius: 999px; background: rgba(14,23,38,.7); font-size: 28px; font-weight: 700; }
+  .tile.t1 { background: linear-gradient(150deg, #1f5fbf, #184c99); }
+  .tile.t2 { background: linear-gradient(150deg, #33507e, #1b2a41); }
+  .tile.t3 { background: linear-gradient(150deg, #4a7fd1, #2c5aa0); }
+  .live { position: absolute; top: 170px; right: 140px; display: flex; align-items: center; gap: 14px; padding: 16px 28px; border-radius: 999px; background: #d63a2f; font-size: 32px; font-weight: 800; }
+  .live i { width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+  .kinds { position: absolute; left: 140px; bottom: 60px; display: flex; gap: 20px; }
+  .kinds span { font-size: 32px; font-weight: 700; padding: 14px 26px; border-radius: 999px; background: rgba(255,255,255,.08); border: 2px solid rgba(219,228,243,.2); }
+
+  /* 8. Université */
+  #s8 .copy { position: absolute; left: 140px; bottom: 150px; width: 1700px; }
+  #s8 h2 { font-size: 88px; font-weight: 900; margin: 18px 0 30px; }
+  #s8 .team { display: flex; gap: 20px; flex-wrap: wrap; }
+  #s8 .team span { font-size: 32px; font-weight: 700; padding: 14px 26px; border-radius: 999px; background: rgba(14,23,38,.7); border: 2px solid rgba(219,228,243,.25); }
+  #s8 .team span.lead { background: #1f5fbf; border-color: #1f5fbf; }
+
+  /* 9. Appel à l'action */
+  #s9 .copy { text-align: center; }
+  #s9 h2 { font-size: 120px; font-weight: 900; }
+  #s9 .cta { margin-top: 56px; display: inline-block; padding: 30px 64px; border-radius: 999px; font-size: 48px; font-weight: 800;
+    background: linear-gradient(123deg, #142033 6%, #184c99 38%, #1f5fbf 70%, #4a7fd1 100%); outline: 3px solid var(--ice); outline-offset: -5px; }
+  #s9 .url { margin-top: 44px; font-size: 44px; color: var(--sky); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <symbol id="cap" viewBox="0 0 64 64">
+        <path d="M32 10 4 22l28 12 28-12z" fill="#4a7fd1"/>
+        <path d="M14 27v12c0 6 8 11 18 11s18-5 18-11V27L32 35z" fill="#1f5fbf"/>
+        <path d="M56 24v16" stroke="#9fc0f0" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="56" cy="42" r="3.5" fill="#9fc0f0"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="corner-logo" id="cornerLogo"><svg><use href="#cap"/></svg><b>Teach<span class="accent">In</span>English</b></div>
+
+  <!-- 1 -->
+  <section class="scene" id="s1">
+    <div class="logo-wrap">
+      <svg class="cap"><use href="#cap"/></svg>
+      <h1><span class="mask"><span>Teach<span class="in">In</span>English</span></span></h1>
+      <p class="tag">LEARN · TEACH · EXCEL</p>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="scene" id="s2">
+    <img class="bg-photo" src="../static/img/campus/universite-alger.jpg" alt="" />
+    <div class="shade"></div>
+    <div class="copy">
+      <p class="kicker">Le défi</p>
+      <h2><span class="mask"><span>L’université algérienne</span></span><span class="mask"><span>passe à <span class="accent">l’anglais.</span></span></span></h2>
+      <div class="chips">
+        <span class="chip">Vos cours</span><span class="chip">Vos articles</span><span class="chip">Vos conférences</span><span class="chip">Vos soutenances</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="scene" id="s3">
+    <div class="copy">
+      <p class="kicker">La solution</p>
+      <h2><span class="mask"><span>Un coach d’anglais académique,</span></span><span class="mask"><span class="accent">discipline par discipline.</span></span></h2>
+      <p>Pensé pour les enseignants universitaires algériens.</p>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="scene" id="s4">
+    <div>
+      <p class="kicker">Étape 1</p>
+      <h2>Test de niveau<br/><span class="accent">adaptatif</span></h2>
+      <p>Votre niveau CECRL et une feuille de route personnalisée.</p>
+    </div>
+    <div class="cefr">
+      <div class="cefr-row">
+        <div class="cefr-bar" style="height:22%"><span>A1</span></div>
+        <div class="cefr-bar" style="height:36%"><span>A2</span></div>
+        <div class="cefr-bar" style="height:52%"><span>B1</span></div>
+        <div class="cefr-bar is-you" style="height:70%"><span>B2</span></div>
+        <div class="cefr-bar" style="height:85%"><span>C1</span></div>
+        <div class="cefr-bar" style="height:100%"><span>C2</span></div>
+      </div>
+      <div class="cefr-badge">✓ Votre niveau : B2</div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="scene" id="s5">
+    <div class="head">
+      <p class="kicker">Étape 2</p>
+      <h2>6 agents IA spécialisés</h2>
+    </div>
+    <div class="agents">
+      <div class="agent"><img src="../static/img/outils/expliquer.jpg" alt=""/><b>Expliquer</b></div>
+      <div class="agent"><img src="../static/img/outils/seance-amphi.jpg" alt=""/><b>Séance amphi</b></div>
+      <div class="agent"><img src="../static/img/outils/simulateur.jpg" alt=""/><b>Simulateur</b></div>
+      <div class="agent"><img src="../static/img/outils/recherche.jpg" alt=""/><b>Recherche</b></div>
+      <div class="agent"><img src="../static/img/outils/quiz.jpg" alt=""/><b>Quiz</b></div>
+      <div class="agent"><img src="../static/img/outils/speaking.jpg" alt=""/><b>Speaking 3D</b></div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="scene" id="s6">
+    <div>
+      <p class="kicker">Étape 3</p>
+      <h2>La bonne<br/><span class="accent">terminologie</span></h2>
+      <div class="stats">
+        <div class="stat"><b id="n160">0</b><span>termes FR ↔ EN</span></div>
+        <div class="stat"><b id="n13">0</b><span>disciplines</span></div>
+      </div>
+    </div>
+    <div class="terms">
+      <div class="term"><span class="fr">cours magistral</span><span class="arrow">→</span><span class="en">lecture</span></div>
+      <div class="term"><span class="fr">évaluation par les pairs</span><span class="arrow">→</span><span class="en">peer review</span></div>
+      <div class="term"><span class="fr">soutenance</span><span class="arrow">→</span><span class="en">thesis defence</span></div>
+      <div class="term"><span class="fr">jurisprudence</span><span class="arrow">→</span><span class="en">case law</span></div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="scene" id="s7">
+    <div class="head">
+      <p class="kicker">Étape 4</p>
+      <h2>Cours et conférences <span class="accent">en direct</span></h2>
+    </div>
+    <div class="live"><i></i> En direct</div>
+    <div class="call">
+      <div class="tile t1"><span class="av">PR</span><span class="name">Professeur</span></div>
+      <div class="tile t2"><span class="av">ÉT</span><span class="name">Étudiante</span></div>
+      <div class="tile t3"><span class="av">ÉT</span><span class="name">Étudiant</span></div>
+    </div>
+    <div class="kinds"><span>● Cours : le professeur et ses étudiants</span><span>● Conférences entre professeurs</span></div>
+  </section>
+
+  <!-- 8 -->
+  <section class="scene" id="s8">
+    <img class="bg-photo" src="../static/img/campus/universite-oum-el-bouaghi.jpg" alt="" style="object-position:center 55%" />
+    <div class="shade" style="background:linear-gradient(0deg, rgba(14,23,38,.95) 0%, rgba(14,23,38,.55) 50%, rgba(14,23,38,.15) 100%)"></div>
+    <div class="copy">
+      <p class="kicker">Réalisé par SolvarynLabs</p>
+      <h2>Née à l’Université Larbi Ben M’hidi<br/><span class="accent">Oum El Bouaghi</span></h2>
+      <div class="team">
+        <span class="lead">Amira Badri</span><span class="lead">Roudaina Hadjab</span>
+        <span>Encadrement : Karim Ayadi · Khalil Chergui · Sofian Zaidi</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="scene" id="s9">
+    <div class="copy">
+      <svg class="cap" style="width:150px;height:150px;margin:0 auto 30px;display:block"><use href="#cap"/></svg>
+      <h2>Enseignez en anglais,<br/><span class="accent">avec confiance.</span></h2>
+      <div class="cta">Inscription gratuite</div>
+      <p class="url">teachinenglish.solvaryncareerdz.com</p>
+    </div>
+  </section>
+
+  <div class="progress" id="progress"></div>
+</div>
+
+<script src="../frontend/node_modules/gsap/dist/gsap.min.js"></script>
+<script>
+  const DURATION = 45;
+  const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
+  const show = (id, at) => tl.set(id, { opacity: 1 }, at);
+  const hide = (id, at, d = 0.6) => tl.to(id, { opacity: 0, duration: d, ease: "power2.inOut" }, at);
+  const masks = (id, at) => tl.from(`${id} .mask > span`, { yPercent: 110, duration: 0.9, stagger: 0.15 }, at);
+  const kenburns = (sel, at, dur) => tl.fromTo(sel, { scale: 1.12 }, { scale: 1, duration: dur, ease: "none" }, at);
+
+  tl.to("#progress", { scaleX: 1, duration: DURATION, ease: "none" }, 0);
+
+  // 1. Logo (0 – 4,5 s)
+  show("#s1", 0);
+  tl.from("#s1 .cap", { y: -160, rotate: -25, opacity: 0, duration: 1.1, ease: "back.out(1.6)" }, 0.2);
+  masks("#s1", 0.7);
+  tl.from("#s1 .tag", { letterSpacing: "1.2em", opacity: 0, duration: 1.2 }, 1.4);
+  hide("#s1", 4);
+  tl.to("#cornerLogo", { opacity: 1, duration: 0.6 }, 4.4);
+
+  // 2. Défi (4,5 – 10 s)
+  tl.fromTo("#s2", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 4.4);
+  kenburns("#s2 .bg-photo", 4.4, 6);
+  tl.from("#s2 .kicker", { x: -40, opacity: 0, duration: 0.6 }, 4.8);
+  masks("#s2", 5.0);
+  tl.from("#s2 .chip", { y: 40, opacity: 0, duration: 0.5, stagger: 0.25 }, 6.4);
+  hide("#s2", 9.7);
+
+  // 3. Solution (10 – 14,5 s)
+  show("#s3", 10.1);
+  tl.from("#s3 .kicker", { opacity: 0, y: 20, duration: 0.5 }, 10.2);
+  masks("#s3", 10.4);
+  tl.from("#s3 p:not(.kicker)", { opacity: 0, y: 24, duration: 0.7 }, 11.6);
+  hide("#s3", 14.1);
+
+  // 4. Test de niveau (14,5 – 20 s)
+  show("#s4", 14.5);
+  tl.from("#s4 > div:first-child > *", { x: -60, opacity: 0, duration: 0.7, stagger: 0.15 }, 14.6);
+  tl.from("#s4 .cefr", { x: 80, opacity: 0, duration: 0.8 }, 14.8);
+  tl.from("#s4 .cefr-bar", { scaleY: 0, duration: 0.7, stagger: 0.12, ease: "back.out(1.4)" }, 15.3);
+  tl.from("#s4 .cefr-badge", { scale: 0.6, opacity: 0, duration: 0.6, ease: "back.out(2)" }, 16.8);
+  hide("#s4", 19.6);
+
+  // 5. Agents IA (20 – 26,5 s)
+  show("#s5", 20);
+  tl.from("#s5 .head > *", { y: 40, opacity: 0, duration: 0.6, stagger: 0.15 }, 20.1);
+  tl.from("#s5 .agent", { y: 80, scale: 0.9, opacity: 0, duration: 0.7, stagger: 0.18, ease: "back.out(1.4)" }, 20.6);
+  tl.to("#s5 .agent img", { scale: 1.08, duration: 5, ease: "none" }, 21);
+  hide("#s5", 26.1);
+
+  // 6. Terminologie (26,5 – 32 s)
+  show("#s6", 26.5);
+  tl.from("#s6 > div:first-child > *", { x: -60, opacity: 0, duration: 0.6, stagger: 0.12 }, 26.6);
+  const counters = { a: 0, b: 0 };
+  tl.to(counters, {
+    a: 160, b: 13, duration: 1.6, ease: "power2.out",
+    onUpdate: () => {
+      document.getElementById("n160").textContent = Math.round(counters.a);
+      document.getElementById("n13").textContent = Math.round(counters.b);
+    },
+  }, 27.1);
+  tl.from("#s6 .term", { x: 120, opacity: 0, duration: 0.6, stagger: 0.3 }, 27.2);
+  tl.from("#s6 .term .en", { opacity: 0, x: -20, duration: 0.4, stagger: 0.3 }, 27.6);
+  hide("#s6", 31.6);
+
+  // 7. Cours en ligne (32 – 37,5 s)
+  show("#s7", 32);
+  tl.from("#s7 .head > *", { y: 40, opacity: 0, duration: 0.6, stagger: 0.12 }, 32.1);
+  tl.from("#s7 .tile", { scale: 0.7, opacity: 0, duration: 0.6, stagger: 0.2, ease: "back.out(1.5)" }, 32.5);
+  tl.from("#s7 .live", { scale: 0, duration: 0.5, ease: "back.out(2)" }, 33.3);
+  tl.to("#s7 .live i", { opacity: 0.2, duration: 0.4, repeat: 7, yoyo: true, ease: "none" }, 33.6);
+  tl.to("#s7 .t1", { boxShadow: "0 0 0 8px rgba(159,192,240,.9)", duration: 0.4, repeat: 3, yoyo: true }, 34);
+  tl.from("#s7 .kinds span", { y: 30, opacity: 0, duration: 0.5, stagger: 0.2 }, 34.4);
+  hide("#s7", 37.1);
+
+  // 8. Université (37,5 – 41,5 s)
+  tl.fromTo("#s8", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 37.5);
+  kenburns("#s8 .bg-photo", 37.5, 4.5);
+  tl.from("#s8 .copy > *", { y: 50, opacity: 0, duration: 0.7, stagger: 0.18 }, 37.8);
+  tl.from("#s8 .team span", { scale: 0.8, opacity: 0, duration: 0.4, stagger: 0.12 }, 38.8);
+  hide("#s8", 41.3);
+  tl.to("#cornerLogo", { opacity: 0, duration: 0.4 }, 41.4);
+
+  // 9. Appel à l'action (41,5 – 45 s)
+  show("#s9", 41.7);
+  tl.from("#s9 .cap", { y: -80, opacity: 0, duration: 0.7, ease: "back.out(1.6)" }, 41.7);
+  tl.from("#s9 h2", { y: 50, opacity: 0, duration: 0.7 }, 41.9);
+  tl.from("#s9 .cta", { scale: 0.6, opacity: 0, duration: 0.6, ease: "back.out(2)" }, 42.5);
+  tl.from("#s9 .url", { opacity: 0, y: 20, duration: 0.6 }, 43);
+  tl.set({}, {}, DURATION);
+
+  window.TOTAL = DURATION;
+  window.seek = (t) => { tl.seek(t, false); };
+  tl.seek(0);
+  if (location.search.includes("play")) tl.play(0);
+</script>
+</body>
+</html>
