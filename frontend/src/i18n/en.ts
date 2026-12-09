@@ -1614,6 +1614,21 @@ export const EN: Record<string, string> = {
   "Mathématiques": "Mathematics",
   "Architecture / urbanisme": "Architecture / urban planning",
   "Université Larbi Ben M’hidi · Oum El Bouaghi": "Larbi Ben M’hidi University · Oum El Bouaghi",
+  "Le service des cours en ligne n’est pas encore disponible sur le serveur. Réessayez dans quelques minutes.": "The live classes service is not available on the server yet. Please try again in a few minutes.",
+  "Vous nous décrivez votre établissement et le nombre d’enseignants.": "Tell us about your institution and the number of teachers.",
+  "Nous vous envoyons un devis et une convention.": "We send you a quote and an agreement.",
+  "Après signature, l’espace de votre université est ouvert.": "Once signed, your university’s space is opened.",
+  "Vous envoyez cette demande.": "You send this request.",
+  "Nous vous envoyons par e-mail la facture et les coordonnées de paiement (virement).": "We email you the invoice and the payment details (bank transfer).",
+  "Dès réception du paiement, votre formule est activée sur votre compte.": "As soon as payment is received, your plan is activated on your account.",
+  "Demande envoyée": "Request sent",
+  "Souscrire": "Subscribe",
+  "Nom complet": "Full name",
+  "Envoyer la demande de devis": "Send the quote request",
+  "Envoyer ma demande": "Send my request",
+  "Paiement sur facture ou par virement ; aucune carte bancaire n’est demandée sur le site.": "Payment by invoice or bank transfer; no bank card is requested on the site.",
+  "Bonjour, nous souhaitons un devis pour … enseignants.": "Hello, we would like a quote for … teachers.",
+  "Bonjour, je souhaite souscrire à la formule": "Hello, I would like to subscribe to the plan",
 };
 
 /** Textes avec une partie variable : $1, $2… reprennent les parties capturées. */

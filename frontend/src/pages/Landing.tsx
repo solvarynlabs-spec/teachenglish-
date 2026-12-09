@@ -6,6 +6,7 @@ import { AGENT_THEMES } from "../data/agentThemes";
 import { LangSwitch } from "../components/LangSwitch";
 import { CAMPUS_SLIDES, SlideFoot, Slideshow, useTicker } from "../components/Slideshow";
 import { api } from "../lib/api";
+import { tr } from "../i18n";
 import { useApp } from "../state/AppContext";
 import { useAiProvider } from "./Privacy";
 import { KeychainStage, MotionLoader, MotionTicker, TimelineStatement } from "../landing/Showcase";
@@ -138,6 +139,129 @@ function useReveal<T extends HTMLElement>() {
   return ref;
 }
 
+/* Fenêtre de souscription : récapitulatif de la formule, étapes de paiement et demande, sans quitter les tarifs. */
+function PlanDialog({ plan, onClose }: { plan: Plan; onClose: () => void }) {
+  const { user } = useApp();
+  const [busy, setBusy] = useState(false);
+  const [state, setState] = useState<{ ok: boolean; text: string } | null>(null);
+  const university = plan.topic === "universite";
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [onClose]);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
+    setBusy(true);
+    setState(null);
+    try {
+      const res = await api.contact({ ...data, topic: plan.topic ?? "autre" });
+      setState({ ok: true, text: res.detail });
+    } catch (e) {
+      setState({ ok: false, text: e instanceof Error ? e.message : "Envoi impossible." });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const steps = university
+    ? ["Vous nous décrivez votre établissement et le nombre d’enseignants.", "Nous vous envoyons un devis et une convention.", "Après signature, l’espace de votre université est ouvert."]
+    : ["Vous envoyez cette demande.", "Nous vous envoyons par e-mail la facture et les coordonnées de paiement (virement).", "Dès réception du paiement, votre formule est activée sur votre compte."];
+
+  return (
+    <div className="plan-dialog-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="plan-dialog" role="dialog" aria-modal="true" aria-labelledby="plan-dialog-title">
+        <button type="button" className="plan-dialog-close" onClick={onClose} aria-label="Fermer">
+          <Icon name="x" className="icon" />
+        </button>
+        <aside className="plan-dialog-summary">
+          <span className="badge badge-accent">{plan.tag}</span>
+          <h2 id="plan-dialog-title">{plan.name}</h2>
+          <p className="plan-dialog-price">
+            {plan.price} {plan.unit && <small>{plan.unit}</small>}
+          </p>
+          <ul>
+            {plan.features.map((f) => (
+              <li key={f}>
+                <Icon name="check" className="icon icon-sm" /> {f}
+              </li>
+            ))}
+          </ul>
+          <ol className="plan-dialog-steps">
+            {steps.map((step, i) => (
+              <li key={step}>
+                <span>{i + 1}</span> {step}
+              </li>
+            ))}
+          </ol>
+        </aside>
+        {state?.ok ? (
+          <div className="plan-dialog-done" role="status">
+            <span className="plan-dialog-done-icon">
+              <Icon name="check" />
+            </span>
+            <h3>Demande envoyée</h3>
+            <p>{state.text}</p>
+            <button type="button" className="btn btn-primary" onClick={onClose}>
+              Fermer
+            </button>
+          </div>
+        ) : (
+          <form className="plan-dialog-form" onSubmit={submit}>
+            <h3>{university ? "Demander un devis" : "Souscrire"}</h3>
+            <label className="field">
+              Nom complet
+              <input className="input" name="name" required minLength={2} maxLength={120} autoComplete="name" defaultValue={user?.display_name ?? ""} />
+            </label>
+            <label className="field">
+              E-mail
+              <input className="input" name="email" type="email" required maxLength={254} autoComplete="email" defaultValue={user?.email ?? ""} />
+            </label>
+            <label className="field">
+              Établissement {!university && <small className="muted">(facultatif)</small>}
+              <input className="input" name="organization" maxLength={160} required={university} autoComplete="organization" />
+            </label>
+            <label className="field">
+              Message
+              <textarea
+                className="textarea"
+                name="message"
+                required
+                minLength={10}
+                maxLength={4000}
+                rows={3}
+                defaultValue={
+                  university
+                    ? tr("Bonjour, nous souhaitons un devis pour … enseignants.")
+                    : `${tr("Bonjour, je souhaite souscrire à la formule")} ${plan.name} (${plan.price} ${tr(plan.unit ?? "")}).`
+                }
+              />
+            </label>
+            {state && !state.ok && (
+              <p className="form-error" role="alert">
+                {state.text}
+              </p>
+            )}
+            <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
+              {busy ? "Envoi…" : university ? "Envoyer la demande de devis" : "Envoyer ma demande"}
+              <Icon name="send" className="icon icon-sm" />
+            </button>
+            <p className="muted small">Paiement sur facture ou par virement ; aucune carte bancaire n’est demandée sur le site.</p>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function ContactSection({ topic, setTopic }: { topic: string; setTopic: (t: string) => void }) {
   const [state, setState] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -263,6 +387,7 @@ export function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const slide = useTicker(CAMPUS_SLIDES.length, 7000);
   const [motionReady, setMotionReady] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [current, setCurrent] = useState("#top");
   useEffect(() => {
     const ids = NAV_LINKS.filter((l) => l.href.startsWith("#")).map((l) => l.href.slice(1));
@@ -309,7 +434,7 @@ export function LandingPage() {
       return;
     }
     setTopic(plan.topic ?? "autre");
-    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+    setSelectedPlan(plan);
   }
 
   return (
@@ -387,6 +512,7 @@ export function LandingPage() {
       </header>
 
       <MotionLoader ready={motionReady} />
+      {selectedPlan && <PlanDialog plan={selectedPlan} onClose={() => setSelectedPlan(null)} />}
       <main id="main">
         <section className="lp-hero" id="top">
           <Slideshow slides={CAMPUS_SLIDES} active={slide} />

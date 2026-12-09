@@ -513,7 +513,14 @@ export function LivePage() {
         setCanBroadcast(res.can_broadcast);
         setError("");
       },
-      (e: Error) => setError(e.message)
+      (e: Error) => {
+        setSessions([]);
+        setError(
+          /not found/i.test(e.message)
+            ? "Le service des cours en ligne n’est pas encore disponible sur le serveur. Réessayez dans quelques minutes."
+            : e.message
+        );
+      }
     );
   }, [user, when]);
 
