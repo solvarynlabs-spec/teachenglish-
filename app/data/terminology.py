@@ -29,6 +29,8 @@ TERMINOLOGY: dict[str, list[dict[str, str]]] = {
         {"fr": "synthèse", "en": "summary / synthesis", "definition_fr": "Reformulation condensée des points clés.", "definition_en": "A condensed restatement of the key points.", "example_en": "To summarise, three mechanisms are at play."},
         {"fr": "registre académique", "en": "academic register", "definition_fr": "Niveau de langue adapté à l’université et à la publication.", "definition_en": "The level of language suited to university teaching and publication.", "example_en": "Prefer a more academic register in your abstract."},
         {"fr": "débattre", "en": "to debate / discuss", "definition_fr": "Échanger des arguments de manière structurée.", "definition_en": "To exchange arguments in a structured way.", "example_en": "We will debate the implications in pairs."},
+        {"fr": "conférence plénière", "en": "keynote lecture", "definition_fr": "Conférence principale donnée par un invité de marque devant tous les participants.", "definition_en": "The main lecture given by a distinguished speaker to all participants.", "example_en": "Professor Ayadi will give the keynote lecture tomorrow morning."},
+        {"fr": "questionnaire / quiz", "en": "quiz", "definition_fr": "Courte série de questions pour vérifier les acquis.", "definition_en": "A short set of questions used to check what students have learned.", "example_en": "We will start with a five-minute quiz on last week's lecture."},
     ],
     "physique": [
         {"fr": "grandeur", "en": "physical quantity", "definition_fr": "Propriété mesurable d’un système physique.", "definition_en": "A measurable property of a physical system.", "example_en": "Force is a vector physical quantity."},
@@ -43,6 +45,8 @@ TERMINOLOGY: dict[str, list[dict[str, str]]] = {
         {"fr": "approximation", "en": "approximation", "definition_fr": "Simplification contrôlée d’un modèle.", "definition_en": "A controlled simplification of a model.", "example_en": "This approximation is valid at low Reynolds number."},
         {"fr": "incertitude", "en": "uncertainty", "definition_fr": "Marge d’erreur associée à une mesure.", "definition_en": "The margin of error associated with a measurement.", "example_en": "Report the measurement with its uncertainty."},
         {"fr": "spectre", "en": "spectrum", "definition_fr": "Distribution d’une grandeur selon une variable (énergie, fréquence…).", "definition_en": "The distribution of a quantity over a variable such as energy or frequency.", "example_en": "Analyse the emission spectrum."},
+        {"fr": "énergie cinétique", "en": "kinetic energy", "definition_fr": "Énergie que possède un corps du fait de son mouvement.", "definition_en": "The energy a body has because of its motion.", "example_en": "Kinetic energy is proportional to the square of the velocity."},
+        {"fr": "mécanique quantique", "en": "quantum mechanics", "definition_fr": "Théorie décrivant le comportement de la matière à l'échelle atomique.", "definition_en": "The theory that describes the behaviour of matter at the atomic scale.", "example_en": "Quantum mechanics explains the discrete energy levels of atoms."},
     ],
     "medecine": [
         {"fr": "diagnostic", "en": "diagnosis", "definition_fr": "Identification d’une pathologie à partir de signes et examens.", "definition_en": "Identifying a disease from signs, symptoms and tests.", "example_en": "An early diagnosis improves outcomes."},
@@ -57,6 +61,9 @@ TERMINOLOGY: dict[str, list[dict[str, str]]] = {
         {"fr": "rémission", "en": "remission", "definition_fr": "Atténuation ou disparition temporaire des signes.", "definition_en": "A temporary reduction or disappearance of signs of disease.", "example_en": "The patient is in remission."},
         {"fr": "vaccination", "en": "vaccination", "definition_fr": "Administration d’un vaccin pour immuniser.", "definition_en": "Giving a vaccine to produce immunity.", "example_en": "Vaccination reduces severe cases."},
         {"fr": "consentement éclairé", "en": "informed consent", "definition_fr": "Accord du patient après information claire.", "definition_en": "A patient's agreement given after clear information.", "example_en": "Informed consent is required before surgery."},
+        {"fr": "radiographie", "en": "X-ray", "definition_fr": "Image du corps obtenue grâce aux rayons X.", "definition_en": "An image of the inside of the body produced with X-rays.", "example_en": "The X-ray shows a fracture of the left wrist."},
+        {"fr": "insuffisance rénale", "en": "kidney failure", "definition_fr": "Incapacité des reins à filtrer correctement le sang.", "definition_en": "The inability of the kidneys to filter the blood properly.", "example_en": "Chronic kidney failure may require dialysis."},
+        {"fr": "quarantaine", "en": "quarantine", "definition_fr": "Isolement temporaire de personnes exposées à une maladie contagieuse.", "definition_en": "The temporary isolation of people exposed to a contagious disease.", "example_en": "Travellers were placed in quarantine for fourteen days."},
     ],
     "genie": [
         {"fr": "cahier des charges", "en": "specifications / requirements document", "definition_fr": "Document décrivant besoins et contraintes.", "definition_en": "A document describing needs and constraints.", "example_en": "Update the technical specifications."},
@@ -85,6 +92,8 @@ TERMINOLOGY: dict[str, list[dict[str, str]]] = {
         {"fr": "avantage comparatif", "en": "comparative advantage", "definition_fr": "Spécialisation selon le moindre coût relatif.", "definition_en": "Specialising where one's relative cost is lowest.", "example_en": "Trade follows comparative advantage."},
         {"fr": "marge", "en": "margin", "definition_fr": "Écart entre coût et prix / résultat relatif.", "definition_en": "The difference between cost and price; a relative result.", "example_en": "The profit margin improved."},
         {"fr": "investissement", "en": "investment", "definition_fr": "Affectation de ressources en vue d’un rendement futur.", "definition_en": "Allocating resources in expectation of a future return.", "example_en": "Public investment supports growth."},
+        {"fr": "indicateur clé de performance", "en": "key performance indicator (KPI)", "definition_fr": "Mesure chiffrée qui suit l'atteinte d'un objectif.", "definition_en": "A measurable value that tracks progress towards a goal.", "example_en": "Customer retention is our main key performance indicator."},
+        {"fr": "jeu à somme nulle", "en": "zero-sum game", "definition_fr": "Situation où le gain de l'un équivaut exactement à la perte de l'autre.", "definition_en": "A situation in which one party's gain equals the other party's loss.", "example_en": "International trade is not a zero-sum game."},
     ],
     "biologie": [
         {"fr": "cellule", "en": "cell", "definition_fr": "Unité structurale et fonctionnelle du vivant.", "definition_en": "The basic structural and functional unit of living things.", "example_en": "The cell membrane regulates transport."},
@@ -99,6 +108,8 @@ TERMINOLOGY: dict[str, list[dict[str, str]]] = {
         {"fr": "phénotype", "en": "phenotype", "definition_fr": "Traits observables d’un organisme.", "definition_en": "The observable traits of an organism.", "example_en": "The phenotype depends on genotype and environment."},
         {"fr": "sélection naturelle", "en": "natural selection", "definition_fr": "Différentiel de survie et de reproduction lié aux traits.", "definition_en": "Differential survival and reproduction linked to traits.", "example_en": "Natural selection favours advantageous traits."},
         {"fr": "voie de signalisation", "en": "signalling pathway", "definition_fr": "Cascade moléculaire transmettant un signal cellulaire.", "definition_en": "A molecular cascade that transmits a signal within a cell.", "example_en": "Inhibit this signalling pathway in the assay."},
+        {"fr": "zygote", "en": "zygote", "definition_fr": "Cellule issue de la fusion de deux gamètes.", "definition_en": "The cell formed by the fusion of two gametes.", "example_en": "The zygote divides to form an embryo."},
+        {"fr": "xénobiotique", "en": "xenobiotic", "definition_fr": "Substance étrangère à l'organisme (médicament, polluant…).", "definition_en": "A substance foreign to the organism, such as a drug or pollutant.", "example_en": "The liver metabolises most xenobiotics."},
     ],
     "informatique": [
         {"fr": "algorithme", "en": "algorithm", "definition_fr": "Suite d’instructions pour résoudre un problème.", "definition_en": "A sequence of instructions that solves a problem.", "example_en": "Explain the sorting algorithm step by step."},
@@ -113,6 +124,9 @@ TERMINOLOGY: dict[str, list[dict[str, str]]] = {
         {"fr": "authentification", "en": "authentication", "definition_fr": "Vérification de l’identité d’un utilisateur.", "definition_en": "Verifying a user's identity.", "example_en": "Enable two-factor authentication."},
         {"fr": "chiffrement", "en": "encryption", "definition_fr": "Transformation de données pour les rendre illisibles sans clé.", "definition_en": "Transforming data so it cannot be read without a key.", "example_en": "Encryption protects sensitive data."},
         {"fr": "complexité", "en": "complexity", "definition_fr": "Mesure des ressources nécessaires à un algorithme.", "definition_en": "A measure of the resources an algorithm needs.", "example_en": "Discuss the time complexity of the algorithm."},
+        {"fr": "noyau (du système)", "en": "kernel", "definition_fr": "Partie centrale d'un système d'exploitation qui gère les ressources.", "definition_en": "The core of an operating system that manages hardware resources.", "example_en": "The Linux kernel schedules processes and manages memory."},
+        {"fr": "file d'attente", "en": "queue", "definition_fr": "Structure de données où le premier élément entré est le premier sorti.", "definition_en": "A data structure in which the first item added is the first removed.", "example_en": "Incoming requests are stored in a queue."},
+        {"fr": "XML", "en": "XML (Extensible Markup Language)", "definition_fr": "Langage de balisage pour structurer et échanger des données.", "definition_en": "A markup language used to structure and exchange data.", "example_en": "The configuration is stored in an XML file."},
     ],
     "nlp": [
         {"fr": "traitement automatique du langage", "en": "natural language processing (NLP)", "definition_fr": "Méthodes pour analyser et générer le langage humain.", "definition_en": "Methods for analysing and generating human language.", "example_en": "NLP powers terminology extraction from corpora."},
@@ -145,6 +159,7 @@ TERMINOLOGY: dict[str, list[dict[str, str]]] = {
         {"fr": "preuve", "en": "evidence / proof", "definition_fr": "Élément permettant d’établir un fait en justice.", "definition_en": "Material used to establish a fact before a court.", "example_en": "The burden of proof lies with the claimant."},
         {"fr": "législation", "en": "legislation", "definition_fr": "Ensemble des lois adoptées par le législateur.", "definition_en": "The body of laws passed by the legislature.", "example_en": "New legislation regulates personal data."},
         {"fr": "arrêt", "en": "judgment / ruling", "definition_fr": "Décision rendue par une juridiction supérieure.", "definition_en": "A decision delivered by a higher court.", "example_en": "The ruling was published in the official bulletin."},
+        {"fr": "quorum", "en": "quorum", "definition_fr": "Nombre minimal de membres requis pour qu'une décision soit valable.", "definition_en": "The minimum number of members required for a decision to be valid.", "example_en": "The board cannot vote without a quorum."},
     ],
     "chimie": [
         {"fr": "réactif", "en": "reagent / reactant", "definition_fr": "Substance consommée au cours d’une réaction.", "definition_en": "A substance consumed during a reaction.", "example_en": "Add the reagent dropwise while stirring."},
@@ -159,6 +174,7 @@ TERMINOLOGY: dict[str, list[dict[str, str]]] = {
         {"fr": "rendement", "en": "yield", "definition_fr": "Rapport entre quantité obtenue et quantité théorique.", "definition_en": "The ratio of the amount obtained to the theoretical amount.", "example_en": "The reaction gave a yield of 82%."},
         {"fr": "chromatographie", "en": "chromatography", "definition_fr": "Technique de séparation des constituants d’un mélange.", "definition_en": "A technique for separating the components of a mixture.", "example_en": "Thin-layer chromatography confirmed the purity."},
         {"fr": "isomère", "en": "isomer", "definition_fr": "Molécule de même formule brute mais de structure différente.", "definition_en": "A molecule with the same formula but a different structure.", "example_en": "These two isomers have different boiling points."},
+        {"fr": "zinc", "en": "zinc", "definition_fr": "Élément chimique métallique (Zn) utilisé notamment contre la corrosion.", "definition_en": "A metallic chemical element (Zn), widely used to prevent corrosion.", "example_en": "Zinc is used to galvanise steel."},
     ],
     "mathematiques": [
         {"fr": "théorème", "en": "theorem", "definition_fr": "Énoncé démontré à partir d’axiomes et de résultats antérieurs.", "definition_en": "A statement proved from axioms and earlier results.", "example_en": "We now state the main theorem of this chapter."},
@@ -173,6 +189,8 @@ TERMINOLOGY: dict[str, list[dict[str, str]]] = {
         {"fr": "suite", "en": "sequence", "definition_fr": "Liste ordonnée de nombres indexée par les entiers.", "definition_en": "An ordered list of numbers indexed by integers.", "example_en": "The sequence converges to zero."},
         {"fr": "probabilité", "en": "probability", "definition_fr": "Mesure de la vraisemblance d’un événement.", "definition_en": "A measure of how likely an event is.", "example_en": "The probability of drawing a red ball is one third."},
         {"fr": "contre-exemple", "en": "counterexample", "definition_fr": "Cas particulier montrant qu’un énoncé est faux.", "definition_en": "A specific case showing that a statement is false.", "example_en": "A single counterexample is enough to disprove the claim."},
+        {"fr": "axe des abscisses", "en": "x-axis", "definition_fr": "Axe horizontal d'un repère.", "definition_en": "The horizontal axis of a coordinate system.", "example_en": "Plot time on the x-axis."},
+        {"fr": "zéro (d'une fonction)", "en": "zero (of a function)", "definition_fr": "Valeur de la variable qui annule la fonction.", "definition_en": "A value of the variable at which the function equals zero.", "example_en": "Find the zeros of the polynomial."},
     ],
     "architecture": [
         {"fr": "plan", "en": "floor plan", "definition_fr": "Représentation horizontale d’un niveau du bâtiment.", "definition_en": "A horizontal drawing of one level of a building.", "example_en": "The floor plan shows the circulation between rooms."},
@@ -187,6 +205,7 @@ TERMINOLOGY: dict[str, list[dict[str, str]]] = {
         {"fr": "développement durable", "en": "sustainable design", "definition_fr": "Conception qui limite l’impact environnemental.", "definition_en": "Design that limits environmental impact.", "example_en": "Sustainable design favours local materials."},
         {"fr": "patrimoine", "en": "heritage", "definition_fr": "Bâtiments et ensembles à protéger et transmettre.", "definition_en": "Buildings and sites to be protected and passed on.", "example_en": "The Casbah of Algiers is a World Heritage site."},
         {"fr": "critique de projet", "en": "design review / crit", "definition_fr": "Présentation d’un projet devant un jury.", "definition_en": "Presenting a project to a panel for feedback.", "example_en": "Prepare three boards for Friday's crit."},
+        {"fr": "zonage", "en": "zoning", "definition_fr": "Division d'un territoire en zones aux usages réglementés.", "definition_en": "Dividing land into areas with regulated uses.", "example_en": "Zoning rules limit building height in the old town."},
     ],
     "recherche": [
         {"fr": "résumé", "en": "abstract", "definition_fr": "Synthèse courte d’un article scientifique.", "definition_en": "A short summary of a research paper.", "example_en": "Keep the abstract under 250 words."},
@@ -201,6 +220,8 @@ TERMINOLOGY: dict[str, list[dict[str, str]]] = {
         {"fr": "directeur de thèse", "en": "thesis supervisor / advisor", "definition_fr": "Enseignant qui encadre un doctorant.", "definition_en": "The academic who supervises a doctoral student.", "example_en": "Discuss the chapter plan with your supervisor."},
         {"fr": "plagiat", "en": "plagiarism", "definition_fr": "Reprise du travail d’autrui sans le citer.", "definition_en": "Using someone else's work without crediting them.", "example_en": "All submissions are checked for plagiarism."},
         {"fr": "communication", "en": "conference paper / talk", "definition_fr": "Présentation de travaux lors d’un colloque.", "definition_en": "A presentation of research at a conference.", "example_en": "I am giving a talk at the conference in Oran."},
+        {"fr": "recherche qualitative", "en": "qualitative research", "definition_fr": "Approche qui étudie les phénomènes par l'analyse d'entretiens, d'observations ou de discours.", "definition_en": "Research that studies phenomena through interviews, observation or discourse analysis.", "example_en": "We used qualitative research to explore teachers' attitudes."},
+        {"fr": "mot-clé", "en": "keyword", "definition_fr": "Terme qui résume le sujet d'un article et facilite son indexation.", "definition_en": "A term that summarises a paper's topic and helps index it.", "example_en": "List four to six keywords after the abstract."},
     ],
 }
 
