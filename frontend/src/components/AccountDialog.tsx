@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
-import type { Progress, Usage } from "../types";
-import { Icon } from "./Icon";
+import type { Progress, SignupRole, Usage } from "../types";
+import { Icon, type IconName } from "./Icon";
 import { locale } from "../i18n";
 
 type Tab = "login" | "register" | "forgot";
@@ -292,7 +292,39 @@ function GoogleLogo() {
 }
 
 /** « Continuer avec Google » : affiché seulement si la connexion Google est configurée sur le serveur. */
-function GoogleButton({ register }: { register: boolean }) {
+/** Rôle choisi avant de se connecter avec Google ou par e-mail. */
+const SIGNUP_ROLES: { id: SignupRole; label: string; text: string; icon: IconName }[] = [
+  { id: "etudiant", label: "Étudiant", text: "Cours, test de niveau, outils IA", icon: "grad" },
+  { id: "professeur", label: "Professeur", text: "En plus : cours en ligne ouverts à tous", icon: "presentation" },
+  { id: "administrateur", label: "Administrateur", text: "Validé par un administrateur", icon: "shield" },
+];
+
+function RolePicker({ value, onChange }: { value: SignupRole; onChange: (role: SignupRole) => void }) {
+  return (
+    <fieldset className="role-picker">
+      <legend>Vous êtes…</legend>
+      <div>
+        {SIGNUP_ROLES.map((r) => (
+          <button key={r.id} type="button" aria-pressed={value === r.id} onClick={() => onChange(r.id)}>
+            <span className="role-picker-icon">
+              <Icon name={r.icon} />
+            </span>
+            <strong>{r.label}</strong>
+            <small>{r.text}</small>
+          </button>
+        ))}
+      </div>
+      {value === "administrateur" && (
+        <p className="account-note">
+          Votre compte est créé tout de suite ; les droits d’administration sont activés quand un administrateur de la
+          plateforme accepte votre demande.
+        </p>
+      )}
+    </fieldset>
+  );
+}
+
+function GoogleButton({ register, role }: { register: boolean; role: SignupRole }) {
   const location = useLocation();
   const [enabled, setEnabled] = useState(false);
   useEffect(() => {
@@ -303,7 +335,7 @@ function GoogleButton({ register }: { register: boolean }) {
   const next = stay ? location.pathname + location.search : "/tableau-de-bord";
   return (
     <div className="google-signin">
-      <a className="btn google-btn" href={`/api/auth/google/start?next=${encodeURIComponent(next)}`}>
+      <a className="btn google-btn" href={`/api/auth/google/start?next=${encodeURIComponent(next)}&role=${role}`}>
         <GoogleLogo /> Continuer avec Google
       </a>
       {register && (
@@ -337,6 +369,7 @@ function GuestPanel({ onError }: { onError: (message: string) => void }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [tab, setTab] = useState<Tab>(accountTab);
+  const [role, setRole] = useState<SignupRole>("etudiant");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
 
@@ -361,7 +394,7 @@ function GuestPanel({ onError }: { onError: (message: string) => void }) {
         return;
       }
       if (tab === "login") await signIn(email, password);
-      else await signUp(email, password, String(data.get("display_name") || ""));
+      else await signUp(email, password, String(data.get("display_name") || ""), role);
       form.reset();
       setAccountOpen(false);
       // Sur une page de l'application (invitation, université, admin…), on y reste ; sinon, tableau de bord.
@@ -391,7 +424,8 @@ function GuestPanel({ onError }: { onError: (message: string) => void }) {
         </div>
       )}
 
-      {tab !== "forgot" && <GoogleButton register={tab === "register"} />}
+      {tab === "register" && <RolePicker value={role} onChange={setRole} />}
+      {tab !== "forgot" && <GoogleButton register={tab === "register"} role={role} />}
       <form className="form account-form" onSubmit={submit} key={tab}>
         {tab === "register" && (
           <label className="field">

@@ -79,6 +79,7 @@ def list_users(q: str = "", page: int = 1, _: User = Depends(require_platform_ad
             "is_admin": u.is_admin,
             "role": u.role,
             "status": u.status,
+            "requested_role": u.requested_role,
             "email_verified": u.email_verified_at is not None,
             "organization": u.membership.organization.name if u.membership else None,
             "created_at": u.created_at,
@@ -111,6 +112,7 @@ def update_user(
     if role is not None and role != target.role:
         audit(db, admin, "user.role", "user", target.id, before=target.role, after=role)
         set_role(target, role)
+        target.requested_role = None
     if payload.status is not None and payload.status != target.status:
         audit(db, admin, "user.status", "user", target.id, before=target.status, after=payload.status)
         if payload.status == "suspended":
@@ -118,6 +120,34 @@ def update_user(
         else:
             reactivate(target)
     return {"id": target.id, "plan": target.plan, "is_admin": target.is_admin, "role": target.role, "status": target.status}
+
+
+class RoleDecision(BaseModel):
+    accept: bool
+
+
+@router.post("/users/{user_id}/role-request")
+def decide_role_request(
+    user_id: int, payload: RoleDecision, admin: User = Depends(require_platform_admin), db: Session = Depends(get_db, scope="function")
+):
+    """Accepte ou refuse le rôle demandé à l'inscription (ex. administrateur)."""
+    from app.services.notifications import notify
+
+    target = db.get(User, user_id)
+    if target is None or not target.requested_role:
+        raise HTTPException(status_code=404, detail="Aucune demande de rôle pour ce compte.")
+    requested = target.requested_role
+    target.requested_role = None
+    if payload.accept:
+        audit(db, admin, "user.role", "user", target.id, before=target.role, after=requested, via="request")
+        set_role(target, requested)
+        notify(db, target, "announcement", "Votre demande de rôle est acceptée",
+               "Vous êtes maintenant administrateur de la plateforme.", "/admin", dedup=f"role-ok:{target.id}:{requested}")
+    else:
+        audit(db, admin, "user.role_request_refused", "user", target.id, requested=requested)
+        notify(db, target, "announcement", "Votre demande de rôle n’a pas été acceptée",
+               "Contactez l’administration pour en savoir plus.", "", dedup=f"role-no:{target.id}:{requested}")
+    return {"id": target.id, "role": target.role, "requested_role": target.requested_role}
 
 
 @router.get("/audit")

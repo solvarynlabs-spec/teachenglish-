@@ -28,10 +28,11 @@ def session_payload(**overrides):
     return payload
 
 
-def test_learners_cannot_schedule(client):
+def test_learners_cannot_open_sessions_to_everyone(client):
     register(client)
-    assert client.post("/api/live-sessions", json=session_payload()).status_code == 403
-    assert client.get("/api/live-sessions").json() == {"sessions": [], "can_host": False}
+    refused = client.post("/api/live-sessions", json=session_payload())  # scope « platform »
+    assert refused.status_code == 403
+    assert client.get("/api/live-sessions").json() == {"sessions": [], "can_host": True, "can_broadcast": False}
 
 
 def test_guests_must_sign_in(client):
@@ -55,7 +56,7 @@ def test_platform_session_lifecycle(client, other_client):
 
     # A learner sees it, but the link only near the start
     listed = other_client.get("/api/live-sessions").json()
-    assert listed["can_host"] is False
+    assert listed["can_broadcast"] is False
     seen = listed["sessions"][0]
     assert seen["title"] == "Signposting en amphi" and seen["meeting_url"] is None and seen["can_edit"] is False
 
@@ -140,7 +141,9 @@ def test_instant_meeting_with_chosen_people(client, other_client):
     # The admin finds people by name or e-mail
     found = client.get("/api/live-sessions/people", params={"q": "hadd"}).json()
     assert found["scope"] == "platform" and [p["email"] for p in found["people"]] == ["doc@univ.dz"]
-    assert other_client.get("/api/live-sessions/people").status_code == 403  # learners cannot invite
+    # A learner without an institution can only find someone by their exact e-mail address
+    assert other_client.get("/api/live-sessions/people", params={"q": "prof"}).json() == {"people": [], "scope": "email"}
+    assert other_client.get("/api/live-sessions/people", params={"q": "PROF@univ.dz"}).json()["people"][0]["name"] == "Dr. Benali"
 
     assert client.post("/api/live-sessions", json=session_payload(scope="invited", invitees=[])).status_code == 422
     meeting = client.post(
@@ -244,3 +247,25 @@ def test_room_opens_15_minutes_before_for_participants(client, other_client):
     external = client.post("/api/live-sessions", json=session_payload()).json()  # has a Meet link
     assert client.post(f"/api/live-sessions/{external['id']}/room/join").status_code == 409
     ROOMS.reset()
+
+
+
+def test_learner_starts_a_call_by_email(client, other_client):
+    register(client, email="prof@univ.dz", display_name="Dr. Benali")
+    register(other_client, email="doc@univ.dz", display_name="Mme Haddad")
+    created = other_client.post(
+        "/api/live-sessions",
+        json={"title": "Révision", "scope": "invited", "invite_emails": ["Prof@univ.dz"], "instant": True, "starts_at": at(0)},
+    )
+    assert created.status_code == 201 and created.json()["invitees"] == ["Dr. Benali"]
+    assert [s["title"] for s in client.get("/api/live-sessions").json()["sessions"]] == ["Révision"]
+    unknown = other_client.post(
+        "/api/live-sessions",
+        json={"title": "X", "scope": "invited", "invite_emails": ["personne@nulle.part"], "instant": True, "starts_at": at(0)},
+    )
+    assert unknown.status_code == 422
+    # Guessing account numbers does not work outside one's institution
+    guessed = other_client.post(
+        "/api/live-sessions", json={"title": "X", "scope": "invited", "invitees": [1], "instant": True, "starts_at": at(0)}
+    )
+    assert guessed.status_code == 422

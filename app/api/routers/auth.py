@@ -36,7 +36,7 @@ from app.services.auth import (
     set_password,
 )
 from app.services import google_auth
-from app.services.roles import audit, is_active
+from app.services.roles import SIGNUP_ROLES, apply_signup_role, audit, is_active
 from app.services.email import reset_email, send_email, verification_email
 
 router = APIRouter(prefix="/api/auth")
@@ -89,6 +89,7 @@ def register(
     except EmailAlreadyUsed:
         raise HTTPException(status_code=409, detail="Un compte existe déjà avec cette adresse e-mail.")
     user.terms_accepted_at = datetime.now(timezone.utc)
+    apply_signup_role(db, user, payload.signup_role)
     _set_session_cookie(response, create_session(db, user))
     _queue_verification(db, user, background)
     return user_out(user)
@@ -134,14 +135,16 @@ def providers():
 
 
 @router.get("/google/start")
-def google_start(next: str | None = None):
+def google_start(next: str | None = None, role: str | None = None):
     if not google_auth.is_configured():
         raise HTTPException(status_code=404, detail="La connexion avec Google n’est pas activée.")
     state = google_auth.new_state()
     response = RedirectResponse(google_auth.authorization_url(state), status_code=302)
     response.set_cookie(
         google_auth.STATE_COOKIE,
-        urllib.parse.urlencode({"state": state, "next": google_auth.safe_next(next)}),
+        urllib.parse.urlencode(
+            {"state": state, "next": google_auth.safe_next(next), "role": role if role in SIGNUP_ROLES else "etudiant"}
+        ),
         max_age=600,
         httponly=True,
         secure=get_settings().cookie_secure,
@@ -182,6 +185,7 @@ def google_callback(
         return _google_failure("suspendu")
     if created:
         audit(db, user, "user.register_google", "user", user.id)
+        apply_signup_role(db, user, expected.get("role"))
     response = RedirectResponse(google_auth.safe_next(expected.get("next")), status_code=302)
     _set_session_cookie(response, create_session(db, user))
     response.delete_cookie(google_auth.STATE_COOKIE, path="/api/auth/google")

@@ -22,10 +22,18 @@ function dateParts(iso: string) {
 
 /* ---------- Choix des personnes invitées ---------- */
 
-function PeoplePicker({ selected, onChange }: { selected: LivePerson[]; onChange: (people: LivePerson[]) => void }) {
+function PeoplePicker({
+  selected,
+  onChange,
+  onScope,
+}: {
+  selected: LivePerson[];
+  onChange: (people: LivePerson[]) => void;
+  onScope?: (scope: "platform" | "organization" | "email") => void;
+}) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<LivePerson[] | null>(null);
-  const [scope, setScope] = useState<"platform" | "organization" | "none">("organization");
+  const [scope, setScope] = useState<"platform" | "organization" | "email">("organization");
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -33,6 +41,7 @@ function PeoplePicker({ selected, onChange }: { selected: LivePerson[]; onChange
         (res) => {
           setResults(res.people);
           setScope(res.scope);
+          onScope?.(res.scope);
         },
         () => setResults([])
       );
@@ -69,16 +78,26 @@ function PeoplePicker({ selected, onChange }: { selected: LivePerson[]; onChange
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={scope === "platform" ? "Nom ou e-mail d’un utilisateur…" : "Nom ou e-mail d’un membre de votre établissement…"}
+          placeholder={
+            scope === "platform"
+              ? "Nom ou e-mail d’un utilisateur…"
+              : scope === "email"
+                ? "Adresse e-mail exacte de la personne…"
+                : "Nom ou e-mail d’un membre de votre établissement…"
+          }
           autoComplete="off"
         />
       </label>
-      {scope === "none" ? (
-        <p className="muted small">Rejoignez un établissement pour inviter ses membres.</p>
+      {scope === "email" && !query.includes("@") ? (
+        <p className="muted small">Tapez l’adresse e-mail complète d’une personne inscrite sur TeachInEnglish.</p>
       ) : results === null ? (
         <p className="muted small">Chargement…</p>
       ) : results.length === 0 ? (
-        <p className="muted small">Aucune personne trouvée.</p>
+        <p className="muted small">
+          {query.includes("@")
+            ? "Aucun compte TeachInEnglish avec cette adresse : la personne doit d’abord créer son compte (bouton « S’inscrire »)."
+            : "Aucune personne trouvée."}
+        </p>
       ) : (
         <ul className="people-results">
           {results.map((person) => (
@@ -105,11 +124,22 @@ function PeoplePicker({ selected, onChange }: { selected: LivePerson[]; onChange
 
 type Mode = "instant" | "planned";
 
-export function ScheduleForm({ mode, onCreated, onCancel }: { mode: Mode; onCreated: (s: LiveSession) => void; onCancel: () => void }) {
+export function ScheduleForm({
+  mode,
+  canBroadcast = false,
+  onCreated,
+  onCancel,
+}: {
+  mode: Mode;
+  canBroadcast?: boolean;
+  onCreated: (s: LiveSession) => void;
+  onCancel: () => void;
+}) {
   const { user } = useApp();
   const coordinator = user?.role === "coordinator";
+  const [byEmail, setByEmail] = useState(false);
   const instant = mode === "instant";
-  const [audience, setAudience] = useState<LiveAudience>(instant ? "invited" : coordinator ? "organization" : "platform");
+  const [audience, setAudience] = useState<LiveAudience>(instant || !canBroadcast ? "invited" : coordinator ? "organization" : "platform");
   const [people, setPeople] = useState<LivePerson[]>([]);
   const [ownLink, setOwnLink] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -131,7 +161,8 @@ export function ScheduleForm({ mode, onCreated, onCancel }: { mode: Mode; onCrea
       meeting_url: ownLink ? String(data.get("meeting_url") || "") : "",
       level: String(data.get("level") || ""),
       scope: audience,
-      invitees: audience === "invited" ? people.map((p) => p.id) : [],
+      invitees: audience === "invited" && !byEmail ? people.map((p) => p.id) : [],
+      invite_emails: audience === "invited" && byEmail ? people.map((p) => p.email) : [],
       instant,
     };
     setBusy(true);
@@ -146,7 +177,7 @@ export function ScheduleForm({ mode, onCreated, onCancel }: { mode: Mode; onCrea
   }
 
   const audiences: { id: LiveAudience; label: string; icon: IconName }[] = [
-    ...(coordinator ? [] : [{ id: "platform" as LiveAudience, label: "Tout le monde", icon: "globe" as IconName }]),
+    ...(coordinator || !canBroadcast ? [] : [{ id: "platform" as LiveAudience, label: "Tout le monde", icon: "globe" as IconName }]),
     { id: "organization", label: "Mon établissement", icon: "building" },
     { id: "invited", label: "Personnes choisies", icon: "users" },
   ];
@@ -189,7 +220,7 @@ export function ScheduleForm({ mode, onCreated, onCancel }: { mode: Mode; onCrea
             </button>
           ))}
         </div>
-        {audience === "invited" && <PeoplePicker selected={people} onChange={setPeople} />}
+        {audience === "invited" && <PeoplePicker selected={people} onChange={setPeople} onScope={(scope) => setByEmail(scope === "email")} />}
         {audience === "organization" && <p className="muted small">Tous les membres de votre établissement sont prévenus.</p>}
         {audience === "platform" && <p className="muted small">Visible par tous les comptes de la plateforme.</p>}
       </fieldset>
@@ -421,6 +452,7 @@ export function LivePage() {
   const [when, setWhen] = useState<"upcoming" | "past">("upcoming");
   const [sessions, setSessions] = useState<LiveSession[] | null>(null);
   const [canHost, setCanHost] = useState(false);
+  const [canBroadcast, setCanBroadcast] = useState(false);
   const [creating, setCreating] = useState<Mode | null>(null);
   const navigate = useNavigate();
   const [error, setError] = useState("");
@@ -432,6 +464,7 @@ export function LivePage() {
       (res) => {
         setSessions(res.sessions);
         setCanHost(res.can_host);
+        setCanBroadcast(res.can_broadcast);
         setError("");
       },
       (e: Error) => setError(e.message)
@@ -486,6 +519,7 @@ export function LivePage() {
             <ScheduleForm
               key={creating}
               mode={creating}
+              canBroadcast={canBroadcast}
               onCancel={() => setCreating(null)}
               onCreated={(session) => {
                 setCreating(null);
@@ -497,16 +531,6 @@ export function LivePage() {
                 setSessions((list) => [...(list ?? []), session].sort((a, b) => a.starts_at.localeCompare(b.starts_at)));
               }}
             />
-          )}
-          {!canHost && (
-            <p className="notice live-hosting-note">
-              <Icon name="shield" className="icon icon-sm" />
-              <span>
-                {
-                  "Le bouton « Planifier une séance » apparaît ici pour les administrateurs, formateurs et coordinateurs. Votre compte est un compte apprenant : demandez le rôle Formateur à l’administration (Administration › Comptes) pour créer des séances."
-                }
-              </span>
-            </p>
           )}
           <div className="filter-tabs" role="tablist" aria-label="Séances">
             {(

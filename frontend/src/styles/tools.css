@@ -2845,3 +2845,149 @@ span.mk-only-wide {
     display: none;
   }
 }
+
+/* Choix du rôle à l’inscription */
+.role-picker {
+  display: grid;
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.role-picker legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.role-picker > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+.role-picker button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: var(--sp-3) var(--sp-2);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s var(--ease);
+}
+
+.role-picker button:hover {
+  border-color: var(--primary-100);
+  transform: translateY(-2px);
+}
+
+.role-picker button[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary-50);
+}
+
+.role-picker-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--primary-50);
+  color: var(--primary);
+}
+
+.role-picker button[aria-pressed="true"] .role-picker-icon {
+  background: var(--primary);
+  color: #fff;
+}
+
+.role-picker strong {
+  font-size: var(--fs-sm);
+}
+
+.role-picker small {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+@media (max-width: 420px) {
+  .role-picker > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .role-picker button {
+    grid-template-columns: auto 1fr;
+    justify-items: start;
+    text-align: left;
+  }
+
+  .role-picker small {
+    grid-column: 2;
+  }
+}
+
+/* Administration : demandes de rôle */
+.role-requests {
+  display: grid;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
+  padding: var(--sp-4);
+  border: 1px solid #f5c26b;
+  border-radius: var(--radius-md);
+  background: var(--warning-soft);
+}
+
+.role-requests h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--fs-md);
+}
+
+.role-requests ul {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.role-requests li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.role-requests li > span:first-child {
+  display: grid;
+}
+
+.role-requests-actions {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+/* Salle : colonne souple, vidéos au centre, commandes en bas sans étirement */
+.room:not(.room-lobby) {
+  display: flex;
+  flex-direction: column;
+}
+
+.room:not(.room-lobby) .room-grid {
+  flex: 1;
+}
+
+.room-controls {
+  align-items: center;
+  margin-top: auto;
+}

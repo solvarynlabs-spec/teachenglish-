@@ -184,6 +184,41 @@ export function AdminPage() {
             <span className="sr-only">Rechercher un compte</span>
             <input className="input" type="search" placeholder="Rechercher par e-mail ou nom…" value={query} onChange={(e) => setQuery(e.target.value)} />
           </label>
+          {users.some((u) => u.requested_role) && (
+            <section className="role-requests" aria-label="Demandes de rôle">
+              <h2>
+                <Icon name="shield" className="icon icon-sm" /> Demandes de rôle administrateur
+              </h2>
+              <ul>
+                {users
+                  .filter((u) => u.requested_role)
+                  .map((u) => (
+                    <li key={u.id}>
+                      <span>
+                        <strong>{u.display_name || u.email}</strong>
+                        <small className="muted">{u.email}</small>
+                      </span>
+                      <span className="role-requests-actions">
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          onClick={() => act(() => api.adminDecideRoleRequest(u.id, true), () => loadUsers(query))}
+                        >
+                          <Icon name="check" className="icon icon-sm" /> Accepter
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          onClick={() => act(() => api.adminDecideRoleRequest(u.id, false), () => loadUsers(query))}
+                        >
+                          <Icon name="x" className="icon icon-sm" /> Refuser
+                        </button>
+                      </span>
+                    </li>
+                  ))}
+              </ul>
+            </section>
+          )}
           <div className="table-wrap">
             <table className="table">
               <thead>
@@ -204,6 +239,7 @@ export function AdminPage() {
                       <small className="muted">
                         {u.email} {u.email_verified ? "" : "· non confirmé"}
                       </small>
+                      {u.requested_role && <span className="badge badge-warning">Demande : administrateur</span>}
                     </td>
                     <td>
                       <select

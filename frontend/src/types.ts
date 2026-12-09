@@ -106,6 +106,7 @@ export type AdminUser = {
   email_verified: boolean;
   organization: string | null;
   created_at: string;
+  requested_role?: string | null;
 };
 
 export type AdminOrganization = {
@@ -387,6 +388,9 @@ export type LiveSession = {
 export type RoomPeer = { id: number; name: string; joined_at: number };
 export type RoomSignal = { type: "offer" | "answer" | "ice" | "bye"; data: Record<string, unknown> | null; from: number };
 
+/** Rôle choisi à l’inscription : Étudiant et Professeur tout de suite, Administrateur sur validation. */
+export type SignupRole = "etudiant" | "professeur" | "administrateur";
+
 export type LiveAudience = "platform" | "organization" | "invited";
 
 export type LiveSessionInput = {
@@ -398,6 +402,7 @@ export type LiveSessionInput = {
   level: string;
   scope: LiveAudience;
   invitees: number[];
+  invite_emails?: string[];
   instant: boolean;
 };
 

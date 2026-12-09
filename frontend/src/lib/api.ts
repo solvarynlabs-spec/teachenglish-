@@ -1,4 +1,5 @@
 import type {
+  SignupRole,
   LivePerson,
   LiveSession,
   RoomPeer,
@@ -171,8 +172,8 @@ export const api = {
   },
   profileOptions: () => request<ProfileOptions>("/api/profile-options"),
   adminAudit: (page = 1) => request<AuditEntry[]>(`/api/admin/audit?page=${page}`),
-  register: (email: string, password: string, display_name: string) =>
-    request<User>("/api/auth/register", { method: "POST", body: { email, password, display_name, accept_terms: true } }),
+  register: (email: string, password: string, display_name: string, signup_role: SignupRole = "etudiant") =>
+    request<User>("/api/auth/register", { method: "POST", body: { email, password, display_name, accept_terms: true, signup_role } }),
   login: (email: string, password: string) =>
     request<User>("/api/auth/login", { method: "POST", body: { email, password } }),
   logout: () => request<null>("/api/auth/logout", { method: "POST" }),
@@ -237,6 +238,11 @@ export const api = {
     ),
   adminPlans: () => request<Plan[]>("/api/admin/plans"),
   adminUsers: (q = "") => request<AdminUser[]>(`/api/admin/users?${new URLSearchParams({ q })}`),
+  adminDecideRoleRequest: (id: number, accept: boolean) =>
+    request<{ id: number; role: string; requested_role: string | null }>(`/api/admin/users/${id}/role-request`, {
+      method: "POST",
+      body: { accept },
+    }),
   adminUpdateUser: (id: number, fields: { plan?: string; is_admin?: boolean; role?: Role; status?: "active" | "suspended" }) =>
     request<unknown>(`/api/admin/users/${id}`, { method: "PATCH", body: fields }),
   adminOrganizations: () => request<AdminOrganization[]>("/api/admin/organizations"),
@@ -253,9 +259,9 @@ export const api = {
   calendarEvents: (start: Date, end: Date) =>
     request<CalendarEvent[]>(`/api/calendar/events?${new URLSearchParams({ start: start.toISOString(), end: end.toISOString() })}`),
   liveSessions: (when: "upcoming" | "past" = "upcoming") =>
-    request<{ sessions: LiveSession[]; can_host: boolean }>(`/api/live-sessions?when=${when}`),
+    request<{ sessions: LiveSession[]; can_host: boolean; can_broadcast: boolean }>(`/api/live-sessions?when=${when}`),
   livePeople: (q = "") =>
-    request<{ people: LivePerson[]; scope: "platform" | "organization" | "none" }>(`/api/live-sessions/people?q=${encodeURIComponent(q)}`),
+    request<{ people: LivePerson[]; scope: "platform" | "organization" | "email" }>(`/api/live-sessions/people?q=${encodeURIComponent(q)}`),
   roomJoin: (id: number) =>
     request<{ me: number; peers: RoomPeer[]; ice_servers: RTCIceServer[]; title: string; max: number }>(
       `/api/live-sessions/${id}/room/join`,

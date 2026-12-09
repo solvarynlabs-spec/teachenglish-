@@ -31,6 +31,8 @@ class User(Base):
     terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Quota quotidien propre à ce compte (prioritaire sur celui du plan) — cahier des charges §5.5
     daily_limit_override: Mapped[int | None] = mapped_column(Integer)
+    # Rôle demandé à l'inscription et en attente de validation par un administrateur (ex. « admin »)
+    requested_role: Mapped[str | None] = mapped_column(String(16))
 
     profile: Mapped["Profile | None"] = relationship(back_populates="user", cascade="all, delete-orphan")
     membership: Mapped["Membership | None"] = relationship(back_populates="user", cascade="all, delete-orphan")

@@ -1,3 +1,4 @@
+from typing import Literal
 import re
 from datetime import datetime
 
@@ -18,6 +19,7 @@ class RegisterRequest(BaseModel):
     password: str = Field(..., min_length=8, max_length=128)
     display_name: str = Field(default="", max_length=80)
     accept_terms: bool = Field(..., description="Acceptation des conditions d'utilisation et de la politique de confidentialité")
+    signup_role: Literal["etudiant", "professeur", "administrateur"] = "etudiant"
 
     _email = field_validator("email")(_normalize_email)
 

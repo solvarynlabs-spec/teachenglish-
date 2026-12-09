@@ -44,6 +44,8 @@ class SessionIn(BaseModel):
     level: str = Field(default="", max_length=8)
     scope: Literal["platform", "organization", "invited"] = "platform"
     invitees: list[int] = Field(default_factory=list, max_length=MAX_INVITEES)
+    # Personnes hors de l’établissement, désignées par leur adresse e-mail exacte
+    invite_emails: list[str] = Field(default_factory=list, max_length=MAX_INVITEES)
     instant: bool = False  # réunion instantanée : commence maintenant
 
     @field_validator("title", "description", "meeting_url", "level")
@@ -57,7 +59,8 @@ class SessionIn(BaseModel):
             url = urlparse(self.meeting_url)
             if url.scheme != "https" or not url.netloc:
                 raise ValueError("Le lien de la visioconférence doit commencer par https:// (Google Meet, Zoom, Jitsi…).")
-        if self.scope == "invited" and not self.invitees:
+        self.invite_emails = [e.strip().lower() for e in self.invite_emails if e.strip()]
+        if self.scope == "invited" and not self.invitees and not self.invite_emails:
             raise ValueError("Choisissez au moins une personne à inviter.")
         if self.level not in LEVELS:
             raise ValueError("Niveau inconnu.")
@@ -180,20 +183,25 @@ def list_sessions(
         rows = [r for r in rows if r["state"] != "past"]
     else:
         rows = [r for r in rows if r["state"] in ("past", "cancelled")]
-    return {"sessions": rows, "can_host": user.role in HOSTS}
+    # Tout compte peut lancer une visio (personnes choisies, établissement) ;
+    # « tout le monde » (séance ouverte à toute la plateforme) reste réservé aux formateurs et administrateurs.
+    return {"sessions": rows, "can_host": True, "can_broadcast": user.role in HOSTS}
 
 
 @router.get("/people")
 def people(
     q: str = Query("", max_length=80),
-    user: User = Depends(require_roles(*HOSTS)),
+    user: User = Depends(get_current_user),
     db: Session = Depends(get_db, scope="function"),
 ):
     """Personnes à inviter (recherche par nom ou e-mail)."""
     stmt = _candidates(user)
-    if stmt is None:
-        return {"people": [], "scope": "none"}
     term = q.strip().lower()
+    if stmt is None:
+        # Sans établissement : on peut inviter quelqu’un dont on connaît l’adresse e-mail exacte.
+        exact = db.scalar(select(User).where(func.lower(User.email) == term, User.status == "active", User.id != user.id)) if "@" in term else None
+        people = [{"id": exact.id, "name": exact.display_name or exact.email.split("@")[0], "email": exact.email, "role": exact.role}] if exact else []
+        return {"people": people, "scope": "email"}
     if term:
         like = f"%{term}%"
         stmt = stmt.where(or_(func.lower(User.display_name).like(like), func.lower(User.email).like(like)))
@@ -209,7 +217,7 @@ def people(
 @router.post("", status_code=201)
 def create_session(
     payload: SessionIn,
-    user: User = Depends(require_roles(*HOSTS)),
+    user: User = Depends(get_current_user),
     db: Session = Depends(get_db, scope="function"),
 ):
     now = datetime.now(timezone.utc)
@@ -219,6 +227,8 @@ def create_session(
     audience = payload.scope
     if user.role == "coordinator" and audience == "platform":
         audience = "organization"  # un coordinateur organise pour son établissement
+    if audience == "platform" and user.role not in HOSTS:
+        raise HTTPException(status_code=403, detail="Une séance ouverte à toute la plateforme est réservée aux professeurs et administrateurs.")
     org_id = None
     if audience == "organization":
         if not user.membership:
@@ -234,6 +244,16 @@ def create_session(
         if set(payload.invitees) - set(allowed):
             raise HTTPException(status_code=422, detail="Certaines personnes ne peuvent pas être invitées (hors de votre établissement).")
         invitees = list(allowed.values())
+        if payload.invite_emails:
+            by_email = {
+                u.email.lower(): u
+                for u in db.scalars(select(User).where(func.lower(User.email).in_(payload.invite_emails), User.status == "active"))
+            }
+            unknown = [e for e in payload.invite_emails if e not in by_email]
+            if unknown:
+                raise HTTPException(status_code=422, detail="Aucun compte TeachInEnglish pour : " + ", ".join(unknown[:5]))
+            known = {u.id for u in invitees}
+            invitees += [u for u in by_email.values() if u.id not in known and u.id != user.id]
 
     session = LiveSession(
         org_id=org_id,

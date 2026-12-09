@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { api } from "../lib/api";
 import { fromServer, readProfile, toServerFields, writeProfile } from "../lib/profile";
-import type { Agent, DiagnosticResult, LocalProfile, Option, User } from "../types";
+import type { Agent, DiagnosticResult, LocalProfile, Option, User, SignupRole } from "../types";
 
 type Catalog = { agents: Agent[]; domains: Option[]; audiences: Option[] };
 
@@ -14,7 +14,7 @@ type AppState = {
   updateProfile: (patch: Partial<LocalProfile>) => LocalProfile;
   recordDiagnostic: (result: DiagnosticResult) => void;
   signIn: (email: string, password: string) => Promise<LocalProfile | null>;
-  signUp: (email: string, password: string, displayName: string) => Promise<LocalProfile | null>;
+  signUp: (email: string, password: string, displayName: string, role?: SignupRole) => Promise<LocalProfile | null>;
   signOut: () => Promise<void>;
   refreshUser: () => Promise<void>;
   /** Oublie l'utilisateur et le profil local (après suppression du compte). */
@@ -128,8 +128,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(async (email: string, password: string) => afterAuth(await api.login(email, password)), [afterAuth]);
 
   const signUp = useCallback(
-    async (email: string, password: string, displayName: string) =>
-      afterAuth(await api.register(email, password, displayName || readProfile()?.name || "")),
+    async (email: string, password: string, displayName: string, role: SignupRole = "etudiant") =>
+      afterAuth(await api.register(email, password, displayName || readProfile()?.name || "", role)),
     [afterAuth]
   );
 
