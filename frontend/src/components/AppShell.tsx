@@ -147,6 +147,9 @@ function UserMenu() {
           <button type="button" role="menuitem" onClick={() => { setOpen(false); navigate("/parametres"); }}>
             <Icon name="settings" className="icon icon-sm" /> Paramètres
           </button>
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); navigate("/a-propos"); }}>
+            <Icon name="heart" className="icon icon-sm" /> À propos
+          </button>
           {user.is_admin && (
             <button type="button" role="menuitem" onClick={() => { setOpen(false); navigate("/admin"); }}>
               <Icon name="shield" className="icon icon-sm" /> Administration

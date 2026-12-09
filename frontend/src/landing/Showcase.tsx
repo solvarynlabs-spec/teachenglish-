@@ -37,6 +37,8 @@ export function MotionLoader({ ready }: { ready: boolean }) {
 
   const finish = () => {
     if (!ref.current) return setGone(true);
+    // Onglet en arrière-plan : les animations sont suspendues, on retire l’écran quoi qu’il arrive.
+    window.setTimeout(() => setGone(true), 1600);
     const state = { n: 90 };
     gsap
       .timeline({ onComplete: () => setGone(true) })
@@ -113,15 +115,15 @@ export function KeychainStage({ onReady }: { onReady: () => void }) {
     <div className="lm-stage">
       <div className="lm-stage-copy">
         <p className="lm-kicker">Teach · Learn · Excel</p>
-        <h2>
-          Tout l’anglais de votre discipline, <em>à portée de main</em>.
+        <h2 lang="en">
+          All the English of your discipline, <em>right at your fingertips</em>.
         </h2>
-        <p className="lm-lead">
-          Cahier de terminologie, test de niveau, agents IA, cours en ligne : vos outils d’enseignant, accrochés au même
-          anneau. Passez la souris dessus.
+        <p className="lm-lead" lang="en">
+          Terminology notebook, level test, AI agents and live classes: every teaching tool you need, hooked on the same
+          ring. Move your mouse over it.
         </p>
       </div>
-      {!failed && <canvas ref={canvasRef} className="lm-canvas" aria-label="Porte-clés 3D : cahier, globe, lettre E et crayon" role="img" />}
+      {!failed && <canvas ref={canvasRef} className="lm-canvas" aria-label="3D keychain: notebook, globe, letter E and pencil" role="img" />}
     </div>
   );
 }

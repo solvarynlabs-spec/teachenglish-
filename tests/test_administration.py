@@ -104,17 +104,17 @@ def test_discarding_a_draft(client):
 
 def test_admin_adds_a_discipline_usable_in_profiles(client, other_client):
     admin(client)
-    created = client.post("/api/admin/disciplines", json={"id": "chimie", "label": "Chimie"})
+    created = client.post("/api/admin/disciplines", json={"id": "agronomie", "label": "Agronomie"})
     assert created.status_code == 201
-    assert client.post("/api/admin/disciplines", json={"id": "chimie", "label": "Chimie"}).status_code == 409
+    assert client.post("/api/admin/disciplines", json={"id": "agronomie", "label": "Agronomie"}).status_code == 409
     assert client.post("/api/admin/disciplines", json={"id": "physique", "label": "X"}).status_code == 409
-    assert "chimie" in {d["id"] for d in client.get("/api/domains").json()}
+    assert "agronomie" in {d["id"] for d in client.get("/api/domains").json()}
 
     register(other_client, email="chimiste@univ.dz")
-    assert other_client.put("/api/me/profile", json={"domain": "chimie"}).status_code == 200
+    assert other_client.put("/api/me/profile", json={"domain": "agronomie"}).status_code == 200
 
-    client.patch("/api/admin/disciplines/chimie", json={"active": False})
-    assert "chimie" not in {d["id"] for d in client.get("/api/domains").json()}
+    client.patch("/api/admin/disciplines/agronomie", json={"active": False})
+    assert "agronomie" not in {d["id"] for d in client.get("/api/domains").json()}
     assert client.patch("/api/admin/disciplines/physique", json={"label": "Y"}).status_code == 409
 
 

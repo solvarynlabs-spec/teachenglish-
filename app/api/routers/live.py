@@ -25,6 +25,10 @@ from app.services.roles import audit
 router = APIRouter(prefix="/api/live-sessions")
 
 HOSTS = ("instructor", "coordinator", "admin")
+NOT_HOST = (
+    "Les appels vidéo sont créés par les professeurs (cours) et les organisateurs (conférences). "
+    "Vous rejoignez les séances auxquelles vous êtes invité depuis « Cours en ligne »."
+)
 JOIN_EARLY = timedelta(minutes=15)  # le lien s’active 15 minutes avant le début
 LEVELS = ("", "A2", "B1", "B2", "C1", "C2")
 MAX_INVITEES = 100
@@ -43,6 +47,7 @@ class SessionIn(BaseModel):
     meeting_url: str = Field(default="", max_length=500)  # vide : salle de visioconférence intégrée au site
     level: str = Field(default="", max_length=8)
     scope: Literal["platform", "organization", "invited"] = "platform"
+    kind: Literal["cours", "conference"] = "cours"
     invitees: list[int] = Field(default_factory=list, max_length=MAX_INVITEES)
     # Personnes hors de l’établissement, désignées par leur adresse e-mail exacte
     invite_emails: list[str] = Field(default_factory=list, max_length=MAX_INVITEES)
@@ -79,13 +84,15 @@ def _aware(value: datetime) -> datetime:
 def _visible(user: User):
     """Séances ouvertes à tous, celles de l’établissement, celles où l’on est invité, et les siennes."""
     invited = select(LiveSessionInvite.session_id).where(LiveSessionInvite.user_id == user.id)
+    # Les conférences réunissent des professeurs : un étudiant n’en voit une que s’il y est invité.
+    open_kind = LiveSession.kind.in_(("cours", "conference")) if user.role in HOSTS else LiveSession.kind == "cours"
     conditions = [
-        LiveSession.audience == "platform",
+        and_(LiveSession.audience == "platform", open_kind),
         LiveSession.id.in_(invited),
         LiveSession.created_by == user.id,
     ]
     if user.membership:
-        conditions.append(and_(LiveSession.audience == "organization", LiveSession.org_id == user.membership.org_id))
+        conditions.append(and_(LiveSession.audience == "organization", LiveSession.org_id == user.membership.org_id, open_kind))
     return or_(*conditions)
 
 
@@ -129,6 +136,7 @@ def _out(session: LiveSession, user: User, db: Session, now: datetime) -> dict:
         "duration_min": session.duration_min,
         "level": session.level,
         "scope": session.audience,
+        "kind": session.kind,
         "invitees": (
             [
                 u.display_name or u.email
@@ -183,23 +191,32 @@ def list_sessions(
         rows = [r for r in rows if r["state"] != "past"]
     else:
         rows = [r for r in rows if r["state"] in ("past", "cancelled")]
-    # Tout compte peut lancer une visio (personnes choisies, établissement) ;
-    # « tout le monde » (séance ouverte à toute la plateforme) reste réservé aux formateurs et administrateurs.
-    return {"sessions": rows, "can_host": True, "can_broadcast": user.role in HOSTS}
+    # Les professeurs créent des cours pour leurs étudiants, et des conférences entre professeurs avec les
+    # organisateurs (coordinateurs, administrateurs). Les étudiants rejoignent les séances où ils sont attendus.
+    can_host = user.role in HOSTS
+    return {"sessions": rows, "can_host": can_host, "can_broadcast": can_host}
 
 
 @router.get("/people")
 def people(
     q: str = Query("", max_length=80),
+    kind: Literal["cours", "conference"] = "cours",
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db, scope="function"),
 ):
-    """Personnes à inviter (recherche par nom ou e-mail)."""
+    """Personnes à inviter (recherche par nom ou e-mail) ; pour une conférence, seulement des professeurs."""
+    if user.role not in HOSTS:
+        raise HTTPException(status_code=403, detail=NOT_HOST)
     stmt = _candidates(user)
     term = q.strip().lower()
+    if stmt is not None and kind == "conference":
+        stmt = stmt.where(User.role.in_(HOSTS))
     if stmt is None:
         # Sans établissement : on peut inviter quelqu’un dont on connaît l’adresse e-mail exacte.
-        exact = db.scalar(select(User).where(func.lower(User.email) == term, User.status == "active", User.id != user.id)) if "@" in term else None
+        exact_stmt = select(User).where(func.lower(User.email) == term, User.status == "active", User.id != user.id)
+        if kind == "conference":
+            exact_stmt = exact_stmt.where(User.role.in_(HOSTS))
+        exact = db.scalar(exact_stmt) if "@" in term else None
         people = [{"id": exact.id, "name": exact.display_name or exact.email.split("@")[0], "email": exact.email, "role": exact.role}] if exact else []
         return {"people": people, "scope": "email"}
     if term:
@@ -224,11 +241,11 @@ def create_session(
     starts_at = now if payload.instant else payload.starts_at
     if starts_at < now - timedelta(minutes=5):
         raise HTTPException(status_code=422, detail="La séance doit commencer dans le futur.")
+    if user.role not in HOSTS:
+        raise HTTPException(status_code=403, detail=NOT_HOST)
     audience = payload.scope
     if user.role == "coordinator" and audience == "platform":
         audience = "organization"  # un coordinateur organise pour son établissement
-    if audience == "platform" and user.role not in HOSTS:
-        raise HTTPException(status_code=403, detail="Une séance ouverte à toute la plateforme est réservée aux professeurs et administrateurs.")
     org_id = None
     if audience == "organization":
         if not user.membership:
@@ -254,10 +271,18 @@ def create_session(
                 raise HTTPException(status_code=422, detail="Aucun compte TeachInEnglish pour : " + ", ".join(unknown[:5]))
             known = {u.id for u in invitees}
             invitees += [u for u in by_email.values() if u.id not in known and u.id != user.id]
+        if payload.kind == "conference":
+            students = [u.display_name or u.email for u in invitees if u.role not in HOSTS]
+            if students:
+                raise HTTPException(
+                    status_code=422,
+                    detail="Une conférence réunit des professeurs : " + ", ".join(students[:5]) + " n’a pas un compte professeur.",
+                )
 
     session = LiveSession(
         org_id=org_id,
         audience=audience,
+        kind=payload.kind,
         created_by=user.id,
         title=payload.title,
         description=payload.description,
@@ -274,7 +299,8 @@ def create_session(
     audit(db, user, "live_session.create", "live_session", session.id, scope=audience, instant=payload.instant,
           invitees=len(invitees), starts_at=starts_at.isoformat())
 
-    host = user.display_name or "Un formateur"
+    host = user.display_name or "Un professeur"
+    label = "conférence" if payload.kind == "conference" else "cours en ligne"
     when = "maintenant" if payload.instant else "le " + starts_at.strftime("%d/%m/%Y à %H:%M") + " (UTC)"
     if audience == "invited":
         recipients = invitees
@@ -285,10 +311,12 @@ def create_session(
                 select(User).join(Membership, Membership.user_id == User.id).where(Membership.org_id == org_id, User.id != user.id)
             )
         )
-        title = f"Nouveau cours en ligne : {session.title}"
+        title = f"Nouvelle {label} : {session.title}" if payload.kind == "conference" else f"Nouveau {label} : {session.title}"
     else:
         recipients, title = [], ""
     follow = " Rejoignez-la depuis « Cours en ligne »." if payload.instant else " Inscrivez-vous pour recevoir un rappel."
+    if payload.kind == "conference":
+        recipients = [p for p in recipients if p.role in HOSTS]
     for person in recipients:
         notify(db, person, "live_session", title, f"Réunion en ligne {when}.{follow}", "/cours-en-ligne", dedup=f"live-new:{session.id}")
     return _out(session, user, db, datetime.now(timezone.utc))

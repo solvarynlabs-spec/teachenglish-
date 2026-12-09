@@ -7,6 +7,7 @@ export type Term = {
   fr: string;
   en: string;
   definition_fr: string;
+  definition_en?: string;
   example_en?: string;
   /** "org" : terme ajouté par l'établissement */
   source?: string;
@@ -373,6 +374,7 @@ export type LiveSession = {
   duration_min: number;
   level: string;
   scope: LiveAudience;
+  kind: LiveKind;
   invitees: string[];
   status: "scheduled" | "cancelled";
   host: string;
@@ -393,7 +395,11 @@ export type SignupRole = "etudiant" | "professeur" | "administrateur";
 
 export type LiveAudience = "platform" | "organization" | "invited";
 
+/** cours : un professeur avec ses étudiants · conference : des professeurs entre eux, avec un organisateur */
+export type LiveKind = "cours" | "conference";
+
 export type LiveSessionInput = {
+  kind: LiveKind;
   title: string;
   description: string;
   starts_at: string;

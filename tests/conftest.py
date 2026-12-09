@@ -97,9 +97,10 @@ def other_client(app, client):
         yield test_client
 
 
-def register(test_client, email="prof@univ.dz", password="motdepasse123", display_name="Dr. Benali"):
+def register(test_client, email="prof@univ.dz", password="motdepasse123", display_name="Dr. Benali", signup_role="etudiant"):
     response = test_client.post(
-        "/api/auth/register", json={"email": email, "password": password, "display_name": display_name, "accept_terms": True}
+        "/api/auth/register",
+        json={"email": email, "password": password, "display_name": display_name, "accept_terms": True, "signup_role": signup_role},
     )
     assert response.status_code == 201, response.text
     return response.json()

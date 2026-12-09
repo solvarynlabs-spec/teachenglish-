@@ -390,6 +390,8 @@ class LiveSession(Base):
     status: Mapped[str] = mapped_column(String(16), default="scheduled", server_default="scheduled")  # scheduled | cancelled
     # platform: tous les comptes · organization: membres de l’établissement · invited: personnes choisies seulement
     audience: Mapped[str] = mapped_column(String(16), default="platform", server_default="platform")
+    # cours : un professeur avec ses étudiants · conference : professeurs entre eux, avec un organisateur
+    kind: Mapped[str] = mapped_column(String(16), default="cours", server_default="cours")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 

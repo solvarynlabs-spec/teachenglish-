@@ -33,7 +33,7 @@ describe("Réunion instantanée", () => {
     fireEvent.click(screen.getByRole("button", { name: /Lancer la réunion/ }));
     await waitFor(() => expect(onCreated).toHaveBeenCalled());
     const payload = createLiveSession.mock.calls[0][0];
-    expect(payload).toMatchObject({ scope: "invited", invitees: [7], instant: true, meeting_url: "", title: "Réunion en ligne" });
+    expect(payload).toMatchObject({ kind: "cours", scope: "invited", invitees: [7], instant: true, meeting_url: "", title: "Cours en ligne" });
   });
 
   it("asks for at least one person", async () => {

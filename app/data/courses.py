@@ -22,6 +22,11 @@ DOMAIN_GROUP = {
     "nlp": "ingenierie",
     "economie": "sciences-sociales",
     "pedagogie": "transversal",
+    "droit": "sciences-sociales",
+    "chimie": "sciences",
+    "mathematiques": "sciences",
+    "architecture": "ingenierie",
+    "recherche": "transversal",
 }
 
 COURSES: list[dict] = [*TRANSVERSAL_COURSES, *WRITING_COURSES, *DISCIPLINE_COURSES]
@@ -56,6 +61,10 @@ DOMAIN_COURSE = {
     "informatique": "engineering-computing-english",
     "nlp": "engineering-computing-english",
     "economie": "economics-social-sciences",
+    "droit": "economics-social-sciences",
+    "chimie": "teaching-science",
+    "mathematiques": "teaching-science",
+    "architecture": "engineering-computing-english",
 }
 
 assert set(CATEGORY_OF) == set(COURSES_BY_ID), "chaque cours doit appartenir à un module A–E"

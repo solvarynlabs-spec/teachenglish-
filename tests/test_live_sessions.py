@@ -28,11 +28,13 @@ def session_payload(**overrides):
     return payload
 
 
-def test_learners_cannot_open_sessions_to_everyone(client):
+def test_students_join_but_do_not_create_calls(client):
     register(client)
-    refused = client.post("/api/live-sessions", json=session_payload())  # scope « platform »
-    assert refused.status_code == 403
-    assert client.get("/api/live-sessions").json() == {"sessions": [], "can_host": True, "can_broadcast": False}
+    for scope in ("platform", "invited"):
+        refused = client.post("/api/live-sessions", json=session_payload(scope=scope, invite_emails=["x@y.dz"]))
+        assert refused.status_code == 403
+    assert client.get("/api/live-sessions/people").status_code == 403
+    assert client.get("/api/live-sessions").json() == {"sessions": [], "can_host": False, "can_broadcast": False}
 
 
 def test_guests_must_sign_in(client):
@@ -141,9 +143,8 @@ def test_instant_meeting_with_chosen_people(client, other_client):
     # The admin finds people by name or e-mail
     found = client.get("/api/live-sessions/people", params={"q": "hadd"}).json()
     assert found["scope"] == "platform" and [p["email"] for p in found["people"]] == ["doc@univ.dz"]
-    # A learner without an institution can only find someone by their exact e-mail address
-    assert other_client.get("/api/live-sessions/people", params={"q": "prof"}).json() == {"people": [], "scope": "email"}
-    assert other_client.get("/api/live-sessions/people", params={"q": "PROF@univ.dz"}).json()["people"][0]["name"] == "Dr. Benali"
+    # A learner cannot search people (only teachers and organisers create calls)
+    assert other_client.get("/api/live-sessions/people", params={"q": "prof"}).status_code == 403
 
     assert client.post("/api/live-sessions", json=session_payload(scope="invited", invitees=[])).status_code == 422
     meeting = client.post(
@@ -249,23 +250,54 @@ def test_room_opens_15_minutes_before_for_participants(client, other_client):
     ROOMS.reset()
 
 
-
-def test_learner_starts_a_call_by_email(client, other_client):
-    register(client, email="prof@univ.dz", display_name="Dr. Benali")
+def test_teacher_starts_a_course_by_email(client, other_client):
+    register(client, email="prof@univ.dz", display_name="Dr. Benali", signup_role="professeur")
     register(other_client, email="doc@univ.dz", display_name="Mme Haddad")
-    created = other_client.post(
+    # Without an institution, a teacher finds someone by their exact e-mail address only
+    assert client.get("/api/live-sessions/people", params={"q": "doc"}).json() == {"people": [], "scope": "email"}
+    assert client.get("/api/live-sessions/people", params={"q": "DOC@univ.dz"}).json()["people"][0]["name"] == "Mme Haddad"
+    created = client.post(
         "/api/live-sessions",
-        json={"title": "Révision", "scope": "invited", "invite_emails": ["Prof@univ.dz"], "instant": True, "starts_at": at(0)},
+        json={"title": "Révision", "scope": "invited", "invite_emails": ["Doc@univ.dz"], "instant": True, "starts_at": at(0)},
     )
-    assert created.status_code == 201 and created.json()["invitees"] == ["Dr. Benali"]
-    assert [s["title"] for s in client.get("/api/live-sessions").json()["sessions"]] == ["Révision"]
-    unknown = other_client.post(
+    assert created.status_code == 201 and created.json()["invitees"] == ["Mme Haddad"] and created.json()["kind"] == "cours"
+    assert [s["title"] for s in other_client.get("/api/live-sessions").json()["sessions"]] == ["Révision"]
+    unknown = client.post(
         "/api/live-sessions",
         json={"title": "X", "scope": "invited", "invite_emails": ["personne@nulle.part"], "instant": True, "starts_at": at(0)},
     )
     assert unknown.status_code == 422
     # Guessing account numbers does not work outside one's institution
-    guessed = other_client.post(
-        "/api/live-sessions", json={"title": "X", "scope": "invited", "invitees": [1], "instant": True, "starts_at": at(0)}
+    guessed = client.post(
+        "/api/live-sessions", json={"title": "X", "scope": "invited", "invitees": [2], "instant": True, "starts_at": at(0)}
     )
     assert guessed.status_code == 422
+
+
+def test_conferences_bring_teachers_together(client, other_client):
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    register(client, email="org@univ.dz", display_name="Organisateur")
+    cli_main(["make-admin", "org@univ.dz"])
+    register(other_client, email="prof@univ.dz", display_name="Dr. Benali", signup_role="professeur")
+    with TestClient(create_app()) as student:
+        register(student, email="etu@univ.dz", display_name="Étudiant")
+        # Only teachers are proposed for a conference
+        found = client.get("/api/live-sessions/people", params={"kind": "conference"}).json()["people"]
+        assert [p["email"] for p in found] == ["prof@univ.dz"]
+        refused = client.post(
+            "/api/live-sessions",
+            json={"title": "Colloque", "kind": "conference", "scope": "invited", "invite_emails": ["etu@univ.dz"],
+                  "starts_at": at(2)},
+        )
+        assert refused.status_code == 422
+        conf = client.post(
+            "/api/live-sessions",
+            json={"title": "Colloque", "kind": "conference", "scope": "platform", "starts_at": at(2)},
+        ).json()
+        assert conf["kind"] == "conference"
+        # Teachers see the conference; students do not
+        assert [s["title"] for s in other_client.get("/api/live-sessions").json()["sessions"]] == ["Colloque"]
+        assert student.get("/api/live-sessions").json()["sessions"] == []

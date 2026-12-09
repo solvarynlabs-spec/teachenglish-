@@ -195,7 +195,12 @@ export function LibraryPage() {
                       <strong>{term.en}</strong>
                       <span className="muted">{term.fr}</span>
                     </div>
-                    <p>{term.definition_fr}</p>
+                    {term.definition_en && (
+                      <p className="term-def-en" lang="en">
+                        {term.definition_en}
+                      </p>
+                    )}
+                    <p className={term.definition_en ? "term-def-fr muted small" : undefined}>{term.definition_fr}</p>
                     {term.example_en && <p className="term-example">“{term.example_en}”</p>}
                     <div className="term-meta">
                       <span className="badge badge-accent">{domainLabel(term.domain)}</span>

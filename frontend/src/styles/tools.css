@@ -3012,3 +3012,114 @@ span.mk-only-wide {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Cours en ligne : type d'appel (Cours / Conférence) et note pour les étudiants */
+.live-kind-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.live-kind-options button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border, #d9e0ec);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.live-kind-options button[aria-pressed="true"] {
+  border-color: var(--primary, #1f5fbf);
+  background: color-mix(in srgb, var(--primary, #1f5fbf) 8%, #fff);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary, #1f5fbf) 15%, transparent);
+}
+
+.live-kind-options .icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--primary, #1f5fbf);
+}
+
+.live-kind-options span {
+  display: grid;
+}
+
+.live-kind-options small {
+  color: var(--muted, #5b6880);
+}
+
+.live-kind-badge.is-cours {
+  background: #e6efff;
+  color: #1f4fa3;
+}
+
+.live-kind-badge.is-conference {
+  background: #efe8ff;
+  color: #5a3ab0;
+}
+
+.live-role-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #eef4ff;
+  color: #1c3d74;
+}
+
+@media (max-width: 620px) {
+  .live-kind-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Bibliothèque : définition anglaise en premier, française en dessous */
+.term-def-en {
+  margin: 4px 0 2px;
+  font-weight: 500;
+}
+
+.term-def-fr {
+  margin: 0 0 4px;
+}
+
+/* En-tête du site : liens en pastilles, hauteurs alignées */
+.mk-links {
+  gap: 4px;
+}
+
+.mk-links a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.mk-links a:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.mk-links a.is-current {
+  background: rgba(74, 127, 209, 0.22);
+}
+
+.mk-links a.is-current::after {
+  display: none;
+}
+
+.mk-actions {
+  align-items: center;
+}
+
+.mk-actions .btn {
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+}

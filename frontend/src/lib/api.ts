@@ -5,6 +5,7 @@ import type {
   RoomPeer,
   RoomSignal,
   LiveSessionInput,
+  LiveKind,
   AdminOrganization,
   CalendarEvent,
   CalendarEventInput,
@@ -260,8 +261,10 @@ export const api = {
     request<CalendarEvent[]>(`/api/calendar/events?${new URLSearchParams({ start: start.toISOString(), end: end.toISOString() })}`),
   liveSessions: (when: "upcoming" | "past" = "upcoming") =>
     request<{ sessions: LiveSession[]; can_host: boolean; can_broadcast: boolean }>(`/api/live-sessions?when=${when}`),
-  livePeople: (q = "") =>
-    request<{ people: LivePerson[]; scope: "platform" | "organization" | "email" }>(`/api/live-sessions/people?q=${encodeURIComponent(q)}`),
+  livePeople: (q = "", kind: LiveKind = "cours") =>
+    request<{ people: LivePerson[]; scope: "platform" | "organization" | "email" }>(
+      `/api/live-sessions/people?q=${encodeURIComponent(q)}&kind=${kind}`
+    ),
   roomJoin: (id: number) =>
     request<{ me: number; peers: RoomPeer[]; ice_servers: RTCIceServer[]; title: string; max: number }>(
       `/api/live-sessions/${id}/room/join`,

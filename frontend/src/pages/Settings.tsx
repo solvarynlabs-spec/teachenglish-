@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ChangePassword, MyData, UsageMeter, VerifyBanner, formatDate } from "../components/AccountDialog";
 import { AcademicProfileFields, readAcademicFields } from "../components/AcademicProfileFields";
 import { AppShell } from "../components/AppShell";
+import { Icon } from "../components/Icon";
 import { NotificationPreferences } from "../components/NotificationBell";
 import { api } from "../lib/api";
 import { initials } from "../lib/profile";
@@ -117,6 +118,19 @@ export function SettingsPage() {
             Pour passer au plan Premium ou obtenir des licences pour votre université, utilisez le formulaire de contact de la
             page d’accueil.
           </p>
+        </section>
+
+        <section className="panel-card settings-about">
+          <div className="panel-card-head">
+            <h2>À propos de TeachInEnglish</h2>
+          </div>
+          <p className="muted">
+            Une startup algérienne née au département d’anglais de l’Université Larbi Ben M’hidi d’Oum El Bouaghi : le
+            projet, l’équipe et l’encadrement.
+          </p>
+          <Link to="/a-propos" className="btn btn-outline btn-sm">
+            Découvrir l’équipe <Icon name="arrowRight" className="icon icon-sm" />
+          </Link>
         </section>
 
         <section className="panel-card">

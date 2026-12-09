@@ -18,6 +18,7 @@ import { PrivacyPage } from "./pages/Privacy";
 import { TermsPage } from "./pages/Terms";
 import { RoadmapPage } from "./pages/Roadmap";
 import { SettingsPage } from "./pages/Settings";
+import { AboutPage } from "./pages/About";
 import { TrainingPage } from "./pages/Training";
 import { WritingPage } from "./pages/Writing";
 import { tr, useLang } from "./i18n";
@@ -35,6 +36,7 @@ const TITLES: Record<string, string> = {
   "/cours-en-ligne": "Cours en ligne",
   "/mon-universite": "Mon université",
   "/parametres": "Paramètres",
+  "/a-propos": "À propos",
   "/profil": "Votre profil",
   "/diagnostic": "Test de positionnement",
   "/feuille-de-route": "Feuille de route",
@@ -80,6 +82,7 @@ export function App() {
       )}
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/a-propos" element={<AboutPage />} />
         <Route path="/tableau-de-bord" element={<DashboardPage />} />
         <Route path="/cours" element={<CoursesPage />} />
         <Route path="/cours/:courseId" element={<CourseDetailPage />} />

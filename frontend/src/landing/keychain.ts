@@ -32,7 +32,7 @@ const ringPoint = (deg: number) => {
 
 const steel = () => new THREE.MeshStandardMaterial({ color: "#cfd3da", metalness: 1, roughness: 0.18 });
 const linkSteel = () => new THREE.MeshStandardMaterial({ color: "#a9afba", metalness: 1, roughness: 0.2 });
-const cobalt = () => new THREE.MeshPhysicalMaterial({ color: "#1430e0", roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.04 });
+const cobalt = () => new THREE.MeshPhysicalMaterial({ color: "#1f5fbf", roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.04 });
 
 function holoTexture() {
   const canvas = document.createElement("canvas");
@@ -40,7 +40,7 @@ function holoTexture() {
   canvas.height = 320;
   const g = canvas.getContext("2d")!;
   const grad = g.createLinearGradient(0, 0, 256, 320);
-  ["#b8f1ff", "#c9b8ff", "#ffc2ec", "#fff1b8", "#b8ffd9", "#9fc4ff", "#e2b8ff"].forEach((c, i, all) => grad.addColorStop(i / (all.length - 1), c));
+  ["#ffffff", "#dbe4f3", "#b9cff2", "#eef3fb", "#9fc0f0", "#dbe4f3", "#ffffff"].forEach((c, i, all) => grad.addColorStop(i / (all.length - 1), c));
   g.fillStyle = grad;
   g.fillRect(0, 0, 256, 320);
   for (let i = 0; i < 26; i++) {
@@ -104,12 +104,12 @@ function globe(): THREE.Object3D {
   group.add(
     new THREE.Mesh(
       new THREE.SphereGeometry(0.36, 48, 32),
-      new THREE.MeshPhysicalMaterial({ color: "#2f6fe0", roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08, sheen: 0.6, sheenColor: new THREE.Color("#bcd6ff") })
+      new THREE.MeshPhysicalMaterial({ color: "#4a7fd1", roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08, sheen: 0.6, sheenColor: new THREE.Color("#bcd6ff") })
     )
   );
   const meridian = new THREE.Mesh(
     new THREE.TorusGeometry(0.42, 0.025, 12, 64),
-    new THREE.MeshPhysicalMaterial({ color: "#ff5512", roughness: 0.22, clearcoat: 1 })
+    new THREE.MeshPhysicalMaterial({ color: "#1b2a41", roughness: 0.22, clearcoat: 1 })
   );
   meridian.rotation.y = Math.PI / 2;
   group.add(meridian);
@@ -127,7 +127,7 @@ function letterE(): THREE.Object3D {
     font, size: 0.74, depth: 0.1, curveSegments: 10, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.055, bevelSegments: 8,
   });
   geometry.center();
-  group.add(new THREE.Mesh(geometry, new THREE.MeshPhysicalMaterial({ color: "#ff5512", roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.06 })));
+  group.add(new THREE.Mesh(geometry, new THREE.MeshPhysicalMaterial({ color: "#1f5fbf", roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 })));
   group.add(loop(0.54));
   return group;
 }
@@ -136,7 +136,7 @@ function pencil(): THREE.Object3D {
   const group = new THREE.Group();
   const body = new THREE.Mesh(
     new THREE.CylinderGeometry(0.085, 0.085, 0.86, 6),
-    new THREE.MeshPhysicalMaterial({ color: "#ffc21a", roughness: 0.3, clearcoat: 0.6 })
+    new THREE.MeshPhysicalMaterial({ color: "#1b2a41", roughness: 0.3, clearcoat: 0.8 })
   );
   body.position.y = 0.05;
   group.add(body);
@@ -151,7 +151,7 @@ function pencil(): THREE.Object3D {
   const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.1, 24), new THREE.MeshStandardMaterial({ color: "#cfd3da", metalness: 1, roughness: 0.2 }));
   ferrule.position.y = 0.53;
   group.add(ferrule);
-  const eraser = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.1, 24), new THREE.MeshPhysicalMaterial({ color: "#ff8fb1", roughness: 0.5 }));
+  const eraser = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.1, 24), new THREE.MeshPhysicalMaterial({ color: "#dbe4f3", roughness: 0.5 }));
   eraser.position.y = 0.62;
   group.add(eraser);
   group.add(loop(0.72, 0.07));
@@ -395,6 +395,9 @@ export async function createKeychain(canvas: HTMLCanvasElement, options: { reduc
 
   /* ---------- Boucle ---------- */
 
+  let intro: gsap.core.Timeline | null = null;
+  let alive = true;
+
   let visible = true;
   const observer = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting));
   observer.observe(canvas);
@@ -409,6 +412,7 @@ export async function createKeychain(canvas: HTMLCanvasElement, options: { reduc
   }
 
   const tick = () => {
+    if (!alive) return;
     frame = requestAnimationFrame(tick);
     const now = performance.now();
     const dt = Math.min((now - last) / 1000, 0.1);
@@ -433,25 +437,31 @@ export async function createKeychain(canvas: HTMLCanvasElement, options: { reduc
   tick();
 
   const start = () => {
-    if (options.reducedMotion) return;
+    if (options.reducedMotion || !alive) return;
     const progress = { p: 0 };
     bodies.forEach((b) => b.setGravityScale(-0.25, true));
-    gsap
+    intro = gsap
       .timeline({ defaults: { duration: 1.5, delay: 0.5, ease: "elastic.out(1,1)" } })
       .to(rig.position, { y: 0 }, 0)
       .to(progress, {
         p: 1,
         onUpdate: () => {
+          if (!alive) return;
           const scale = progress.p >= 1 ? 1 : -0.25;
           bodies.forEach((b) => b.setGravityScale(scale, true));
         },
-        onComplete: () => bodies.forEach((b) => b.setGravityScale(1, true)),
+        onComplete: () => {
+          if (alive) bodies.forEach((b) => b.setGravityScale(1, true));
+        },
       }, 0);
   };
 
   return {
     start,
     dispose: () => {
+      if (!alive) return;
+      alive = false;
+      intro?.kill();
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener("resize", resize);

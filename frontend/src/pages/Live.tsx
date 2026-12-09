@@ -5,7 +5,7 @@ import { Icon, type IconName } from "../components/Icon";
 import { api } from "../lib/api";
 import { locale } from "../i18n";
 import { useApp } from "../state/AppContext";
-import type { LiveAudience, LivePerson, LiveSession, LiveSessionInput } from "../types";
+import type { LiveAudience, LiveKind, LivePerson, LiveSession, LiveSessionInput } from "../types";
 
 const LEVELS = ["", "A2", "B1", "B2", "C1", "C2"];
 const DURATIONS = [30, 45, 60, 90, 120];
@@ -26,7 +26,9 @@ function PeoplePicker({
   selected,
   onChange,
   onScope,
+  kind = "cours",
 }: {
+  kind?: LiveKind;
   selected: LivePerson[];
   onChange: (people: LivePerson[]) => void;
   onScope?: (scope: "platform" | "organization" | "email") => void;
@@ -37,7 +39,7 @@ function PeoplePicker({
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      api.livePeople(query).then(
+      api.livePeople(query, kind).then(
         (res) => {
           setResults(res.people);
           setScope(res.scope);
@@ -47,7 +49,7 @@ function PeoplePicker({
       );
     }, query ? 250 : 0);
     return () => window.clearTimeout(timer);
-  }, [query]);
+  }, [query, kind]);
 
   const chosen = new Set(selected.map((p) => p.id));
   const toggle = (person: LivePerson) =>
@@ -124,6 +126,11 @@ function PeoplePicker({
 
 type Mode = "instant" | "planned";
 
+const LIVE_KINDS: { id: LiveKind; label: string; text: string; icon: IconName }[] = [
+  { id: "cours", label: "Cours", text: "Le professeur avec ses étudiants", icon: "grad" },
+  { id: "conference", label: "Conférence", text: "Des professeurs entre eux, avec l’organisateur", icon: "presentation" },
+];
+
 export function ScheduleForm({
   mode,
   canBroadcast = false,
@@ -141,6 +148,7 @@ export function ScheduleForm({
   const instant = mode === "instant";
   const [audience, setAudience] = useState<LiveAudience>(instant || !canBroadcast ? "invited" : coordinator ? "organization" : "platform");
   const [people, setPeople] = useState<LivePerson[]>([]);
+  const [kind, setKind] = useState<LiveKind>("cours");
   const [ownLink, setOwnLink] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -154,6 +162,7 @@ export function ScheduleForm({
     const data = new FormData(event.currentTarget);
     const local = String(data.get("starts_at") || "");
     const payload: LiveSessionInput = {
+      kind,
       title: String(data.get("title") || ""),
       description: String(data.get("description") || ""),
       starts_at: instant ? new Date().toISOString() : local ? new Date(local).toISOString() : "",
@@ -198,6 +207,29 @@ export function ScheduleForm({
         </div>
       </div>
 
+      <fieldset className="live-audience live-kind">
+        <legend>Type d’appel</legend>
+        <div className="live-kind-options">
+          {LIVE_KINDS.map((k) => (
+            <button
+              key={k.id}
+              type="button"
+              aria-pressed={kind === k.id}
+              onClick={() => {
+                setKind(k.id);
+                setPeople([]);
+              }}
+            >
+              <Icon name={k.icon} className="icon" />
+              <span>
+                <strong>{k.label}</strong>
+                <small>{k.text}</small>
+              </span>
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
       <label className="field">
         Titre
         <input
@@ -206,7 +238,8 @@ export function ScheduleForm({
           required
           minLength={3}
           maxLength={160}
-          defaultValue={instant ? "Réunion en ligne" : ""}
+          defaultValue={instant ? (kind === "conference" ? "Conférence entre professeurs" : "Cours en ligne") : ""}
+          key={kind}
           placeholder="ex. Signposting en amphi : atelier pratique"
         />
       </label>
@@ -220,9 +253,21 @@ export function ScheduleForm({
             </button>
           ))}
         </div>
-        {audience === "invited" && <PeoplePicker selected={people} onChange={setPeople} onScope={(scope) => setByEmail(scope === "email")} />}
-        {audience === "organization" && <p className="muted small">Tous les membres de votre établissement sont prévenus.</p>}
-        {audience === "platform" && <p className="muted small">Visible par tous les comptes de la plateforme.</p>}
+        {audience === "invited" && (
+          <PeoplePicker kind={kind} selected={people} onChange={setPeople} onScope={(scope) => setByEmail(scope === "email")} />
+        )}
+        {audience === "organization" && (
+          <p className="muted small">
+            {kind === "conference"
+              ? "Tous les professeurs de votre établissement sont prévenus."
+              : "Tous les membres de votre établissement sont prévenus."}
+          </p>
+        )}
+        {audience === "platform" && (
+          <p className="muted small">
+            {kind === "conference" ? "Visible par tous les professeurs de la plateforme." : "Visible par tous les comptes de la plateforme."}
+          </p>
+        )}
       </fieldset>
 
       <div className="live-form-row">
@@ -352,6 +397,7 @@ function SessionCard({ session, onChange, onDelete }: { session: LiveSession; on
           )}
           {session.state === "cancelled" && <span className="badge badge-danger">Annulée</span>}
           {session.level && <span className="badge">{session.level}</span>}
+          <span className={`badge live-kind-badge is-${session.kind}`}>{session.kind === "conference" ? "Conférence" : "Cours"}</span>
           <span className="badge badge-accent">
             {session.scope === "organization" ? "Mon établissement" : session.scope === "invited" ? "Sur invitation" : "Ouvert à tous"}
           </span>
@@ -489,7 +535,7 @@ export function LivePage() {
         icon="play"
         photo={{ src: "/static/img/cours/classroom-interaction.jpg", credit: "KSULib · CC BY 2.0" }}
         title="Cours en ligne"
-        subtitle="Des séances en direct avec un formateur : inscrivez-vous, recevez un rappel, puis rejoignez la visioconférence en un clic."
+        subtitle="Cours en direct entre un professeur et ses étudiants, et conférences entre professeurs : inscrivez-vous, recevez un rappel, puis rejoignez la visio en un clic."
         actions={
           canHost && !creating ? (
             <div className="live-header-actions">
@@ -515,6 +561,15 @@ export function LivePage() {
         </section>
       ) : (
         <>
+          {!canHost && (
+            <p className="live-role-note">
+              <Icon name="bulb" className="icon icon-sm" />
+              <span>
+                Les appels vidéo sont créés par les <strong>professeurs</strong> (cours) et les <strong>organisateurs</strong>{" "}
+                (conférences). Vous rejoignez ici les séances auxquelles vous êtes invité(e).
+              </span>
+            </p>
+          )}
           {creating && (
             <ScheduleForm
               key={creating}
@@ -554,7 +609,7 @@ export function LivePage() {
                 {when === "upcoming"
                   ? canHost
                     ? "Aucune séance prévue. Planifiez la première avec le bouton « Planifier une séance »."
-                    : "Aucune séance prévue pour le moment. Vous serez prévenu(e) dès qu’une séance de votre établissement est planifiée."
+                    : "Aucune séance prévue pour le moment. Vous serez prévenu(e) dès qu’un professeur vous invite à un cours."
                   : "Aucune séance passée."}
               </p>
             </section>

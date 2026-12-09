@@ -11,6 +11,11 @@ DOMAINS = {
     "biologie": "Biologie",
     "informatique": "Informatique",
     "nlp": "NLP / traitement du langage",
+    "droit": "Droit",
+    "chimie": "Chimie",
+    "mathematiques": "Mathématiques",
+    "architecture": "Architecture / urbanisme",
+    "recherche": "Recherche & publication",
 }
 
 AUDIENCES = {

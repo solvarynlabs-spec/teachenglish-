@@ -28,12 +28,19 @@ const LANDING_TOOLS = [
   { id: "quiz", name: "Quiz", text: "QCM, textes à trous et traduction, corrigés question par question." },
 ];
 
+/* Photo de la section contact : l’Université Larbi Ben M’hidi d’Oum El Bouaghi, berceau du projet.
+   Tant que le fichier n’est pas déposé dans static/img/campus/, la photo de Béjaïa reste affichée. */
+const CONTACT_PHOTOS = [
+  { src: "/static/img/campus/universite-oum-el-bouaghi.jpg", credit: "Université Larbi Ben M’hidi · Oum El Bouaghi" },
+  { src: "/static/img/campus/universite-bejaia.jpg", credit: "Université de Béjaïa · Photo : Vermondo · CC BY-SA 3.0" },
+];
+
 const NAV_LINKS = [
   { href: "#top", label: "Accueil" },
   { href: "#specialisations", label: "Formations" },
   { href: "#outils", label: "Outils IA" },
   { href: "#tarifs", label: "Tarifs" },
-  { href: "#pourquoi", label: "À propos" },
+  { href: "/a-propos", label: "À propos" },
   { href: "#contact", label: "Contact" },
 ];
 
@@ -135,6 +142,7 @@ function ContactSection({ topic, setTopic }: { topic: string; setTopic: (t: stri
   const [state, setState] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const revealRef = useReveal<HTMLElement>();
+  const [contactPhoto, setContactPhoto] = useState(CONTACT_PHOTOS[0]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -156,7 +164,13 @@ function ContactSection({ topic, setTopic }: { topic: string; setTopic: (t: stri
   return (
     <section className="mk-section lp-contact" id="contact" aria-labelledby="contact-title" ref={revealRef}>
       <div className="lp-contact-intro">
-        <img src="/static/img/campus/universite-bejaia.jpg" alt="" loading="lazy" decoding="async" />
+        <img
+          src={contactPhoto.src}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={() => setContactPhoto(CONTACT_PHOTOS[1])}
+        />
         <div className="lp-contact-copy">
           <span className="lp-contact-kicker">
             <Icon name="mail" className="icon icon-sm" /> Parlons de votre projet
@@ -190,7 +204,7 @@ function ContactSection({ topic, setTopic }: { topic: string; setTopic: (t: stri
             </li>
           </ul>
         </div>
-        <span className="photo-credit">Université de Béjaïa · Photo : Vermondo · CC BY-SA 3.0</span>
+        <span className="photo-credit">{contactPhoto.credit}</span>
       </div>
       <form className="form lp-contact-form" onSubmit={submit}>
         <div className="lp-contact-form-head">
@@ -248,6 +262,21 @@ export function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const slide = useTicker(CAMPUS_SLIDES.length, 7000);
   const [motionReady, setMotionReady] = useState(false);
+  const [current, setCurrent] = useState("#top");
+  useEffect(() => {
+    const ids = NAV_LINKS.filter((l) => l.href.startsWith("#")).map((l) => l.href.slice(1));
+    const onScroll = () => {
+      let found = "#top";
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 120) found = `#${id}`;
+      }
+      setCurrent(found);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const goal = useTicker(HERO_GOALS.length, 3000);
   const toolsRef = useReveal<HTMLDivElement>();
   const aiProvider = useAiProvider();
@@ -288,11 +317,17 @@ export function LandingPage() {
         <div className="mk-nav-inner">
           <BrandLink dark />
           <nav className="mk-links" aria-label="Navigation principale">
-            {NAV_LINKS.map((l, i) => (
-              <a key={l.href} href={l.href} className={i === 0 ? "is-current" : undefined}>
-                {l.label}
-              </a>
-            ))}
+            {NAV_LINKS.map((l) =>
+              l.href.startsWith("/") ? (
+                <Link key={l.href} to={l.href}>
+                  {l.label}
+                </Link>
+              ) : (
+                <a key={l.href} href={l.href} className={current === l.href ? "is-current" : undefined}>
+                  {l.label}
+                </a>
+              )
+            )}
           </nav>
           <div className="mk-actions">
             <span className="mk-only-wide">
@@ -326,11 +361,17 @@ export function LandingPage() {
         {menuOpen && (
           <div className="mk-mobile-menu" id="mk-mobile-menu">
             <nav aria-label="Navigation principale (mobile)">
-              {NAV_LINKS.map((l) => (
-                <a key={l.href} href={l.href} onClick={() => setMenuOpen(false)}>
-                  {l.label} <Icon name="chevronRight" className="icon icon-sm" />
-                </a>
-              ))}
+              {NAV_LINKS.map((l) =>
+                l.href.startsWith("/") ? (
+                  <Link key={l.href} to={l.href} onClick={() => setMenuOpen(false)}>
+                    {l.label} <Icon name="chevronRight" className="icon icon-sm" />
+                  </Link>
+                ) : (
+                  <a key={l.href} href={l.href} onClick={() => setMenuOpen(false)}>
+                    {l.label} <Icon name="chevronRight" className="icon icon-sm" />
+                  </a>
+                )
+              )}
             </nav>
             <div className="mk-mobile-foot">
               <LangSwitch dark />
@@ -351,9 +392,6 @@ export function LandingPage() {
           <span className="lp-hero-shade" aria-hidden="true" />
           <div className="lp-hero-inner">
             <div className="lp-hero-copy">
-              <p className="lp-pill">
-                <span className="flag-dz" aria-hidden="true" /> La plateforme d’anglais académique des universités algériennes
-              </p>
               <h1>
                 Maîtrisez l’anglais académique, <span className="hero2-shine">boostez votre carrière</span>
               </h1>
@@ -550,6 +588,7 @@ export function LandingPage() {
             <Link to="/profil">Test de niveau</Link>
             <Link to="/bibliotheque">Bibliothèque terminologique</Link>
             <a href="#contact">Contact</a>
+            <Link to="/a-propos">À propos</Link>
           </div>
         </div>
         <div className="mk-footer-bottom">
