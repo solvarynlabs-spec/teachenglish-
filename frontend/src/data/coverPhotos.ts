@@ -9,6 +9,7 @@ export const COVER_PHOTOS: Record<string, CoverPhoto> = {
   "lecturing-in-english": { src: "/static/img/cours/lecturing-in-english.jpg", credit: "Melisalee · CC BY-SA 4.0" },
   "classroom-interaction": { src: "/static/img/cours/classroom-interaction.jpg", credit: "KSULib · CC BY 2.0" },
   "research-and-publications": { src: "/static/img/cours/research-and-publications.jpg", credit: "NOAA · domaine public" },
+  "academic-writing": { src: "/static/img/cours/academic-writing.jpg", credit: "Alison wood · CC BY 3.0" },
   "medical-english": { src: "/static/img/cours/medical-english.jpg", credit: "COD Newsroom · CC BY 4.0" },
   "engineering-computing-english": { src: "/static/img/cours/engineering-computing-english.jpg", credit: "UC Davis · CC BY 2.0" },
   "teaching-science": { src: "/static/img/cours/teaching-science.jpg", credit: "Aidar Turlanov · CC BY 4.0" },
