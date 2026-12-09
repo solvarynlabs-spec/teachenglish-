@@ -13,7 +13,7 @@ import { sortAlphabetically } from "../lib/alphabet";
 import { useDictation, useSpeechSynthesis } from "../lib/speech";
 import { tr } from "../i18n";
 import { useApp } from "../state/AppContext";
-import type { Agent, Option, Term, Usage } from "../types";
+import type { Agent, Term, Usage } from "../types";
 
 const DEFAULT_MODEL = "qwen2.5:7b";
 
@@ -118,7 +118,6 @@ export function TrainingPage() {
   const [agentId, setAgentId] = useState<string>(resolveAgent(params.get("agent")) || resolveAgent(profile?.preferredAgent) || "speaking");
   const [domain, setDomain] = useState(profile?.domain || "pedagogie");
   const [audience, setAudience] = useState(profile?.audience || "professeur");
-  const [models, setModels] = useState<Option[]>([]);
   const [model, setModel] = useState(DEFAULT_MODEL);
   const [status, setStatus] = useState<{ ok: boolean; title: string; detail: string }>({
     ok: false,
@@ -168,12 +167,10 @@ export function TrainingPage() {
   }, [profile, updateProfile]);
 
   useEffect(() => {
+    // Le modèle n'est plus choisi par l'utilisateur : on prend celui configuré sur le serveur.
     api.models().then(
-      (res) => {
-        setModels(res.models.length ? res.models : [{ id: res.default, label: res.default }]);
-        setModel(res.models.some((m) => m.id === res.default) ? res.default : res.models[0]?.id ?? res.default);
-      },
-      () => setModels([{ id: DEFAULT_MODEL, label: DEFAULT_MODEL }])
+      (res) => setModel(res.models.some((m) => m.id === res.default) ? res.default : res.models[0]?.id ?? res.default),
+      () => undefined
     );
     api.health().then(
       (h) =>
@@ -340,23 +337,6 @@ export function TrainingPage() {
               <span className={`status-dot${status.ok ? " ok" : ""}`} aria-hidden="true" />
               {status.title}
             </span>
-            <label>
-              <span className="sr-only">Modèle d’IA</span>
-              <select
-                className="select select-sm"
-                value={model}
-                onChange={(e) => {
-                  setModel(e.target.value);
-                  setConversationId(null);
-                }}
-              >
-                {models.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
-            </label>
             <Link to="/test-de-niveau" className="btn btn-text btn-sm">
               Feuille de route
             </Link>
