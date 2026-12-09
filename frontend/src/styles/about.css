@@ -397,3 +397,38 @@
     animation: none;
   }
 }
+
+/* Photo de l'université, au-dessus de l'équipe */
+.ab-campus {
+  position: relative;
+  margin: 0 auto 48px;
+  max-width: 960px;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid rgba(219, 228, 243, 0.14);
+  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.8);
+}
+
+.ab-campus img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center 55%;
+}
+
+.ab-campus-caption {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(14, 23, 38, 0.75);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+}

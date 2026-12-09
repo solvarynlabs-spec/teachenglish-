@@ -24,7 +24,7 @@ export function ToolsPage() {
     <AppShell>
       <PageHeader
         icon="sparkle"
-        photo={{ src: "/static/img/campus/amphi-medea.jpg", credit: "Vikoula5 · CC BY-SA 3.0" }}
+        photo={{ src: "/static/img/campus/universite-oum-el-bouaghi.jpg", credit: "Université Larbi Ben M’hidi · Oum El Bouaghi" }}
         title="Outils IA"
         subtitle="Six assistants spécialisés en anglais pédagogique et académique, adaptés à votre discipline, et un correcteur de texte."
       />

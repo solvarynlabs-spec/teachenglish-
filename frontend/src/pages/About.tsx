@@ -195,6 +195,17 @@ export function AboutPage() {
         </section>
 
         <section className="ab-section" id="equipe" aria-labelledby="ab-team">
+          <FadeIn className="ab-campus">
+            <img
+              src="/static/img/campus/universite-oum-el-bouaghi.jpg"
+              alt="Entrée de l’Université Larbi Ben M’hidi d’Oum El Bouaghi"
+              loading="lazy"
+              decoding="async"
+            />
+            <span className="ab-campus-caption">
+              <Icon name="building" className="icon icon-sm" /> Université Larbi Ben M’hidi · Oum El Bouaghi
+            </span>
+          </FadeIn>
           <FadeIn>
             <p className="ab-kicker is-center">L’équipe</p>
             <h2 className="ab-section-title" id="ab-team">

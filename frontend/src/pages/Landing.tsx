@@ -677,8 +677,8 @@ export function LandingPage() {
             <h2 id="why-title">Pourquoi choisir TeachInEnglish ?</h2>
             <p className="muted">Une approche innovante et adaptée à vos besoins.</p>
             <figure className="mk-why-photo">
-              <img src="/static/img/campus/amphi-medea.jpg" alt="Amphithéâtre de l’Université de Médéa" loading="lazy" decoding="async" />
-              <figcaption>Amphithéâtre de l’Université de Médéa · Photo : Vikoula5, CC BY-SA 3.0</figcaption>
+              <img src="/static/img/campus/universite-oum-el-bouaghi.jpg" alt="Université Larbi Ben M’hidi d’Oum El Bouaghi" loading="lazy" decoding="async" />
+              <figcaption>Université Larbi Ben M’hidi · Oum El Bouaghi</figcaption>
             </figure>
           </div>
           {why.map((w) => (

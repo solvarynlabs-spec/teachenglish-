@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 export type Slide = { src: string; place: string; credit: string };
 
 export const CAMPUS_SLIDES: Slide[] = [
+  { src: "/static/img/campus/universite-oum-el-bouaghi.jpg", place: "Université Larbi Ben M’hidi, Oum El Bouaghi", credit: "" },
   { src: "/static/img/campus/universite-alger.jpg", place: "Université d’Alger", credit: "Cherif Meriam · CC BY-SA 4.0" },
-  { src: "/static/img/campus/amphi-medea.jpg", place: "Université de Médéa", credit: "Vikoula5 · CC BY-SA 3.0" },
   { src: "/static/img/campus/usthb.jpg", place: "USTHB, Bab Ezzouar", credit: "K1saïd2005 · CC BY-SA 3.0" },
   { src: "/static/img/campus/universite-tlemcen.jpg", place: "Université de Tlemcen", credit: "Riad Salih · CC BY 4.0" },
 ];
@@ -40,7 +40,8 @@ export function SlideFoot({ slides, active }: { slides: Slide[]; active: number 
         ))}
       </span>
       <span className="hero2-credit">
-        {slides[active].place} · Photo : {slides[active].credit}
+        {slides[active].place}
+        {slides[active].credit && ` · Photo : ${slides[active].credit}`}
       </span>
     </div>
   );
