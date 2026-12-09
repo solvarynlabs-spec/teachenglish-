@@ -432,3 +432,87 @@
   font-weight: 600;
   font-size: 0.9rem;
 }
+
+/* Cartes de l'équipe animées */
+.ab-team {
+  perspective: 1000px;
+}
+
+.ab-person-wrap {
+  transform-style: preserve-3d;
+}
+
+.ab-person {
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.ab-person::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(159, 192, 240, 0.14) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: ab-shine 6s ease-in-out infinite 1.5s;
+  pointer-events: none;
+}
+
+.ab-person:hover {
+  border-color: rgba(159, 192, 240, 0.45);
+  box-shadow: 0 24px 50px -20px rgba(31, 95, 191, 0.65);
+}
+
+.ab-avatar-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 86px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+}
+
+.ab-avatar-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #9fc0f0, #1f5fbf, transparent 60%, #4a7fd1, #9fc0f0);
+  animation: ab-spin 4s linear infinite;
+  -webkit-mask: radial-gradient(circle, transparent 38px, #000 39px);
+  mask: radial-gradient(circle, transparent 38px, #000 39px);
+}
+
+.ab-avatar-ring .ab-avatar {
+  margin-bottom: 0;
+  box-shadow: 0 0 24px rgba(74, 127, 209, 0.55);
+}
+
+.ab-supervisors li {
+  will-change: transform;
+}
+
+@keyframes ab-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ab-shine {
+  0%,
+  60% {
+    transform: translateX(-120%);
+  }
+  85%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab-person::before,
+  .ab-avatar-ring::before {
+    animation: none;
+  }
+}

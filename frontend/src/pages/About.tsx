@@ -13,6 +13,54 @@ import "../styles/about.css";
 
 const EASE = [0.25, 0.1, 0.25, 1] as const;
 
+/** Carte d'une fondatrice : entrée en 3D, avatar qui « pop » avec un halo tournant, léger flottement. */
+function TeamCard({ index, name, phone, display }: { index: number; name: string; phone: string; display: string }) {
+  const reduce = useReducedMotion();
+  const initials = name
+    .split(" ")
+    .map((w) => w[0])
+    .join("");
+  const base = 0.15 + 0.25 * index;
+  const item = (delay: number) => ({
+    initial: reduce ? false : { opacity: 0, y: 14 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.4 },
+    transition: { delay: base + delay, duration: 0.5, ease: EASE },
+  });
+  return (
+    <motion.div
+      className="ab-person-wrap"
+      initial={reduce ? false : { opacity: 0, y: 60, rotateX: 35, scale: 0.92 }}
+      whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ delay: base, duration: 0.9, ease: EASE }}
+    >
+      <motion.div
+        className="ab-person"
+        animate={reduce ? undefined : { y: [0, -6, 0] }}
+        transition={{ duration: 5 + index, repeat: Infinity, ease: "easeInOut", delay: 1.2 + index * 0.6 }}
+        whileHover={reduce ? undefined : { y: -10, scale: 1.03, transition: { type: "spring", stiffness: 300, damping: 18 } }}
+      >
+        <motion.span
+          className="ab-avatar-ring"
+          aria-hidden="true"
+          initial={reduce ? false : { scale: 0, rotate: -120 }}
+          whileInView={{ scale: 1, rotate: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: base + 0.35, type: "spring", stiffness: 220, damping: 14 }}
+        >
+          <span className="ab-avatar">{initials}</span>
+        </motion.span>
+        <motion.strong {...item(0.55)}>{name}</motion.strong>
+        <motion.small {...item(0.7)}>Fondatrice · Master 2 Didactique des langues étrangères</motion.small>
+        <motion.a href={`tel:${phone}`} className="ab-phone" {...item(0.85)} whileHover={reduce ? undefined : { scale: 1.06 }}>
+          <Icon name="chat" className="icon icon-sm" /> {display}
+        </motion.a>
+      </motion.div>
+    </motion.div>
+  );
+}
+
 function FadeIn({
   children,
   delay = 0,
@@ -117,6 +165,7 @@ const SUPERVISORS = ["Karim Ayadi", "Khalil Chergui", "Sofian Zaidi"];
 
 export function AboutPage() {
   useLang();
+  const reduceMotion = useReducedMotion();
   return (
     <div className="about-page">
       <header className="ab-top">
@@ -216,28 +265,23 @@ export function AboutPage() {
           </FadeIn>
           <div className="ab-team">
             {STUDENTS.map((s, i) => (
-              <FadeIn key={s.name} className="ab-person" delay={0.1 * i}>
-                <span className="ab-avatar" aria-hidden="true">
-                  {s.name
-                    .split(" ")
-                    .map((w) => w[0])
-                    .join("")}
-                </span>
-                <strong>{s.name}</strong>
-                <small>Fondatrice · Master 2 Didactique des langues étrangères</small>
-                <a href={`tel:${s.phone}`} className="ab-phone">
-                  <Icon name="chat" className="icon icon-sm" /> {s.display}
-                </a>
-              </FadeIn>
+              <TeamCard key={s.name} index={i} name={s.name} phone={s.phone} display={s.display} />
             ))}
           </div>
           <FadeIn className="ab-supervisors" delay={0.2}>
             <p className="ab-kicker is-center">Encadrement</p>
             <ul>
-              {SUPERVISORS.map((n) => (
-                <li key={n}>
+              {SUPERVISORS.map((n, i) => (
+                <motion.li
+                  key={n}
+                  initial={reduceMotion ? false : { opacity: 0, y: 16, scale: 0.9 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: true, amount: 0.5 }}
+                  transition={{ delay: 0.5 + 0.12 * i, type: "spring", stiffness: 260, damping: 20 }}
+                  whileHover={reduceMotion ? undefined : { y: -3 }}
+                >
                   <Icon name="award" className="icon icon-sm" /> {n}
-                </li>
+                </motion.li>
               ))}
             </ul>
           </FadeIn>
