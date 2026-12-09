@@ -172,8 +172,8 @@ export function AboutPage() {
         <BrandLink dark />
         <div className="ab-top-actions">
           <LangSwitch dark />
-          <Link to="/" className="btn btn-sm ab-back">
-            <Icon name="arrowLeft" className="icon icon-sm" /> Accueil
+          <Link to="/" className="btn btn-sm ab-back" aria-label="Accueil">
+            <Icon name="arrowLeft" className="icon icon-sm" /> <span className="ab-back-label">Accueil</span>
           </Link>
         </div>
       </header>

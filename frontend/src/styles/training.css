@@ -821,3 +821,76 @@
     max-width: 150px;
   }
 }
+
+/* ---------- Téléphone ---------- */
+@media (max-width: 600px) {
+  /* Discipline et profil : un menu par ligne, rien de coupé */
+  .top-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: visible;
+  }
+
+  .top-filters label,
+  .top-filters .select-sm {
+    width: 100%;
+    max-width: none;
+  }
+
+  /* Scène du coach : titre en haut, avatar centré dessous, barre de commandes sur deux lignes */
+  .workspace {
+    grid-template-rows: auto auto 460px minmax(420px, auto);
+  }
+
+  .stage-copy {
+    left: var(--sp-3);
+    right: var(--sp-3);
+    top: var(--sp-3);
+    max-width: none;
+    grid-auto-flow: column;
+    align-items: center;
+    justify-content: start;
+    gap: var(--sp-3);
+  }
+
+  .stage-copy h1 {
+    font-size: 1.35rem;
+  }
+
+  .stage-avatar {
+    top: 64px;
+    bottom: 128px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    max-width: calc(100% - 2 * var(--sp-3));
+  }
+
+  .coach-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--sp-2);
+    padding: var(--sp-2);
+    border-radius: var(--radius-lg);
+  }
+
+  .coach-shortcuts {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .coach-mic {
+    justify-content: center;
+  }
+}
+
+/* Titre de la scène lisible sur la photo sombre */
+.stage-copy h1 {
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+
+.stage-copy h1 em {
+  background: none;
+  color: #9fc0f0;
+}

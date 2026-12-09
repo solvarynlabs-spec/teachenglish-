@@ -516,3 +516,46 @@
     animation: none;
   }
 }
+
+/* En-tête sur téléphone : le logo et le sélecteur de langue ne se chevauchent plus */
+.ab-top .brand {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ab-top-actions {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 560px) {
+  .ab-top {
+    padding: 10px 14px;
+  }
+
+  .ab-top .brand-copy small {
+    display: none;
+  }
+
+  .ab-top .brand-copy strong {
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+
+  .ab-top-actions {
+    gap: 6px;
+  }
+
+  .ab-back-label {
+    display: none;
+  }
+
+  .ab-back {
+    padding: 6px 10px;
+  }
+}
+
+@media (max-width: 340px) {
+  .ab-top .brand-copy {
+    display: none;
+  }
+}
