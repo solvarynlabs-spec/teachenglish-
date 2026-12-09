@@ -31,8 +31,8 @@ const LANDING_TOOLS = [
 /* Photo de la section contact : l’Université Larbi Ben M’hidi d’Oum El Bouaghi, berceau du projet.
    Tant que le fichier n’est pas déposé dans static/img/campus/, la photo de Béjaïa reste affichée. */
 const CONTACT_PHOTOS = [
-  { src: "/static/img/campus/universite-oum-el-bouaghi.jpg", credit: "Université Larbi Ben M’hidi · Oum El Bouaghi" },
-  { src: "/static/img/campus/universite-bejaia.jpg", credit: "Université de Béjaïa · Photo : Vermondo · CC BY-SA 3.0" },
+  { src: "/static/img/campus/universite-oum-el-bouaghi.jpg", credit: "Université Larbi Ben M’hidi · Oum El Bouaghi", focus: "center 55%" },
+  { src: "/static/img/campus/universite-bejaia.jpg", credit: "Université de Béjaïa · Photo : Vermondo · CC BY-SA 3.0", focus: "center" },
 ];
 
 const NAV_LINKS = [
@@ -166,6 +166,7 @@ function ContactSection({ topic, setTopic }: { topic: string; setTopic: (t: stri
       <div className="lp-contact-intro">
         <img
           src={contactPhoto.src}
+          style={{ objectPosition: contactPhoto.focus }}
           alt=""
           loading="lazy"
           decoding="async"
