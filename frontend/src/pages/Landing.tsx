@@ -8,6 +8,7 @@ import { CAMPUS_SLIDES, SlideFoot, Slideshow, useTicker } from "../components/Sl
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
 import { useAiProvider } from "./Privacy";
+import { KeychainStage, MotionLoader, MotionTicker, TimelineStatement } from "../landing/Showcase";
 
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
   { icon: "grad", title: "Parcours par discipline", text: "8 spécialités universitaires" },
@@ -79,8 +80,8 @@ const PLANS: Plan[] = [
   {
     name: "Contrats universités",
     tag: "Licences en volume",
-    price: "100 / 200 / 500",
-    unit: "professeurs",
+    price: "Sur devis",
+    unit: "100, 200 ou 500 enseignants",
     features: ["Espace établissement dédié", "Tarifs préférentiels", "Glossaire propre à l’université", "Suivi des membres"],
     cta: "Demander un devis",
     action: "contact",
@@ -246,6 +247,7 @@ export function LandingPage() {
   const [topic, setTopic] = useState("premium");
   const [menuOpen, setMenuOpen] = useState(false);
   const slide = useTicker(CAMPUS_SLIDES.length, 7000);
+  const [motionReady, setMotionReady] = useState(false);
   const goal = useTicker(HERO_GOALS.length, 3000);
   const toolsRef = useReveal<HTMLDivElement>();
   const aiProvider = useAiProvider();
@@ -342,6 +344,7 @@ export function LandingPage() {
         )}
       </header>
 
+      <MotionLoader ready={motionReady} />
       <main id="main">
         <section className="lp-hero" id="top">
           <Slideshow slides={CAMPUS_SLIDES} active={slide} />
@@ -394,6 +397,13 @@ export function LandingPage() {
           </div>
           <SlideFoot slides={CAMPUS_SLIDES} active={slide} />
         </section>
+
+        <section className="lm-section" aria-label="Vos outils en mouvement">
+          <KeychainStage onReady={() => setMotionReady(true)} />
+          <MotionTicker />
+        </section>
+
+        <TimelineStatement />
 
         <section className="mk-section" id="specialisations" aria-labelledby="spec-title">
           <div className="mk-section-head">
