@@ -142,7 +142,7 @@ export function AboutPage() {
           <div className="ab-center">
             <div className="ab-group">
               <FadeIn delay={0} y={40}>
-                <p className="ab-eyebrow">Startup algérienne · Université d’Oum El Bouaghi</p>
+                <p className="ab-eyebrow">Réalisé par SolvarynLabs · Université d’Oum El Bouaghi</p>
                 <h1 className="ab-heading" id="ab-title">
                   À propos
                 </h1>
@@ -209,10 +209,10 @@ export function AboutPage() {
           <FadeIn>
             <p className="ab-kicker is-center">L’équipe</p>
             <h2 className="ab-section-title" id="ab-team">
-              Réalisé à l’Université Larbi Ben M’hidi d’Oum El Bouaghi
+              Réalisé par SolvarynLabs
             </h2>
             <p className="ab-section-lead">
-              Département d’anglais · Spécialité anglais, Master 2 Didactique des langues étrangères
+              À l’Université Larbi Ben M’hidi d’Oum El Bouaghi · Département d’anglais · Spécialité anglais, Master 2 Didactique des langues étrangères
             </p>
           </FadeIn>
           <div className="ab-team">
@@ -251,7 +251,7 @@ export function AboutPage() {
       </main>
 
       <footer className="ab-footer">
-        <span>© {new Date().getFullYear()} TeachInEnglish · Oum El Bouaghi, Algérie</span>
+        <span>© {new Date().getFullYear()} TeachInEnglish · {"Réalisé par SolvarynLabs · Oum El Bouaghi, Algérie"}</span>
         <Link to="/confidentialite">Politique de confidentialité</Link>
       </footer>
     </div>

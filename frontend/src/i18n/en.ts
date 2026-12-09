@@ -1629,6 +1629,10 @@ export const EN: Record<string, string> = {
   "Paiement sur facture ou par virement ; aucune carte bancaire n’est demandée sur le site.": "Payment by invoice or bank transfer; no bank card is requested on the site.",
   "Bonjour, nous souhaitons un devis pour … enseignants.": "Hello, we would like a quote for … teachers.",
   "Bonjour, je souhaite souscrire à la formule": "Hello, I would like to subscribe to the plan",
+  "Réalisé par SolvarynLabs · Université d’Oum El Bouaghi": "Made by SolvarynLabs · University of Oum El Bouaghi",
+  "Réalisé par SolvarynLabs": "Made by SolvarynLabs",
+  "À l’Université Larbi Ben M’hidi d’Oum El Bouaghi · Département d’anglais · Spécialité anglais, Master 2 Didactique des langues étrangères": "At Larbi Ben M’hidi University, Oum El Bouaghi · English department · English, Master 2 in Foreign Language Didactics",
+  "Réalisé par SolvarynLabs · Oum El Bouaghi, Algérie": "Made by SolvarynLabs · Oum El Bouaghi, Algeria",
 };
 
 /** Textes avec une partie variable : $1, $2… reprennent les parties capturées. */
