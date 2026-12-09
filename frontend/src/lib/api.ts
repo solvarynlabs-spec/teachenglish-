@@ -56,6 +56,7 @@ import type {
   Usage,
   User,
 } from "../types";
+import { getLang } from "../i18n";
 import { parseNdjson } from "./ndjson";
 
 export class ApiError extends Error {
@@ -332,7 +333,8 @@ export async function streamChat(
     method: "POST",
     credentials: "same-origin",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    // La langue du site (bouton FR / EN) décide de la langue des réponses de l'IA.
+    body: JSON.stringify({ ...payload, lang: getLang() }),
     signal,
   });
   if (!response.ok || !response.body) {

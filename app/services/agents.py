@@ -148,8 +148,28 @@ def resolve_agent(agent_id: str | None) -> str | None:
     return LEGACY_AGENTS.get(agent_id, agent_id)
 
 
+# Règle de langue ajoutée en fin de prompt : elle prime sur les consignes « Respond primarily in French » des agents.
+LANGUAGE_RULES = {
+    "en": (
+        "LANGUAGE RULE (overrides any earlier language instruction): the learner is using the site in English. "
+        "Write your whole reply in English, including explanations, feedback and tips. "
+        "Only give a French equivalent in brackets when it helps for a technical term."
+    ),
+    "fr": (
+        "RÈGLE DE LANGUE (prime sur toute consigne précédente) : l'utilisateur utilise le site en français. "
+        "Rédigez les explications, le retour et les conseils en français. "
+        "Gardez en anglais les phrases modèles, les exemples, les termes à apprendre et les répliques de jeu de rôle."
+    ),
+}
+
+
 def build_system_prompt(
-    agent_id: str, domain: str, audience: str, message: str | None = None, extra_terms: list[dict] | None = None
+    agent_id: str,
+    domain: str,
+    audience: str,
+    message: str | None = None,
+    extra_terms: list[dict] | None = None,
+    lang: str | None = None,
 ) -> str:
     agent = AGENTS[agent_id]
     domain_label = DOMAINS.get(domain, DOMAINS["pedagogie"])
@@ -167,4 +187,7 @@ def build_system_prompt(
     )
     if matched:
         prompt += f"\n\n{matched}"
+    # Le coach d'oral reste en anglais : c'est une conversation d'entraînement.
+    if lang in LANGUAGE_RULES and not (agent_id == "speaking" and lang == "fr"):
+        prompt += f"\n\n{LANGUAGE_RULES[lang]}"
     return prompt

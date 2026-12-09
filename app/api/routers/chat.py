@@ -107,7 +107,7 @@ def prepare_chat(
         previous = []
 
     extra_terms = terms_for_user(db, user) if db is not None and user is not None else []
-    system = build_system_prompt(agent_id, domain, audience, message, extra_terms)
+    system = build_system_prompt(agent_id, domain, audience, message, extra_terms, lang=request.lang)
     messages = [{"role": "system", "content": system}]
     messages.extend(
         {"role": item["role"], "content": item["content"]}

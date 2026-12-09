@@ -11,7 +11,7 @@ import { initAvatar } from "../lib/avatar";
 import { renderMarkdown, stripMarkdown } from "../lib/markdown";
 import { sortAlphabetically } from "../lib/alphabet";
 import { useDictation, useSpeechSynthesis } from "../lib/speech";
-import { tr } from "../i18n";
+import { tr, useLang } from "../i18n";
 import { useApp } from "../state/AppContext";
 import type { Agent, Term, Usage } from "../types";
 
@@ -44,6 +44,7 @@ function AvatarFrame() {
 /* ---------- Glossaire ---------- */
 
 function TermsRail({ domain, onUse }: { domain: string; onUse: (term: Term) => void }) {
+  const lang = useLang();
   const [query, setQuery] = useState("");
   const [data, setData] = useState<{ label: string; terms: Term[] } | null>(null);
   const [error, setError] = useState(false);
@@ -90,7 +91,7 @@ function TermsRail({ domain, onUse }: { domain: string; onUse: (term: Term) => v
             <strong>
               {term.fr} <em>↔ {term.en}</em>
             </strong>
-            <small>{term.definition_fr}</small>
+            <small>{lang === "en" && term.definition_en ? term.definition_en : term.definition_fr}</small>
             {term.source === "org" && <span className="badge badge-accent term-badge">Établissement</span>}
           </button>
         ))}
