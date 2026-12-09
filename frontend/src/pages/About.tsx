@@ -207,9 +207,8 @@ export function AboutPage() {
             </span>
           </FadeIn>
           <FadeIn>
-            <p className="ab-kicker is-center">L’équipe</p>
             <h2 className="ab-section-title" id="ab-team">
-              Réalisé par SolvarynLabs
+              L’équipe
             </h2>
             <p className="ab-section-lead">
               À l’Université Larbi Ben M’hidi d’Oum El Bouaghi · Département d’anglais · Spécialité anglais, Master 2 Didactique des langues étrangères
