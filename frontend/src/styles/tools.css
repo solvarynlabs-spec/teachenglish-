@@ -3273,3 +3273,17 @@ span.mk-only-wide {
     grid-template-columns: 1fr;
   }
 }
+
+/* En-tête photo : boutons centrés verticalement, le crédit photo ne les chevauche plus */
+@media (min-width: 861px) {
+  .page-photo-header .page-actions {
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+  }
+}
+
+.page-photo-header .photo-credit {
+  top: var(--sp-2);
+  bottom: auto;
+}
