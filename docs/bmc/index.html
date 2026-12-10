@@ -4,224 +4,158 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>TeachInEnglish — Business Model Canvas</title>
-<meta name="claude:search" content="Business Model Canvas de TeachInEnglish, plateforme d'anglais académique pour les enseignants universitaires algériens. Le tableau classique de neuf cases (partenaires, activités, ressources, proposition de valeur, relations, canaux, segments, coûts, revenus) tracé dans un seul cadre bleu marine, avec les prix détaillés en dinars dans la case des revenus. Aussi appelé BMC, modèle économique ou canevas d'affaires." />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<meta name="claude:search" content="Business Model Canvas de TeachInEnglish, plateforme d'anglais académique pour les enseignants universitaires algériens. Un tableau simple en noir et blanc de neuf cases : partenaires, activités, ressources, proposition de valeur, relations, canaux, segments, coûts et revenus, avec les prix en dinars. Aussi appelé BMC ou modèle économique." />
 <style>
-/* VOICE: formel, le document d'une startup présenté à un jury universitaire.
-   IDEA: le tableau BMC classique de 9 cases, tracé d'un seul trait comme sur l'affiche officielle.
-   PICTURE: le tableau lui-même, pleine largeur, proposition de valeur en bleu au centre.
-   COLOUR and TYPE: couleurs du site (marine #1b2a41, bleu #1f5fbf, ciel #9fc0f0), Noto Sans.
-   LAYOUT: bandeau titre, puis 5 colonnes (2 cases empilées en 2e et 4e) et 2 cases en bas ; empilé sous 900px. */
-:root{color-scheme:light dark;
-  --bg:light-dark(#f4f7fc,#0d1524);--paper:light-dark(#fff,#142033);--ink:light-dark(#14202f,#e8eef8);
-  --soft:light-dark(#4d5b70,#a9b8cf);--rule:light-dark(#1b2a41,#5d7396);--navy:#1b2a41;--blue:#1f5fbf;
-  --sky:#9fc0f0;--tint:light-dark(#eaf1fc,#1a2a44)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: sobre, comme un document imprimé remis à un jury.
+   IDEA: le canevas BMC standard, simple tableau tracé au trait.
+   PICTURE: le tableau de 9 cases lui-même.
+   COLOUR and TYPE: noir sur blanc, filets noirs, Arial / Helvetica.
+   LAYOUT: titre, tableau 5 colonnes + 2 cases en bas, une seule page A3. */
+:root{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans","Segoe UI",Verdana,sans-serif;overflow-x:clip}
-h1,h2{margin:0;line-height:1.08;text-wrap:balance}
-ul{margin:0;padding-left:1.05em}li{margin:.22em 0}li::marker{color:var(--blue)}
-.band{padding:clamp(20px,3vw,40px) max(3vw,14px)}
-.wrap{max-width:1500px;margin:0 auto}
-.head{background:var(--navy);color:#fff}
-.head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px}
-.brand{display:flex;align-items:center;gap:14px}
-.brand svg{width:52px;height:52px;flex:none}
-.brand h1{font-size:clamp(30px,3.8vw,46px);font-weight:900;letter-spacing:-.02em}
-.brand h1 span{color:var(--sky)}
-.head p{margin:4px 0 0;color:#c7d5ec;font-size:16px}
-.meta{display:grid;gap:2px;text-align:right;color:#c7d5ec;font-size:14px}
-.meta b{color:#fff;font-size:16px}
-
-/* Le tableau de 9 cases */
-.bmc{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));background:var(--paper);border:2.5px solid var(--rule);
+body{margin:0;background:#fff;color:#111;font:15px/1.45 Arial,Helvetica,sans-serif;padding:28px max(3vw,14px)}
+.page{max-width:1500px;margin:0 auto}
+h1{font-size:26px;margin:0 0 2px}
+.sub{margin:0 0 16px;color:#444;font-size:14px}
+ul{margin:0;padding-left:1.1em}li{margin:.2em 0}
+.bmc{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));border:2px solid #111;
   grid-template-areas:
    "kp kp ka ka vp vp cr cr cs cs"
    "kp kp kr kr vp vp ch ch cs cs"
    "co co co co co rv rv rv rv rv"}
-.c{padding:14px 15px 13px;border-right:1.5px solid var(--rule);border-bottom:1.5px solid var(--rule);font-size:13.6px;line-height:1.45}
-.c h2{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:800;color:var(--blue);margin-bottom:8px}
-.c h2 i{display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:50%;background:var(--blue);color:#fff;font-style:normal;font-size:12px}
-.c p{margin:.15em 0 .4em;color:var(--soft)}
-.c strong{color:var(--ink)}
-.kp{grid-area:kp}.ka{grid-area:ka}.kr{grid-area:kr}.cr{grid-area:cr}.ch{grid-area:ch}.co{grid-area:co}.rv{grid-area:rv}
-.cs{grid-area:cs;border-right:0}.co,.rv{border-bottom:0}.rv{border-right:0}
-.vp{grid-area:vp;background:var(--blue);color:#fff}
-.vp h2{color:#fff}.vp h2 i{background:#fff;color:var(--blue)}
-.vp p,.vp li{color:#e3ecfb}.vp strong{color:#fff}.vp li::marker{color:var(--sky)}
-.vp .promise{font-size:17px;font-weight:800;line-height:1.3;color:#fff;margin:0 0 10px}
-.sub{font-weight:700;color:var(--ink);margin:6px 0 2px}
-.url{overflow-wrap:break-word;font-weight:600;color:var(--ink)}
-.note{font-size:12px;color:var(--soft);margin-top:6px}
-
-/* Prix détaillés dans la case revenus */
-.offers{width:100%;border-collapse:collapse;font-size:12.8px;margin:2px 0 6px}
-.offers th,.offers td{padding:6px 8px;border-bottom:1px solid var(--tint);text-align:left;vertical-align:top}
-.offers th{background:var(--tint);color:var(--blue);font-weight:800}
-.offers td.num,.offers th.num{text-align:right;white-space:nowrap}
-.offers td.num b{color:var(--blue)}
-.offers tr:last-child td{border-bottom:0}
-
-.foot{background:var(--navy);color:#c7d5ec;font-size:13px;padding-block:14px}
-.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
-
+.c{padding:12px 14px;border-right:1px solid #111;border-bottom:1px solid #111}
+.c h2{font-size:15px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.02em}
+.c p{margin:.3em 0}
+.kp{grid-area:kp}.ka{grid-area:ka}.kr{grid-area:kr}.vp{grid-area:vp}.cr{grid-area:cr}.ch{grid-area:ch}
+.cs{grid-area:cs;border-right:0}.co{grid-area:co;border-bottom:0}.rv{grid-area:rv;border-right:0;border-bottom:0}
+.lab{font-weight:700;margin:.5em 0 .1em}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:2px}
+th,td{border:1px solid #999;padding:5px 7px;text-align:left;vertical-align:top}
+th{background:#f0f0f0}
+td.num{white-space:nowrap;font-weight:700}
+.small{font-size:13px;color:#444;margin-top:6px}
+.foot{margin-top:10px;font-size:13px;color:#444}
 @media(max-width:900px){
-  .bmc{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"vp vp" "cs cs" "ch cr" "ka kr" "kp kp" "rv rv" "co co"}
-  .c{border-right:0}.c:not(.co){border-bottom:1.5px solid var(--rule)}.ch,.ka{border-right:1.5px solid var(--rule)}
-  .meta{text-align:left}}
-@media(max-width:600px){
-  .bmc{grid-template-columns:minmax(0,1fr);grid-template-areas:"vp" "cs" "ch" "cr" "ka" "kr" "kp" "rv" "co"}
-  .ch,.ka{border-right:0}
-  .offers thead{display:none}.offers tr{display:grid;padding-block:6px;border-bottom:1px solid var(--tint)}
-  .offers td{border:0;padding:2px 8px}.offers td.num{text-align:left}}
-@media print{@page{size:A3 landscape;margin:8mm}
-  body{background:#fff}.band{padding:10px 0}.head{padding:14px 18px}
-  .brand h1{font-size:34px}.brand svg{width:42px;height:42px}.head p{font-size:14px}
-  .c{font-size:14.4px;padding:14px 15px 12px}.c h2{font-size:16.5px;margin-bottom:8px}.c h2 i{width:25px;height:25px;font-size:13px}
-  .offers{font-size:13.6px}.offers th,.offers td{padding:5px 8px}.note{font-size:13px}
-  li{margin:.2em 0}.vp .promise{font-size:20px}.foot{padding:10px 18px}}
+  .bmc{grid-template-columns:minmax(0,1fr);grid-template-areas:"kp" "ka" "kr" "vp" "cr" "ch" "cs" "co" "rv"}
+  .c,.cs,.rv{border-right:0;border-bottom:1px solid #111}.rv{border-bottom:0}}
+@media print{@page{size:A3 landscape;margin:10mm}body{padding:0;font-size:16.5px}h1{font-size:28px}.c h2{font-size:16.5px}table{font-size:15px}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs><symbol id="cap" viewBox="0 0 64 64"><path d="M32 10 4 22l28 12 28-12z" fill="#4a7fd1"/><path d="M14 27v12c0 6 8 11 18 11s18-5 18-11V27L32 35z" fill="#1f5fbf"/><path d="M56 24v16" stroke="#9fc0f0" stroke-width="3" stroke-linecap="round"/><circle cx="56" cy="42" r="3.5" fill="#9fc0f0"/></symbol></defs>
-</svg>
+<div class="page">
+  <h1>Business Model Canvas — TeachInEnglish</h1>
+  <p class="sub">Plateforme d’anglais académique pour les enseignants universitaires algériens · Université Larbi Ben M’hidi, Oum El Bouaghi · Décembre 2026</p>
 
-<header class="band head">
-  <div class="wrap">
-    <div>
-      <div class="brand"><svg><use href="#cap"/></svg><h1>Teach<span>In</span>English</h1></div>
-      <p>Business Model Canvas — plateforme d’anglais académique pour les enseignants universitaires algériens</p>
-    </div>
-    <div class="meta">
-      <b>SolvarynLabs</b>
-      <span>Université Larbi Ben M’hidi · Oum El Bouaghi · Département d’anglais</span>
-      <span>Version du 10 décembre 2026</span>
-    </div>
-  </div>
-</header>
-
-<main class="band">
-  <div class="wrap bmc" role="table" aria-label="Business Model Canvas en 9 cases">
-
+  <div class="bmc">
     <section class="c kp">
-      <h2><i>8</i>Partenaires clés</h2>
+      <h2>Partenaires clés</h2>
       <ul>
-        <li><strong>Université Larbi Ben M’hidi</strong>, département d’anglais : terrain d’expérimentation et caution académique.</li>
-        <li><strong>Encadrement scientifique</strong> : Karim Ayadi, Khalil Chergui, Sofian Zaidi.</li>
-        <li><strong>Universités algériennes</strong> et leurs départements.</li>
-        <li><strong>Experts et formateurs d’anglais</strong> pour les séances individuelles.</li>
-        <li><strong>Prestataires techniques</strong> : Hostinger, Render (hébergement), Neon (base de données), Groq (modèles d’IA).</li>
-        <li><strong>Incubateurs</strong> et dispositifs startup universitaires (à solliciter).</li>
+        <li>Université Larbi Ben M’hidi, département d’anglais</li>
+        <li>Encadrants : Karim Ayadi, Khalil Chergui, Sofian Zaidi</li>
+        <li>Universités algériennes et leurs départements</li>
+        <li>Experts et formateurs d’anglais (séances individuelles)</li>
+        <li>Prestataires techniques : hébergement (Hostinger, Render), base de données (Neon), modèles d’IA (Groq)</li>
+        <li>Incubateurs universitaires</li>
       </ul>
     </section>
 
     <section class="c ka">
-      <h2><i>7</i>Activités clés</h2>
+      <h2>Activités clés</h2>
       <ul>
-        <li>Développer et maintenir la plateforme.</li>
-        <li>Concevoir les contenus : modules A à E, 181 termes FR ↔ EN dans 13 disciplines.</li>
-        <li>Améliorer les 6 agents IA.</li>
-        <li>Animer cours, conférences et séances 1-to-1.</li>
-        <li>Démarcher les universités.</li>
+        <li>Développement et maintenance de la plateforme</li>
+        <li>Création des contenus : modules, glossaires de 13 disciplines (181 termes)</li>
+        <li>Amélioration des agents IA</li>
+        <li>Cours, conférences et séances en ligne</li>
+        <li>Prospection des universités</li>
       </ul>
     </section>
 
     <section class="c kr">
-      <h2><i>6</i>Ressources clés</h2>
+      <h2>Ressources clés</h2>
       <ul>
-        <li><strong>Plateforme</strong> : test adaptatif CECRL, 6 agents IA, coach oral 3D, visio intégrée.</li>
-        <li><strong>Contenu</strong> : parcours par discipline, bibliothèque terminologique.</li>
-        <li><strong>Équipe</strong> : Amira Badri, Roudaina Hadjab (Master 2 Didactique des langues étrangères).</li>
+        <li>La plateforme : test de niveau, 6 agents IA, coach oral, visio</li>
+        <li>Contenu pédagogique par discipline</li>
+        <li>L’équipe : Amira Badri, Roudaina Hadjab (Master 2 Didactique des langues étrangères)</li>
       </ul>
     </section>
 
     <section class="c vp">
-      <h2><i>2</i>Proposition de valeur</h2>
-      <p class="promise">Enseigner, publier et collaborer en anglais, avec l’anglais exact de sa discipline.</p>
+      <h2>Proposition de valeur</h2>
+      <p><strong>Aider les enseignants universitaires à enseigner, publier et collaborer en anglais, dans leur discipline.</strong></p>
       <ul>
-        <li><strong>Coach d’anglais académique</strong> disponible à tout moment, en français ou en anglais.</li>
-        <li><strong>Discipline par discipline</strong> : médecine, ingénierie, économie, droit, sciences…</li>
-        <li><strong>Pratique réelle</strong> : préparer un cours, parler, répondre à un étudiant virtuel, rédiger un article.</li>
-        <li><strong>Niveau mesuré</strong> et feuille de route personnalisée.</li>
-        <li><strong>Cours et conférences en direct</strong> intégrés.</li>
-        <li><strong>Prix en dinars</strong>, adaptés aux enseignants algériens.</li>
+        <li>Anglais académique adapté à chaque discipline</li>
+        <li>Entraînement pratique : préparer un cours, parler, répondre aux étudiants, rédiger un article</li>
+        <li>Test de niveau et feuille de route personnalisée</li>
+        <li>Cours et conférences en direct sur la plateforme</li>
+        <li>Disponible à tout moment, en français ou en anglais</li>
+        <li>Prix en dinars, accessibles</li>
       </ul>
     </section>
 
     <section class="c cr">
-      <h2><i>4</i>Relations clients</h2>
+      <h2>Relations clients</h2>
       <ul>
-        <li>Libre-service : inscription gratuite.</li>
-        <li>Accompagnement personnalisé par l’IA.</li>
-        <li>Séances avec un expert.</li>
-        <li>Interlocuteur dédié pour chaque université.</li>
-        <li>Communauté : conférences entre pairs.</li>
+        <li>Inscription gratuite, en libre-service</li>
+        <li>Accompagnement personnalisé par l’IA</li>
+        <li>Séances avec un expert</li>
+        <li>Suivi dédié pour les universités</li>
       </ul>
     </section>
 
     <section class="c ch">
-      <h2><i>3</i>Canaux</h2>
+      <h2>Canaux</h2>
       <ul>
-        <li>Site : <span class="url">teachinenglish.<wbr>solvaryncareerdz.com</span></li>
-        <li>Départements et rectorats.</li>
-        <li>Journées d’études et colloques.</li>
-        <li>Réseaux sociaux, vidéo de présentation.</li>
-        <li>Bouche-à-oreille.</li>
+        <li>Site web de la plateforme</li>
+        <li>Départements et rectorats</li>
+        <li>Journées d’études et colloques</li>
+        <li>Réseaux sociaux</li>
+        <li>Bouche-à-oreille</li>
       </ul>
     </section>
 
     <section class="c cs">
-      <h2><i>1</i>Segments de clientèle</h2>
-      <p class="sub">Particuliers (B2C)</p>
+      <h2>Segments de clientèle</h2>
+      <p class="lab">Particuliers</p>
       <ul>
-        <li>Professeurs et maîtres de conférences qui passent à l’enseignement en anglais.</li>
-        <li>Enseignants-chercheurs qui publient à l’international.</li>
-        <li>Doctorants et étudiants de master.</li>
+        <li>Enseignants universitaires qui passent à l’anglais</li>
+        <li>Enseignants-chercheurs qui publient à l’international</li>
+        <li>Doctorants et étudiants de master</li>
       </ul>
-      <p class="sub">Institutions (B2B)</p>
+      <p class="lab">Institutions</p>
       <ul>
-        <li>Universités, facultés, départements.</li>
-        <li>Organisateurs de colloques.</li>
+        <li>Universités, facultés, départements</li>
+        <li>Organisateurs de colloques</li>
       </ul>
     </section>
 
     <section class="c co">
-      <h2><i>9</i>Structure des coûts</h2>
+      <h2>Structure des coûts</h2>
       <ul>
-        <li><strong>Infrastructure</strong> : hébergement du site et de l’API, base de données, nom de domaine.</li>
-        <li><strong>Intelligence artificielle</strong> : coût proportionnel au nombre de messages, maîtrisé par les quotas (30 et 300 par jour).</li>
-        <li><strong>Contenu pédagogique</strong> : rédaction et mise à jour des modules et glossaires.</li>
-        <li><strong>Experts</strong> rémunérés pour les séances individuelles.</li>
-        <li><strong>Commercial et marketing</strong> : démarchage des universités, événements, communication.</li>
-        <li><strong>Développement et maintenance</strong> de la plateforme.</li>
+        <li>Hébergement du site, base de données, nom de domaine</li>
+        <li>Coût de l’intelligence artificielle (selon le nombre de messages)</li>
+        <li>Création et mise à jour des contenus</li>
+        <li>Rémunération des experts pour les séances</li>
+        <li>Communication et prospection des universités</li>
+        <li>Développement et maintenance</li>
       </ul>
-      <p class="note">Coûts surtout variables : ils suivent l’usage de l’IA et le nombre de séances.</p>
     </section>
 
     <section class="c rv">
-      <h2><i>5</i>Sources de revenus</h2>
-      <table class="offers">
-        <thead><tr><th>Offre</th><th class="num">Prix</th><th>Ce qui est inclus</th></tr></thead>
+      <h2>Sources de revenus</h2>
+      <table>
+        <thead><tr><th>Offre</th><th>Prix</th><th>Contenu</th></tr></thead>
         <tbody>
-          <tr><td><strong>Free</strong> — découverte</td><td class="num"><b>0 DZD</b> / mois</td><td>Test de niveau adaptatif, glossaires par discipline, 6 agents IA (30 messages / jour)</td></tr>
-          <tr><td><strong>Premium</strong> — abonnement</td><td class="num"><b>3 500 DZD</b> / mois</td><td>Tous les parcours spécialisés, agents IA (300 messages / jour), suivi de progression détaillé, bibliothèque complète</td></tr>
-          <tr><td><strong>Séance individuelle</strong> — add-on Premium</td><td class="num"><b>5 000 DZD</b> / session</td><td>Séance 1-to-1 avec un expert, simulation de cours ou de soutenance, feedback personnalisé</td></tr>
-          <tr><td><strong>Contrat université</strong> — licences</td><td class="num"><b>Sur devis</b></td><td>Paliers de 100, 200 ou 500 enseignants : espace établissement, tarifs préférentiels, glossaire propre, suivi des membres</td></tr>
+          <tr><td>Free</td><td class="num">0 DZD / mois</td><td>Test de niveau, glossaires, 6 agents IA (30 messages par jour)</td></tr>
+          <tr><td>Premium</td><td class="num">3 500 DZD / mois</td><td>Tous les parcours, agents IA (300 messages par jour), suivi de progression, bibliothèque complète</td></tr>
+          <tr><td>Séance individuelle</td><td class="num">5 000 DZD / séance</td><td>Séance avec un expert, simulation de cours ou de soutenance, retour personnalisé</td></tr>
+          <tr><td>Contrat université</td><td class="num">Sur devis</td><td>Pour 100, 200 ou 500 enseignants : espace de l’établissement, tarifs réduits, glossaire propre, suivi des membres</td></tr>
         </tbody>
       </table>
-      <p class="note">Modèle freemium. Paiement par virement sur facture, formule activée à réception ; universités : devis puis convention signée.</p>
+      <p class="small">Paiement par virement sur facture. Universités : devis puis convention.</p>
     </section>
-
   </div>
-</main>
 
-<footer class="band foot">
-  <div class="wrap">
-    <span>TeachInEnglish · réalisé par SolvarynLabs · Oum El Bouaghi, Algérie</span>
-    <span>Amira Badri · Roudaina Hadjab — Master 2 Didactique des langues étrangères</span>
-  </div>
-</footer>
+  <p class="foot">Réalisé par Amira Badri et Roudaina Hadjab — Master 2 Didactique des langues étrangères, département d’anglais, Université Larbi Ben M’hidi, Oum El Bouaghi.</p>
+</div>
 </body>
 </html>
