@@ -4,340 +4,217 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>TeachInEnglish — Business Model Canvas</title>
-<meta name="claude:search" content="Business Model Canvas de TeachInEnglish, plateforme d'anglais académique pour les enseignants universitaires algériens. Les neuf blocs du modèle (partenaires, activités, ressources, proposition de valeur, relations, canaux, segments, coûts, revenus) sur une grille bleu marine, suivis d'une grille tarifaire détaillée en dinars. Aussi appelé BMC, modèle économique ou canevas d'affaires." />
+<meta name="claude:search" content="Business Model Canvas de TeachInEnglish, plateforme d'anglais académique pour les enseignants universitaires algériens. Le tableau classique de neuf cases (partenaires, activités, ressources, proposition de valeur, relations, canaux, segments, coûts, revenus) tracé dans un seul cadre bleu marine, avec les prix détaillés en dinars dans la case des revenus. Aussi appelé BMC, modèle économique ou canevas d'affaires." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 <style>
-/* VOICE: formel et net, un dossier de startup présenté à un jury universitaire.
-   IDEA: le canevas imprimé que l'on épingle au tableau : neuf cases tracées à l'encre, remplies à la main.
-   PICTURE: la grille BMC elle-même, pleine largeur, avec la proposition de valeur en bleu au centre.
-   COLOUR and TYPE: couleurs du site (marine #1b2a41, bleu #1f5fbf, ciel #9fc0f0), Noto Sans comme sur la plateforme.
-   LAYOUT: bandeau titre, canevas 5 colonnes + coûts/revenus, puis grille tarifaire et conditions ; empilé sous 900px. */
+/* VOICE: formel, le document d'une startup présenté à un jury universitaire.
+   IDEA: le tableau BMC classique de 9 cases, tracé d'un seul trait comme sur l'affiche officielle.
+   PICTURE: le tableau lui-même, pleine largeur, proposition de valeur en bleu au centre.
+   COLOUR and TYPE: couleurs du site (marine #1b2a41, bleu #1f5fbf, ciel #9fc0f0), Noto Sans.
+   LAYOUT: bandeau titre, puis 5 colonnes (2 cases empilées en 2e et 4e) et 2 cases en bas ; empilé sous 900px. */
 :root{color-scheme:light dark;
   --bg:light-dark(#f4f7fc,#0d1524);--paper:light-dark(#fff,#142033);--ink:light-dark(#14202f,#e8eef8);
-  --soft:light-dark(#4d5b70,#a9b8cf);--line:light-dark(#d5deec,#2a3a55);--navy:#1b2a41;--blue:#1f5fbf;
+  --soft:light-dark(#4d5b70,#a9b8cf);--rule:light-dark(#1b2a41,#5d7396);--navy:#1b2a41;--blue:#1f5fbf;
   --sky:#9fc0f0;--tint:light-dark(#eaf1fc,#1a2a44)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans","Segoe UI",Verdana,sans-serif;overflow-x:clip}
-h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance}
-ul{margin:0;padding-left:1.1em}li{margin:.28em 0}li::marker{color:var(--blue)}
-.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
-.wrap{max-width:1400px;margin:0 auto}
-/* En-tête */
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans","Segoe UI",Verdana,sans-serif;overflow-x:clip}
+h1,h2{margin:0;line-height:1.08;text-wrap:balance}
+ul{margin:0;padding-left:1.05em}li{margin:.22em 0}li::marker{color:var(--blue)}
+.band{padding:clamp(20px,3vw,40px) max(3vw,14px)}
+.wrap{max-width:1500px;margin:0 auto}
 .head{background:var(--navy);color:#fff}
-.head .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px}
-.brand{display:flex;align-items:center;gap:16px}
-.brand svg{width:58px;height:58px;flex:none}
-.brand h1{font-size:clamp(32px,4.4vw,50px);font-weight:900;letter-spacing:-.02em}
+.head .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand svg{width:52px;height:52px;flex:none}
+.brand h1{font-size:clamp(30px,3.8vw,46px);font-weight:900;letter-spacing:-.02em}
 .brand h1 span{color:var(--sky)}
-.head p{margin:6px 0 0;color:#c7d5ec;font-size:17px;max-width:60ch}
-.meta{display:grid;gap:4px;text-align:right;color:#c7d5ec;font-size:14px}
+.head p{margin:4px 0 0;color:#c7d5ec;font-size:16px}
+.meta{display:grid;gap:2px;text-align:right;color:#c7d5ec;font-size:14px}
 .meta b{color:#fff;font-size:16px}
-/* Canevas */
-.canvas{display:grid;gap:10px;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto auto auto;
-  grid-template-areas:"kp ka vp cr cs" "kp kr vp ch cs" "co co co rv rv"}
-.cell{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:18px 18px 16px;font-size:14.5px}
-.cell h2{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:800;color:var(--blue);margin-bottom:10px}
-.cell h2 svg{width:22px;height:22px;flex:none}
-.cell p{margin:.2em 0 .5em;color:var(--soft)}
-.cell strong{color:var(--ink)}
-.kp{grid-area:kp}.ka{grid-area:ka}.kr{grid-area:kr}.cr{grid-area:cr}.ch{grid-area:ch}.cs{grid-area:cs}.co{grid-area:co}.rv{grid-area:rv}
-.vp{grid-area:vp;background:var(--blue);border-color:var(--blue);color:#fff}
-.vp h2{color:#fff}.vp p,.vp li{color:#e3ecfb}.vp strong{color:#fff}.vp li::marker{color:var(--sky)}
-.vp .promise{font-size:19px;font-weight:800;line-height:1.3;color:#fff;margin:0 0 12px}
-.tag{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--tint);color:var(--blue);font-size:12.5px;font-weight:700;margin:2px 4px 2px 0}
-.rv .prices{display:grid;gap:6px;margin:4px 0 10px}
-.price{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 10px;border-radius:8px;background:var(--tint)}
-.price span{color:var(--ink);font-weight:600}
-.price b{white-space:nowrap;color:var(--blue);font-weight:800}
-.url{overflow-wrap:anywhere;font-weight:600;color:var(--ink)}
-.note{font-size:13px;color:var(--soft);margin-top:8px}
-/* Tarifs */
-.sec-title{font-size:clamp(28px,3vw,40px);font-weight:900;margin-bottom:8px}
-.lead{color:var(--soft);max-width:70ch;margin:0 0 26px}
-.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.plan{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px}
-.plan.hl{border-color:var(--blue);box-shadow:0 18px 40px -24px rgba(31,95,191,.7)}
-.plan .kind{font-size:13px;font-weight:700;color:var(--blue)}
-.plan h3{font-size:21px;font-weight:800}
-.amount{font-size:clamp(28px,2.6vw,36px);font-weight:900;white-space:nowrap;line-height:1}
-.amount small{font-size:14px;font-weight:600;color:var(--soft)}
-.plan ul{font-size:14.5px;flex:1}
-.who{font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-top:10px}
-table{width:100%;border-collapse:collapse;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px;margin-top:26px}
-th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{background:var(--navy);color:#fff;font-weight:700}
-td.num,th.num{text-align:right;white-space:nowrap}
-tr:last-child td{border-bottom:0}
-.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
-.box{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:18px 20px}
-.box h3{font-size:17px;font-weight:800;margin-bottom:8px;color:var(--blue)}
-.box ol{margin:0;padding-left:1.2em}
-.foot{background:var(--navy);color:#c7d5ec;font-size:14px}
-.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
-@media(max-width:1100px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Le tableau de 9 cases */
+.bmc{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));background:var(--paper);border:2.5px solid var(--rule);
+  grid-template-areas:
+   "kp kp ka ka vp vp cr cr cs cs"
+   "kp kp kr kr vp vp ch ch cs cs"
+   "co co co co co rv rv rv rv rv"}
+.c{padding:14px 15px 13px;border-right:1.5px solid var(--rule);border-bottom:1.5px solid var(--rule);font-size:13.6px;line-height:1.45}
+.c h2{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:800;color:var(--blue);margin-bottom:8px}
+.c h2 i{display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:50%;background:var(--blue);color:#fff;font-style:normal;font-size:12px}
+.c p{margin:.15em 0 .4em;color:var(--soft)}
+.c strong{color:var(--ink)}
+.kp{grid-area:kp}.ka{grid-area:ka}.kr{grid-area:kr}.cr{grid-area:cr}.ch{grid-area:ch}.co{grid-area:co}.rv{grid-area:rv}
+.cs{grid-area:cs;border-right:0}.co,.rv{border-bottom:0}.rv{border-right:0}
+.vp{grid-area:vp;background:var(--blue);color:#fff}
+.vp h2{color:#fff}.vp h2 i{background:#fff;color:var(--blue)}
+.vp p,.vp li{color:#e3ecfb}.vp strong{color:#fff}.vp li::marker{color:var(--sky)}
+.vp .promise{font-size:17px;font-weight:800;line-height:1.3;color:#fff;margin:0 0 10px}
+.sub{font-weight:700;color:var(--ink);margin:6px 0 2px}
+.url{overflow-wrap:break-word;font-weight:600;color:var(--ink)}
+.note{font-size:12px;color:var(--soft);margin-top:6px}
+
+/* Prix détaillés dans la case revenus */
+.offers{width:100%;border-collapse:collapse;font-size:12.8px;margin:2px 0 6px}
+.offers th,.offers td{padding:6px 8px;border-bottom:1px solid var(--tint);text-align:left;vertical-align:top}
+.offers th{background:var(--tint);color:var(--blue);font-weight:800}
+.offers td.num,.offers th.num{text-align:right;white-space:nowrap}
+.offers td.num b{color:var(--blue)}
+.offers tr:last-child td{border-bottom:0}
+
+.foot{background:var(--navy);color:#c7d5ec;font-size:13px;padding-block:14px}
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+
 @media(max-width:900px){
-  .canvas{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"vp vp" "cs cs" "ch cr" "ka kr" "kp kp" "rv rv" "co co"}
-  .cols{grid-template-columns:minmax(0,1fr)}.meta{text-align:left}}
+  .bmc{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"vp vp" "cs cs" "ch cr" "ka kr" "kp kp" "rv rv" "co co"}
+  .c{border-right:0}.c:not(.co){border-bottom:1.5px solid var(--rule)}.ch,.ka{border-right:1.5px solid var(--rule)}
+  .meta{text-align:left}}
 @media(max-width:600px){
-  .canvas{grid-template-columns:minmax(0,1fr);grid-template-areas:"vp" "cs" "ch" "cr" "ka" "kr" "kp" "rv" "co"}
-  .plans{grid-template-columns:minmax(0,1fr)}
-  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}
-  .stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:8.5em}
-  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700;color:var(--soft);white-space:normal}
-  .stack td.num{text-align:left}}
-@media print{@page{size:A3 landscape;margin:10mm}body{background:#fff;font-size:13px}
-  .band{padding:10px 0}.head{padding:14px 18px}.pricing{break-before:page}.cell,.plan,.box,table{break-inside:avoid}
-  .brand h1{font-size:36px}.brand svg{width:44px;height:44px}.head p{font-size:14px}
-  .canvas{gap:7px}.cell{padding:13px 14px 12px;font-size:12.8px;line-height:1.45;border-radius:10px}
-  .cell h2{font-size:14.5px;margin-bottom:7px}.cell h2 svg{width:17px;height:17px}
-  li{margin:.16em 0}.vp .promise{font-size:17px;margin-bottom:9px}
-  .price{padding:4px 8px}.rv .prices{gap:4px;margin:2px 0 6px}.note{font-size:10.5px;margin-top:4px}
-  .foot{padding:10px 18px}}
+  .bmc{grid-template-columns:minmax(0,1fr);grid-template-areas:"vp" "cs" "ch" "cr" "ka" "kr" "kp" "rv" "co"}
+  .ch,.ka{border-right:0}
+  .offers thead{display:none}.offers tr{display:grid;padding-block:6px;border-bottom:1px solid var(--tint)}
+  .offers td{border:0;padding:2px 8px}.offers td.num{text-align:left}}
+@media print{@page{size:A3 landscape;margin:8mm}
+  body{background:#fff}.band{padding:10px 0}.head{padding:14px 18px}
+  .brand h1{font-size:34px}.brand svg{width:42px;height:42px}.head p{font-size:14px}
+  .c{font-size:14.4px;padding:14px 15px 12px}.c h2{font-size:16.5px;margin-bottom:8px}.c h2 i{width:25px;height:25px;font-size:13px}
+  .offers{font-size:13.6px}.offers th,.offers td{padding:5px 8px}.note{font-size:13px}
+  li{margin:.2em 0}.vp .promise{font-size:20px}.foot{padding:10px 18px}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <symbol id="cap" viewBox="0 0 64 64"><path d="M32 10 4 22l28 12 28-12z" fill="#4a7fd1"/><path d="M14 27v12c0 6 8 11 18 11s18-5 18-11V27L32 35z" fill="#1f5fbf"/><path d="M56 24v16" stroke="#9fc0f0" stroke-width="3" stroke-linecap="round"/><circle cx="56" cy="42" r="3.5" fill="#9fc0f0"/></symbol>
-    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-    <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4M12 11v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
-    <symbol id="i-gift" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
-    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
-    <symbol id="i-truck" viewBox="0 0 24 24"><path d="M4 12h12M12 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="8.5" r="1.5" fill="currentColor"/></symbol>
-    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 9h-4.5a2 2 0 0 0 0 4h3a2 2 0 0 1 0 4H9M12 7v2M12 17v-0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-  </defs>
+  <defs><symbol id="cap" viewBox="0 0 64 64"><path d="M32 10 4 22l28 12 28-12z" fill="#4a7fd1"/><path d="M14 27v12c0 6 8 11 18 11s18-5 18-11V27L32 35z" fill="#1f5fbf"/><path d="M56 24v16" stroke="#9fc0f0" stroke-width="3" stroke-linecap="round"/><circle cx="56" cy="42" r="3.5" fill="#9fc0f0"/></symbol></defs>
 </svg>
 
 <header class="band head">
   <div class="wrap">
     <div>
       <div class="brand"><svg><use href="#cap"/></svg><h1>Teach<span>In</span>English</h1></div>
-      <p>Business Model Canvas — la plateforme d’anglais académique pour les enseignants universitaires algériens.</p>
+      <p>Business Model Canvas — plateforme d’anglais académique pour les enseignants universitaires algériens</p>
     </div>
     <div class="meta">
       <b>SolvarynLabs</b>
-      <span>Université Larbi Ben M’hidi · Oum El Bouaghi</span>
-      <span>Département d’anglais</span>
+      <span>Université Larbi Ben M’hidi · Oum El Bouaghi · Département d’anglais</span>
       <span>Version du 10 décembre 2026</span>
     </div>
   </div>
 </header>
 
-<main>
-<section class="band" aria-label="Business Model Canvas">
-  <div class="wrap canvas">
+<main class="band">
+  <div class="wrap bmc" role="table" aria-label="Business Model Canvas en 9 cases">
 
-    <article class="cell kp">
-      <h2><svg><use href="#i-link"/></svg>Partenaires clés</h2>
+    <section class="c kp">
+      <h2><i>8</i>Partenaires clés</h2>
       <ul>
         <li><strong>Université Larbi Ben M’hidi</strong>, département d’anglais : terrain d’expérimentation et caution académique.</li>
         <li><strong>Encadrement scientifique</strong> : Karim Ayadi, Khalil Chergui, Sofian Zaidi.</li>
-        <li><strong>Universités algériennes</strong> et leurs départements, premiers clients en licences.</li>
-        <li><strong>Experts et formateurs d’anglais</strong> qui animent les séances individuelles.</li>
-        <li><strong>Prestataires techniques</strong> : hébergement (Hostinger, Render), base de données (Neon), fournisseur de modèles d’IA (Groq).</li>
-        <li><strong>Incubateurs et dispositifs startup</strong> universitaires (à solliciter).</li>
+        <li><strong>Universités algériennes</strong> et leurs départements.</li>
+        <li><strong>Experts et formateurs d’anglais</strong> pour les séances individuelles.</li>
+        <li><strong>Prestataires techniques</strong> : Hostinger, Render (hébergement), Neon (base de données), Groq (modèles d’IA).</li>
+        <li><strong>Incubateurs</strong> et dispositifs startup universitaires (à solliciter).</li>
       </ul>
-    </article>
+    </section>
 
-    <article class="cell ka">
-      <h2><svg><use href="#i-gear"/></svg>Activités clés</h2>
+    <section class="c ka">
+      <h2><i>7</i>Activités clés</h2>
       <ul>
-        <li>Développer et maintenir la plateforme web.</li>
-        <li>Concevoir les contenus : modules A à E, glossaires de 13 disciplines (181 termes FR ↔ EN).</li>
-        <li>Paramétrer et améliorer les 6 agents IA.</li>
-        <li>Animer cours et conférences en ligne, séances 1-to-1.</li>
-        <li>Démarcher les universités et signer les conventions.</li>
+        <li>Développer et maintenir la plateforme.</li>
+        <li>Concevoir les contenus : modules A à E, 181 termes FR ↔ EN dans 13 disciplines.</li>
+        <li>Améliorer les 6 agents IA.</li>
+        <li>Animer cours, conférences et séances 1-to-1.</li>
+        <li>Démarcher les universités.</li>
       </ul>
-    </article>
+    </section>
 
-    <article class="cell kr">
-      <h2><svg><use href="#i-box"/></svg>Ressources clés</h2>
+    <section class="c kr">
+      <h2><i>6</i>Ressources clés</h2>
       <ul>
-        <li><strong>La plateforme</strong> : test de niveau adaptatif (CECRL), 6 agents IA, coach oral 3D, visio intégrée.</li>
-        <li><strong>Le contenu pédagogique</strong> : parcours par discipline, bibliothèque terminologique.</li>
-        <li><strong>L’équipe</strong> : Amira Badri et Roudaina Hadjab, Master 2 Didactique des langues étrangères.</li>
-        <li>Le réseau universitaire d’Oum El Bouaghi.</li>
+        <li><strong>Plateforme</strong> : test adaptatif CECRL, 6 agents IA, coach oral 3D, visio intégrée.</li>
+        <li><strong>Contenu</strong> : parcours par discipline, bibliothèque terminologique.</li>
+        <li><strong>Équipe</strong> : Amira Badri, Roudaina Hadjab (Master 2 Didactique des langues étrangères).</li>
       </ul>
-    </article>
+    </section>
 
-    <article class="cell vp">
-      <h2><svg><use href="#i-gift"/></svg>Proposition de valeur</h2>
+    <section class="c vp">
+      <h2><i>2</i>Proposition de valeur</h2>
       <p class="promise">Enseigner, publier et collaborer en anglais, avec l’anglais exact de sa discipline.</p>
       <ul>
-        <li><strong>Un coach d’anglais académique</strong> disponible à tout moment, en français ou en anglais.</li>
+        <li><strong>Coach d’anglais académique</strong> disponible à tout moment, en français ou en anglais.</li>
         <li><strong>Discipline par discipline</strong> : médecine, ingénierie, économie, droit, sciences…</li>
-        <li><strong>Pratique réelle</strong> : préparer un cours, s’entraîner à l’oral, répondre à un étudiant virtuel, rédiger un article.</li>
-        <li><strong>Niveau mesuré</strong> par un test adaptatif et une feuille de route personnalisée.</li>
-        <li><strong>Cours et conférences en direct</strong> sans outil externe.</li>
-        <li><strong>Prix en dinars</strong>, pensés pour le budget d’un enseignant algérien.</li>
+        <li><strong>Pratique réelle</strong> : préparer un cours, parler, répondre à un étudiant virtuel, rédiger un article.</li>
+        <li><strong>Niveau mesuré</strong> et feuille de route personnalisée.</li>
+        <li><strong>Cours et conférences en direct</strong> intégrés.</li>
+        <li><strong>Prix en dinars</strong>, adaptés aux enseignants algériens.</li>
       </ul>
-    </article>
+    </section>
 
-    <article class="cell cr">
-      <h2><svg><use href="#i-heart"/></svg>Relations clients</h2>
+    <section class="c cr">
+      <h2><i>4</i>Relations clients</h2>
       <ul>
-        <li>Libre-service : inscription gratuite, sans engagement.</li>
-        <li>Accompagnement personnalisé par les agents IA et la feuille de route.</li>
-        <li>Séances individuelles avec un expert.</li>
-        <li>Interlocuteur dédié et suivi des membres pour chaque université.</li>
-        <li>Communauté d’enseignants : conférences entre pairs.</li>
+        <li>Libre-service : inscription gratuite.</li>
+        <li>Accompagnement personnalisé par l’IA.</li>
+        <li>Séances avec un expert.</li>
+        <li>Interlocuteur dédié pour chaque université.</li>
+        <li>Communauté : conférences entre pairs.</li>
       </ul>
-    </article>
+    </section>
 
-    <article class="cell ch">
-      <h2><svg><use href="#i-truck"/></svg>Canaux</h2>
+    <section class="c ch">
+      <h2><i>3</i>Canaux</h2>
       <ul>
-        <li>Site web : <span class="url">teachinenglish.solvaryncareerdz.com</span></li>
-        <li>Départements et rectorats des universités.</li>
-        <li>Journées d’études, colloques, séminaires.</li>
-        <li>Réseaux sociaux et vidéo de présentation.</li>
-        <li>Bouche-à-oreille entre collègues.</li>
+        <li>Site : <span class="url">teachinenglish.<wbr>solvaryncareerdz.com</span></li>
+        <li>Départements et rectorats.</li>
+        <li>Journées d’études et colloques.</li>
+        <li>Réseaux sociaux, vidéo de présentation.</li>
+        <li>Bouche-à-oreille.</li>
       </ul>
-    </article>
+    </section>
 
-    <article class="cell cs">
-      <h2><svg><use href="#i-users"/></svg>Segments de clientèle</h2>
-      <p><strong>Particuliers (B2C)</strong></p>
+    <section class="c cs">
+      <h2><i>1</i>Segments de clientèle</h2>
+      <p class="sub">Particuliers (B2C)</p>
       <ul>
         <li>Professeurs et maîtres de conférences qui passent à l’enseignement en anglais.</li>
-        <li>Enseignants-chercheurs qui publient et présentent à l’international.</li>
+        <li>Enseignants-chercheurs qui publient à l’international.</li>
         <li>Doctorants et étudiants de master.</li>
       </ul>
-      <p style="margin-top:10px"><strong>Institutions (B2B)</strong></p>
+      <p class="sub">Institutions (B2B)</p>
       <ul>
-        <li>Universités, facultés et départements.</li>
-        <li>Organisateurs de colloques et conférences.</li>
+        <li>Universités, facultés, départements.</li>
+        <li>Organisateurs de colloques.</li>
       </ul>
-    </article>
+    </section>
 
-    <article class="cell co">
-      <h2><svg><use href="#i-tag"/></svg>Structure des coûts</h2>
+    <section class="c co">
+      <h2><i>9</i>Structure des coûts</h2>
       <ul>
         <li><strong>Infrastructure</strong> : hébergement du site et de l’API, base de données, nom de domaine.</li>
-        <li><strong>Intelligence artificielle</strong> : coût des modèles, proportionnel au nombre de messages (d’où les quotas de 30 et 300 messages par jour).</li>
-        <li><strong>Contenu et pédagogie</strong> : rédaction des modules, glossaires et mises à jour.</li>
-        <li><strong>Rémunération des experts</strong> des séances individuelles.</li>
+        <li><strong>Intelligence artificielle</strong> : coût proportionnel au nombre de messages, maîtrisé par les quotas (30 et 300 par jour).</li>
+        <li><strong>Contenu pédagogique</strong> : rédaction et mise à jour des modules et glossaires.</li>
+        <li><strong>Experts</strong> rémunérés pour les séances individuelles.</li>
         <li><strong>Commercial et marketing</strong> : démarchage des universités, événements, communication.</li>
         <li><strong>Développement et maintenance</strong> de la plateforme.</li>
       </ul>
-      <p class="note">Coûts surtout variables : ils augmentent avec l’usage de l’IA et le nombre de séances, ce qui garde la startup légère au démarrage.</p>
-    </article>
+      <p class="note">Coûts surtout variables : ils suivent l’usage de l’IA et le nombre de séances.</p>
+    </section>
 
-    <article class="cell rv">
-      <h2><svg><use href="#i-coin"/></svg>Sources de revenus</h2>
-      <div class="prices">
-        <div class="price"><span>Free — découverte</span><b>0 DZD / mois</b></div>
-        <div class="price"><span>Abonnement Premium</span><b>3 500 DZD / mois</b></div>
-        <div class="price"><span>Séance individuelle (add-on Premium)</span><b>5 000 DZD / session</b></div>
-        <div class="price"><span>Contrat université (100, 200 ou 500 enseignants)</span><b>Sur devis</b></div>
-      </div>
-      <p>Modèle <strong>freemium</strong> : la formule gratuite attire, l’abonnement et les séances génèrent le revenu récurrent, les contrats universités apportent le volume.</p>
-      <p class="note">Paiement par virement sur facture ; formule activée dès réception du paiement.</p>
-    </article>
+    <section class="c rv">
+      <h2><i>5</i>Sources de revenus</h2>
+      <table class="offers">
+        <thead><tr><th>Offre</th><th class="num">Prix</th><th>Ce qui est inclus</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Free</strong> — découverte</td><td class="num"><b>0 DZD</b> / mois</td><td>Test de niveau adaptatif, glossaires par discipline, 6 agents IA (30 messages / jour)</td></tr>
+          <tr><td><strong>Premium</strong> — abonnement</td><td class="num"><b>3 500 DZD</b> / mois</td><td>Tous les parcours spécialisés, agents IA (300 messages / jour), suivi de progression détaillé, bibliothèque complète</td></tr>
+          <tr><td><strong>Séance individuelle</strong> — add-on Premium</td><td class="num"><b>5 000 DZD</b> / session</td><td>Séance 1-to-1 avec un expert, simulation de cours ou de soutenance, feedback personnalisé</td></tr>
+          <tr><td><strong>Contrat université</strong> — licences</td><td class="num"><b>Sur devis</b></td><td>Paliers de 100, 200 ou 500 enseignants : espace établissement, tarifs préférentiels, glossaire propre, suivi des membres</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Modèle freemium. Paiement par virement sur facture, formule activée à réception ; universités : devis puis convention signée.</p>
+    </section>
 
   </div>
-</section>
-
-<section class="band pricing" aria-labelledby="t-prix">
-  <div class="wrap">
-    <h2 class="sec-title" id="t-prix">Grille tarifaire détaillée</h2>
-    <p class="lead">Quatre offres, du premier essai gratuit au contrat d’établissement. Tous les prix sont en dinars algériens (DZD).</p>
-
-    <div class="plans">
-      <article class="plan">
-        <span class="kind">Découverte</span>
-        <h3>Free</h3>
-        <div class="amount">0 DZD <small>/ mois</small></div>
-        <ul>
-          <li>Test de niveau adaptatif (CECRL indicatif)</li>
-          <li>Glossaires par discipline</li>
-          <li>6 agents IA, 30 messages par jour</li>
-        </ul>
-        <p class="who">Pour : découvrir la plateforme et mesurer son niveau.</p>
-      </article>
-      <article class="plan hl">
-        <span class="kind">Le plus populaire</span>
-        <h3>Premium</h3>
-        <div class="amount">3 500 DZD <small>/ mois</small></div>
-        <ul>
-          <li>Tous les parcours spécialisés</li>
-          <li>Agents IA, 300 messages par jour</li>
-          <li>Suivi de progression détaillé</li>
-          <li>Bibliothèque terminologique complète</li>
-        </ul>
-        <p class="who">Pour : l’enseignant qui prépare ses cours et publications en anglais.</p>
-      </article>
-      <article class="plan">
-        <span class="kind">Séances individuelles</span>
-        <h3>Add-on Premium</h3>
-        <div class="amount">5 000 DZD <small>/ session</small></div>
-        <ul>
-          <li>Séance 1-to-1 avec un expert</li>
-          <li>Simulation de cours ou de soutenance</li>
-          <li>Feedback personnalisé</li>
-        </ul>
-        <p class="who">Pour : avant un cours important, une soutenance ou une conférence.</p>
-      </article>
-      <article class="plan">
-        <span class="kind">Licences en volume</span>
-        <h3>Contrat université</h3>
-        <div class="amount">Sur devis</div>
-        <ul>
-          <li>Paliers de 100, 200 ou 500 enseignants</li>
-          <li>Espace établissement dédié</li>
-          <li>Tarifs préférentiels par enseignant</li>
-          <li>Glossaire propre à l’université</li>
-          <li>Suivi des membres</li>
-        </ul>
-        <p class="who">Pour : facultés et universités qui forment leurs équipes.</p>
-      </article>
-    </div>
-
-    <table class="stack">
-      <thead><tr><th>Offre</th><th class="num">Prix</th><th>Messages IA</th><th>Contenu</th><th>Accompagnement</th></tr></thead>
-      <tbody>
-        <tr><td>Free</td><td class="num">0 DZD / mois</td><td>30 par jour</td><td>Test de niveau, glossaires</td><td>Libre-service</td></tr>
-        <tr><td>Premium</td><td class="num">3 500 DZD / mois</td><td>300 par jour</td><td>Tous les parcours, bibliothèque complète</td><td>Suivi de progression détaillé</td></tr>
-        <tr><td>Add-on séance</td><td class="num">5 000 DZD / session</td><td>—</td><td>Simulation de cours ou de soutenance</td><td>Expert en 1-to-1, feedback personnalisé</td></tr>
-        <tr><td>Contrat université</td><td class="num">Sur devis</td><td>Selon convention</td><td>Espace et glossaire de l’établissement</td><td>Interlocuteur dédié, suivi des membres</td></tr>
-      </tbody>
-    </table>
-
-    <div class="cols">
-      <div class="box">
-        <h3>Souscrire à Premium ou à une séance</h3>
-        <ol>
-          <li>L’utilisateur envoie sa demande depuis le site.</li>
-          <li>Il reçoit par e-mail la facture et les coordonnées de paiement (virement).</li>
-          <li>La formule est activée sur son compte dès réception du paiement.</li>
-        </ol>
-      </div>
-      <div class="box">
-        <h3>Contrat université</h3>
-        <ol>
-          <li>L’établissement décrit ses besoins et le nombre d’enseignants.</li>
-          <li>SolvarynLabs envoie un devis et une convention.</li>
-          <li>Après signature, l’espace de l’université est ouvert.</li>
-        </ol>
-      </div>
-      <div class="box">
-        <h3>Logique des prix</h3>
-        <ul>
-          <li>La formule gratuite lève la barrière d’entrée.</li>
-          <li>Les quotas de messages maîtrisent le coût de l’IA.</li>
-          <li>La séance à l’unité rémunère le temps d’un expert.</li>
-          <li>Le volume universitaire baisse le prix par enseignant.</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
 </main>
 
 <footer class="band foot">
