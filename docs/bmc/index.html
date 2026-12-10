@@ -18,11 +18,11 @@ body{margin:0;background:#fff;color:#111;font:15px/1.45 Arial,Helvetica,sans-ser
 h1{font-size:26px;margin:0 0 2px}
 .sub{margin:0 0 16px;color:#444;font-size:14px}
 ul{margin:0;padding-left:1.1em}li{margin:.2em 0}
-.bmc{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));border:2px solid #111;
+.bmc{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));border:2px solid #111;
   grid-template-areas:
-   "kp kp ka ka vp vp cr cr cs cs"
-   "kp kp kr kr vp vp ch ch cs cs"
-   "co co co co co rv rv rv rv rv"}
+   "kp kp ka ka vp vp vp vp cr cr cs cs"
+   "kp kp kr kr vp vp vp vp ch ch cs cs"
+   "co co co co co co rv rv rv rv rv rv"}
 .c{padding:12px 14px;border-right:1px solid #111;border-bottom:1px solid #111}
 .c h2{font-size:15px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.02em}
 .c p{margin:.3em 0}
@@ -38,7 +38,8 @@ td.num{white-space:nowrap;font-weight:700}
 @media(max-width:900px){
   .bmc{grid-template-columns:minmax(0,1fr);grid-template-areas:"kp" "ka" "kr" "vp" "cr" "ch" "cs" "co" "rv"}
   .c,.cs,.rv{border-right:0;border-bottom:1px solid #111}.rv{border-bottom:0}}
-@media print{@page{size:A3 landscape;margin:10mm}body{padding:0;font-size:16.5px}h1{font-size:28px}.c h2{font-size:16.5px}table{font-size:15px}}
+@media(max-width:600px){td.num{white-space:normal}table{font-size:13px}th,td{padding:4px 5px}}
+@media print{@page{size:A3 landscape;margin:10mm}body{padding:0;font-size:15px;line-height:1.4}h1{font-size:26px}.sub{margin-bottom:10px}.c{padding:10px 12px}.c h2{font-size:15.5px;margin-bottom:6px}li{margin:.12em 0}table{font-size:13.8px}th,td{padding:3px 6px}}
 </style>
 </head>
 <body>
@@ -51,10 +52,8 @@ td.num{white-space:nowrap;font-weight:700}
       <h2>Partenaires clés</h2>
       <ul>
         <li>Université Larbi Ben M’hidi, département d’anglais</li>
-        <li>Encadrants : Karim Ayadi, Khalil Chergui, Sofian Zaidi</li>
         <li>Universités algériennes et leurs départements</li>
         <li>Experts et formateurs d’anglais (séances individuelles)</li>
-        <li>Prestataires techniques : hébergement (Hostinger, Render), base de données (Neon), modèles d’IA (Groq)</li>
         <li>Incubateurs universitaires</li>
       </ul>
     </section>
@@ -81,15 +80,24 @@ td.num{white-space:nowrap;font-weight:700}
 
     <section class="c vp">
       <h2>Proposition de valeur</h2>
-      <p><strong>Aider les enseignants universitaires à enseigner, publier et collaborer en anglais, dans leur discipline.</strong></p>
+      <p><strong>Aider les enseignants universitaires algériens à enseigner, publier et collaborer en anglais, dans leur propre discipline.</strong></p>
+      <p class="lab">Pour les enseignants</p>
       <ul>
-        <li>Anglais académique adapté à chaque discipline</li>
-        <li>Entraînement pratique : préparer un cours, parler, répondre aux étudiants, rédiger un article</li>
-        <li>Test de niveau et feuille de route personnalisée</li>
-        <li>Cours et conférences en direct sur la plateforme</li>
-        <li>Disponible à tout moment, en français ou en anglais</li>
-        <li>Prix en dinars, accessibles</li>
+        <li>Anglais académique propre à chaque discipline (médecine, ingénierie, économie, droit, sciences…) et non un anglais général</li>
+        <li>Test de niveau adaptatif : niveau CECRL et feuille de route personnalisée</li>
+        <li>Préparer un cours ou un TD en anglais : plan, transitions, diapositives</li>
+        <li>S’entraîner à l’oral avec un coach 3D et répondre aux questions d’un étudiant virtuel</li>
+        <li>Rédiger un résumé, un article, préparer une soutenance ou une conférence</li>
+        <li>Glossaire français ↔ anglais de 181 termes avec définitions et exemples</li>
+        <li>Accessible à tout moment, explications en français ou en anglais</li>
       </ul>
+      <p class="lab">Pour les universités</p>
+      <ul>
+        <li>Former toutes les équipes à l’enseignement en anglais, à moindre coût</li>
+        <li>Cours et conférences en direct intégrés, sans outil externe</li>
+        <li>Suivi de la progression des enseignants</li>
+      </ul>
+      <p class="lab">Prix en dinars, adaptés au budget d’un enseignant algérien</p>
     </section>
 
     <section class="c cr">
@@ -130,14 +138,20 @@ td.num{white-space:nowrap;font-weight:700}
 
     <section class="c co">
       <h2>Structure des coûts</h2>
-      <ul>
-        <li>Hébergement du site, base de données, nom de domaine</li>
-        <li>Coût de l’intelligence artificielle (selon le nombre de messages)</li>
-        <li>Création et mise à jour des contenus</li>
-        <li>Rémunération des experts pour les séances</li>
-        <li>Communication et prospection des universités</li>
-        <li>Développement et maintenance</li>
-      </ul>
+      <table>
+        <thead><tr><th>Poste</th><th>Coût estimé</th><th>Type</th></tr></thead>
+        <tbody>
+          <tr><td>Hébergement du site</td><td class="num">1 000 DZD / mois</td><td>Fixe</td></tr>
+          <tr><td>Serveur de l’application (API)</td><td class="num">1 000 DZD / mois</td><td>Fixe</td></tr>
+          <tr><td>Base de données</td><td class="num">0 à 2 600 DZD / mois</td><td>Gratuite au démarrage</td></tr>
+          <tr><td>Nom de domaine</td><td class="num">2 000 DZD / an</td><td>Fixe</td></tr>
+          <tr><td>Intelligence artificielle</td><td class="num">3 000 à 7 000 DZD / mois</td><td>Variable (nombre de messages)</td></tr>
+          <tr><td>Communication et prospection</td><td class="num">10 000 DZD / mois</td><td>Fixe</td></tr>
+          <tr><td>Rémunération des experts</td><td class="num">3 000 DZD / séance</td><td>Variable (sur 5 000 DZD facturés)</td></tr>
+          <tr><td>Contenus, développement, maintenance</td><td class="num">Assurés par l’équipe</td><td>Au démarrage</td></tr>
+        </tbody>
+      </table>
+      <p class="small"><strong>Total hors séances : environ 15 000 à 21 000 DZD par mois</strong>, couvert par 5 à 6 abonnements Premium. Estimations au démarrage, à ajuster.</p>
     </section>
 
     <section class="c rv">
