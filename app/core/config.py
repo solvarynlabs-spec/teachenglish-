@@ -54,6 +54,9 @@ class Settings:
     llm_provider: str = "ollama"
     llm_base_url: str = "https://api.groq.com/openai/v1"
     llm_api_key: str | None = None
+    # Paiement en ligne SofizPay (carte CIB / Edahabia) : désactivé tant que le compte marchand n'est pas défini
+    sofizpay_account: str | None = None
+    sofizpay_sandbox: bool = False
 
 
 def _resolve_path(value: str) -> Path:
@@ -113,4 +116,6 @@ def get_settings() -> Settings:
         llm_provider=(os.getenv("TIE_LLM_PROVIDER") or "ollama").strip().lower(),
         llm_base_url=(os.getenv("TIE_LLM_BASE_URL") or "https://api.groq.com/openai/v1").rstrip("/"),
         llm_api_key=os.getenv("TIE_LLM_API_KEY") or None,
+        sofizpay_account=(os.getenv("TIE_SOFIZPAY_ACCOUNT") or "").strip() or None,
+        sofizpay_sandbox=_flag(os.getenv("TIE_SOFIZPAY_SANDBOX")),
     )

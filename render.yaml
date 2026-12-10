@@ -27,6 +27,8 @@ services:
         value: openai/gpt-oss-120b
       - key: TIE_LLM_API_KEY # clé Groq (gsk_…)
         sync: false
+      - key: TIE_SOFIZPAY_ACCOUNT # compte marchand SofizPay qui reçoit les paiements CIB / Edahabia
+        value: GDFA27CUGRTLQJLTYQNMS3E5QDTHGUOCHWO5JK34OVQKOHWPRM5ITDSA
       - key: TIE_GOOGLE_CLIENT_ID
         sync: false
       - key: TIE_GOOGLE_CLIENT_SECRET

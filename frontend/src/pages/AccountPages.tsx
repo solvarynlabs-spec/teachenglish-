@@ -230,3 +230,74 @@ export function JoinPage() {
     </PanelPage>
   );
 }
+
+/* Retour de la page de paiement SofizPay : le serveur vérifie la commande auprès de SofizPay avant d'activer l'offre. */
+export function PaymentReturnPage() {
+  const [params] = useSearchParams();
+  const token = params.get("ref") ?? "";
+  const { user, ready, refreshUser } = useApp();
+  const [result, setResult] = useState<Awaited<ReturnType<typeof api.paymentStatus>> | null>(null);
+  const [error, setError] = useState("");
+  const tries = useRef(0);
+
+  useEffect(() => {
+    if (!ready || !user || !token) return;
+    let timer: number | undefined;
+    const check = () => {
+      tries.current += 1;
+      api.paymentStatus(token).then(
+        (res) => {
+          setResult(res);
+          if (res.status === "paid") refreshUser();
+          else if (tries.current < 6) timer = window.setTimeout(check, 4000); // la banque peut confirmer quelques secondes après
+        },
+        (e: Error) => setError(e.message)
+      );
+    };
+    check();
+    return () => window.clearTimeout(timer);
+  }, [ready, user, token, refreshUser]);
+
+  const paid = result?.status === "paid";
+  const waiting = !error && (!result || (!paid && tries.current < 6));
+  return (
+    <PanelPage>
+      {ready && !user && (
+        <>
+          <h1>Connectez-vous</h1>
+          <p className="muted">Connectez-vous avec le compte utilisé pour le paiement afin de voir sa confirmation.</p>
+        </>
+      )}
+      {user && waiting && <h1>Vérification du paiement…</h1>}
+      {user && paid && result && (
+        <>
+          <h1>Paiement confirmé</h1>
+          <p className="muted">
+            Merci ! {result.label} — {result.amount.toLocaleString("fr-FR")} DZD.
+            {result.kind === "premium" && result.plan_expires_at
+              ? ` Votre formule Premium est active jusqu’au ${new Date(result.plan_expires_at).toLocaleDateString("fr-FR")}.`
+              : " Nous vous contactons par e-mail pour fixer la date de votre séance."}
+          </p>
+          <div className="cta-row">
+            <Link to="/formation" className="btn btn-primary">
+              Aller à l’espace de formation <Icon name="arrowRight" />
+            </Link>
+          </div>
+        </>
+      )}
+      {user && !waiting && !paid && (
+        <>
+          <h1>Paiement non confirmé</h1>
+          <p className="muted">
+            {error || "Le paiement n’a pas été accepté ou a été annulé. Aucun montant n’a été validé. Vous pouvez réessayer depuis la page Tarifs."}
+          </p>
+          <div className="cta-row">
+            <Link to="/#tarifs" className="btn btn-primary">
+              Retour aux tarifs
+            </Link>
+          </div>
+        </>
+      )}
+    </PanelPage>
+  );
+}

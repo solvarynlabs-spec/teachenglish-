@@ -22,6 +22,8 @@ class User(Base):
     display_name: Mapped[str] = mapped_column(String(80), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     plan: Mapped[str] = mapped_column(String(32), default="free", server_default="free")
+    # Fin d'un abonnement payé en ligne (None = formule attribuée sans échéance)
+    plan_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
     email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # learner | instructor | coordinator | admin (app.data.profile_options.ROLES); is_admin == (role == "admin")
@@ -417,3 +419,20 @@ class LiveSessionInvite(Base):
     session_id: Mapped[int] = mapped_column(ForeignKey("live_sessions.id", ondelete="CASCADE"), index=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Payment(Base):
+    """Paiement en ligne SofizPay (carte CIB / Edahabia) : abonnement Premium ou séance individuelle."""
+
+    __tablename__ = "payments"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(16))  # premium | seance
+    amount: Mapped[int] = mapped_column(Integer)  # en dinars
+    status: Mapped[str] = mapped_column(String(16), default="pending", server_default="pending")  # pending | paid | failed
+    token: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    transaction_id: Mapped[str | None] = mapped_column(String(64))
+    order_number: Mapped[str | None] = mapped_column(String(64), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

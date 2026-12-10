@@ -60,6 +60,12 @@ def day_window(now: datetime | None = None) -> tuple[datetime, datetime]:
 def effective_plan(user: User) -> tuple[str, str]:
     """(plan, source) — the better of the user's plan and their organization's plan."""
     plan, source = (user.plan if user.plan in PLANS else "free"), "user"
+    expires = user.plan_expires_at
+    if expires is not None:
+        if expires.tzinfo is None:
+            expires = expires.replace(tzinfo=timezone.utc)
+        if expires <= datetime.now(timezone.utc):
+            plan = "free"
     membership = user.membership
     if membership is not None:
         org_plan = membership.organization.plan

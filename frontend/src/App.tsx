@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AccountDialog } from "./components/AccountDialog";
-import { JoinPage, ResetPasswordPage, VerifyEmailPage } from "./pages/AccountPages";
+import { JoinPage, PaymentReturnPage, ResetPasswordPage, VerifyEmailPage } from "./pages/AccountPages";
 import { AdminPage } from "./pages/Admin";
 import { CourseDetailPage, CoursesPage, LessonPage } from "./pages/Courses";
 import { DashboardPage } from "./pages/Dashboard";
@@ -106,6 +106,7 @@ export function App() {
         <Route path="/confidentialite" element={<PrivacyPage />} />
         <Route path="/conditions" element={<TermsPage />} />
         <Route path="/verifier-email" element={<VerifyEmailPage />} />
+        <Route path="/paiement/retour" element={<PaymentReturnPage />} />
         <Route path="/reinitialiser-mot-de-passe" element={<ResetPasswordPage />} />
         <Route path="/rejoindre/:token" element={<JoinPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -202,6 +202,13 @@ export const api = {
   usage: () => request<Usage>("/api/me/usage"),
   contact: (form: Record<string, string>) =>
     request<{ detail: string }>("/api/contact", { method: "POST", body: form }),
+  paymentConfig: () => request<{ enabled: boolean }>("/api/payments/config"),
+  checkout: (body: { kind: string; full_name: string; phone: string }) =>
+    request<{ payment_url: string }>("/api/payments/checkout", { method: "POST", body }),
+  paymentStatus: (token: string) =>
+    request<{ status: "pending" | "paid" | "failed"; kind: string; label: string; amount: number; plan_expires_at: string | null }>(
+      `/api/payments/status/${encodeURIComponent(token)}`
+    ),
   deleteAccount: (password: string) => request<null>("/api/me", { method: "DELETE", body: { password } }),
 
   verifyEmail: (token: string) => request<User>("/api/auth/verify-email", { method: "POST", body: { token } }),

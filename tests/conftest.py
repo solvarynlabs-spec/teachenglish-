@@ -56,6 +56,8 @@ def isolated_db(tmp_path, monkeypatch):
         "TIE_LLM_API_KEY",
         "TIE_DEFAULT_MODEL",
         "TIE_PUBLIC_URL",
+        "TIE_SOFIZPAY_ACCOUNT",
+        "TIE_SOFIZPAY_SANDBOX",
     ):
         monkeypatch.delenv(name, raising=False)
     guest_counter.reset()

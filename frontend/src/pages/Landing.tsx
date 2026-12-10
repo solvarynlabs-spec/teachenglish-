@@ -141,10 +141,31 @@ function useReveal<T extends HTMLElement>() {
 
 /* Fenêtre de souscription : récapitulatif de la formule, étapes de paiement et demande, sans quitter les tarifs. */
 function PlanDialog({ plan, onClose }: { plan: Plan; onClose: () => void }) {
-  const { user } = useApp();
+  const { user, openAccount } = useApp();
   const [busy, setBusy] = useState(false);
   const [state, setState] = useState<{ ok: boolean; text: string } | null>(null);
   const university = plan.topic === "universite";
+  const payable = plan.topic === "premium" || plan.topic === "seance";
+  const [cardPay, setCardPay] = useState(false);
+  const [payError, setPayError] = useState("");
+
+  useEffect(() => {
+    if (payable) api.paymentConfig().then((c) => setCardPay(c.enabled), () => setCardPay(false));
+  }, [payable]);
+
+  async function pay(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
+    setBusy(true);
+    setPayError("");
+    try {
+      const res = await api.checkout({ kind: plan.topic as string, full_name: data.full_name, phone: data.phone });
+      window.location.href = res.payment_url;
+    } catch (e) {
+      setPayError(e instanceof Error ? e.message : "Paiement impossible.");
+      setBusy(false);
+    }
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -174,7 +195,9 @@ function PlanDialog({ plan, onClose }: { plan: Plan; onClose: () => void }) {
 
   const steps = university
     ? ["Vous nous décrivez votre établissement et le nombre d’enseignants.", "Nous vous envoyons un devis et une convention.", "Après signature, l’espace de votre université est ouvert."]
-    : ["Vous envoyez cette demande.", "Nous vous envoyons par e-mail la facture et les coordonnées de paiement (virement).", "Dès réception du paiement, votre formule est activée sur votre compte."];
+    : cardPay
+      ? ["Vous indiquez votre nom et votre téléphone.", "Vous payez sur la page sécurisée SATIM avec votre carte CIB ou Edahabia.", plan.topic === "premium" ? "Votre formule Premium est activée aussitôt, pour 30 jours." : "Le paiement est confirmé et nous fixons avec vous la date de la séance."]
+      : ["Vous envoyez cette demande.", "Nous vous envoyons par e-mail la facture et les coordonnées de paiement (virement).", "Dès réception du paiement, votre formule est activée sur votre compte."];
 
   return (
     <div className="plan-dialog-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -214,6 +237,39 @@ function PlanDialog({ plan, onClose }: { plan: Plan; onClose: () => void }) {
               Fermer
             </button>
           </div>
+        ) : cardPay && !user ? (
+          <div className="plan-dialog-form">
+            <h3>Payer par carte</h3>
+            <p className="muted">Connectez-vous ou créez un compte gratuit : la formule payée est activée sur ce compte.</p>
+            <button type="button" className="btn btn-primary btn-block" onClick={() => { onClose(); openAccount("login"); }}>
+              Se connecter pour payer
+            </button>
+            <p className="muted small">Carte CIB ou Edahabia, paiement sécurisé par SofizPay et SATIM.</p>
+          </div>
+        ) : cardPay ? (
+          <form className="plan-dialog-form" onSubmit={pay}>
+            <h3>Payer par carte</h3>
+            <label className="field">
+              Nom complet (titulaire de la carte)
+              <input className="input" name="full_name" required minLength={2} maxLength={120} autoComplete="name" defaultValue={user?.display_name ?? ""} />
+            </label>
+            <label className="field">
+              Téléphone
+              <input className="input" name="phone" type="tel" required minLength={9} maxLength={20} autoComplete="tel" placeholder="0555 12 34 56" />
+            </label>
+            {payError && (
+              <p className="form-error" role="alert">
+                {payError}
+              </p>
+            )}
+            <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
+              {busy ? "Redirection…" : `Payer ${plan.price}`}
+              <Icon name="arrowRight" className="icon icon-sm" />
+            </button>
+            <p className="muted small">
+              Carte CIB ou Edahabia. Vous êtes redirigé vers la page de paiement sécurisée SATIM (via SofizPay) ; vos données de carte ne passent jamais par notre site.
+            </p>
+          </form>
         ) : (
           <form className="plan-dialog-form" onSubmit={submit}>
             <h3>{university ? "Demander un devis" : "Souscrire"}</h3>
