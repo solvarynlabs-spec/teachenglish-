@@ -263,7 +263,7 @@ function PlanDialog({ plan, onClose }: { plan: Plan; onClose: () => void }) {
               </p>
             )}
             <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
-              {busy ? "Redirection…" : `Payer ${plan.price}`}
+              {busy ? "Redirection…" : `${tr("Payer")} ${plan.price}`}
               <Icon name="arrowRight" className="icon icon-sm" />
             </button>
             <p className="muted small">

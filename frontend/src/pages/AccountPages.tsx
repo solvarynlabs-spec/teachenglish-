@@ -5,6 +5,7 @@ import { AppShell } from "../components/AppShell";
 import { SiteNav } from "../components/SiteNav";
 import { api } from "../lib/api";
 import { useApp } from "../state/AppContext";
+import { getLang, tr } from "../i18n";
 import type { InvitationPreview } from "../types";
 
 export function PanelPage({ children, wide = false, shell = false }: { children: ReactNode; wide?: boolean; shell?: boolean }) {
@@ -275,8 +276,8 @@ export function PaymentReturnPage() {
           <p className="muted">
             Merci ! {result.label} — {result.amount.toLocaleString("fr-FR")} DZD.
             {result.kind === "premium" && result.plan_expires_at
-              ? ` Votre formule Premium est active jusqu’au ${new Date(result.plan_expires_at).toLocaleDateString("fr-FR")}.`
-              : " Nous vous contactons par e-mail pour fixer la date de votre séance."}
+              ? ` ${tr("Votre formule Premium est active jusqu’au")} ${new Date(result.plan_expires_at).toLocaleDateString(getLang() === "en" ? "en-GB" : "fr-FR")}.`
+              : ` ${tr("Nous vous contactons par e-mail pour fixer la date de votre séance.")}`}
           </p>
           <div className="cta-row">
             <Link to="/formation" className="btn btn-primary">
